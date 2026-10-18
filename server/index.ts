@@ -25,6 +25,76 @@ app.use((req, res, next) => {
 });
 
 // ==========================================
+// 0. SECURITY & ANTI-SCRAPER DEFENSE MIDDLEWARE
+// ==========================================
+const rateLimitWindowMs = 60 * 1000; // 1 minute
+const ipRequestHistory = new Map<string, number[]>();
+
+// In-memory sliding window rate limiter
+const apiRateLimiter = (maxRequestsPerMinute: number) => {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const rawIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+    const now = Date.now();
+    const timestamps = (ipRequestHistory.get(rawIp) || []).filter((time) => now - time < rateLimitWindowMs);
+
+    if (timestamps.length >= maxRequestsPerMinute) {
+      return res.status(429).json({
+        success: false,
+        error: 'Terlalu banyak permintaan (Rate limit exceeded). Silakan coba lagi dalam 1 menit.',
+      });
+    }
+
+    timestamps.push(now);
+    ipRequestHistory.set(rawIp, timestamps);
+    next();
+  };
+};
+
+// Anti-bot & Headless Scraper Detection Middleware
+const antiScraperDefense = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const ua = (req.headers['user-agent'] || '').toLowerCase();
+  
+  // Whitelist internal/local development health requests
+  if (req.path === '/api/health') {
+    return next();
+  }
+
+  const blockedBotSignatures = [
+    'headlesschrome',
+    'puppeteer',
+    'playwright',
+    'selenium',
+    'phantomjs',
+    'python-urllib',
+    'python-requests',
+    'aiohttp',
+    'scrapy',
+    'wget',
+    'curl/',
+    'postmanruntime',
+    'node-fetch',
+    'go-http-client',
+    'libwww-perl',
+  ];
+
+  const isBlockedBot = blockedBotSignatures.some((sig) => ua.includes(sig));
+  if (isBlockedBot) {
+    console.warn(`[SECURITY 403] Bot scraper blocked from IP ${req.ip} with User-Agent: ${ua}`);
+    return res.status(403).json({
+      success: false,
+      error: '403 Forbidden: Akses otomatis / Bot Scraper diblokir oleh Buybits Security Engine.',
+    });
+  }
+
+  next();
+};
+
+app.use('/api', antiScraperDefense);
+app.use('/api', apiRateLimiter(120)); // Max 120 req/min for general API
+app.use('/api/orders/checkout', apiRateLimiter(20)); // Strict 20 req/min for checkout
+
+
+// ==========================================
 // 1. GET /api/products - Live catalog with stock
 // ==========================================
 app.get('/api/products', (req, res) => {

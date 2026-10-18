@@ -32,6 +32,9 @@ import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { AuthModal } from './components/AuthModal';
 import { TopBar } from './components/TopBar';
 import { useLanguage } from './context/LanguageContext';
+import { BlackoutDefense } from './security/BlackoutDefense';
+import { AntiAiWatermark } from './security/AntiAiWatermark';
+import { ImageShield } from './components/ImageShield';
 
 export default function App() {
   const { language, t } = useLanguage();
@@ -249,13 +252,24 @@ export default function App() {
   const topTrendingProducts = products.slice(0, 8);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F3EE] text-neutral-900 selection:bg-red-600 selection:text-white">
-      {/* Top Bar with Clickable Language Menu at the Very Top */}
-      <TopBar
-        currencyMode={currencyMode}
-        onSetCurrency={(curr) => setCurrencyMode(curr)}
-        onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
-      />
+    <>
+      {/* 1. Blackout Total & Focus Loss Shield Overlay */}
+      <BlackoutDefense securedContentSelector="#secured-content" />
+
+      {/* 4. Dynamic Watermark Anti-AI & Anti-OCR (Diagonal Pattern) */}
+      <AntiAiWatermark />
+
+      {/* Primary Secured Container (Blackout Target) */}
+      <div
+        id="secured-content"
+        className="min-h-screen flex flex-col bg-[#F4F3EE] text-neutral-900 selection:bg-red-600 selection:text-white relative"
+      >
+        {/* Top Bar with Clickable Language Menu at the Very Top */}
+        <TopBar
+          currencyMode={currencyMode}
+          onSetCurrency={(curr) => setCurrencyMode(curr)}
+          onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
+        />
 
       {/* Header with buybitsofficial branding, red star icon & Telegram button */}
       <Header
@@ -386,10 +400,11 @@ export default function App() {
                   <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <ImageShield
                           src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"
                           alt="Rian Pratama"
-                          className="w-9 h-9 rounded-full object-cover border border-neutral-400"
+                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
                           <h4 className="text-xs font-bold text-neutral-900">
@@ -416,10 +431,11 @@ export default function App() {
                   <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <ImageShield
                           src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
                           alt="Fajar Nugroho"
-                          className="w-9 h-9 rounded-full object-cover border border-neutral-400"
+                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
                           <h4 className="text-xs font-bold text-neutral-900">
@@ -446,10 +462,11 @@ export default function App() {
                   <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <ImageShield
                           src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
                           alt="Dewi Anggraini"
-                          className="w-9 h-9 rounded-full object-cover border border-neutral-400"
+                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
                           <h4 className="text-xs font-bold text-neutral-900">
@@ -742,6 +759,7 @@ export default function App() {
         onClose={() => setIsAuthModalOpen(false)}
         onLoginSuccess={(user) => setCurrentUser(user)}
       />
-    </div>
+      </div>
+    </>
   );
 }
