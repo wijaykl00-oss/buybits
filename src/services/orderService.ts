@@ -1,5 +1,6 @@
 import { Order, CartItem, DigitalCredential, InventoryItem } from '../types';
-import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../data/products';
+import { ALL_PRODUCTS, convertUsdToIdr, getFlashSaleCycleInfo } from '../data/products';
+import { getActiveExchangeRate } from './currencyService';
 import { generateDynamicQRIS } from './qrisEngine';
 
 const STORAGE_KEY_ORDERS = 'buybits_orders_v1';
@@ -52,7 +53,8 @@ export function createCheckoutOrder(params: {
     });
   }
 
-  const baseTotalIdr = convertUsdToIdr(calculatedTotalUsd);
+  const currentRate = getActiveExchangeRate();
+  const baseTotalIdr = Math.round(calculatedTotalUsd * currentRate);
   const uniqueCode = Math.floor(100 + Math.random() * 899);
   const finalTotalIdr = baseTotalIdr + uniqueCode;
 
@@ -84,7 +86,7 @@ export function createCheckoutOrder(params: {
     items: validatedItems,
     totalUsd: calculatedTotalUsd,
     totalIdr: baseTotalIdr,
-    exchangeRate: USD_TO_IDR_RATE,
+    exchangeRate: currentRate,
     uniqueCode,
     finalTotalIdr,
     paymentMethod: 'Dynamic QRIS Realtime',

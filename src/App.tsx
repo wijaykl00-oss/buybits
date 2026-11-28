@@ -31,6 +31,7 @@ import { UploadProofModal } from './components/UploadProofModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { AuthModal } from './components/AuthModal';
 import { TopBar } from './components/TopBar';
+import { TrustSection } from './components/TrustSection';
 import { useLanguage } from './context/LanguageContext';
 import { BlackoutDefense } from './security/BlackoutDefense';
 import { AntiAiWatermark } from './security/AntiAiWatermark';
@@ -391,6 +392,9 @@ export default function App() {
                 ))}
               </div>
             </section>
+
+            {/* Comprehensive Trust & Service Quality Section */}
+            <TrustSection />
 
             {/* Customer Testimonials Bar */}
             <section className="py-12 bg-white border-t border-neutral-300">

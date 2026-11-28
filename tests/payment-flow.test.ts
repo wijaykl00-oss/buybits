@@ -2,6 +2,7 @@ import { db } from '../server/db.js';
 import { fulfillOrderAtomically, validateStockForCheckout } from '../server/inventory.js';
 import { generateDynamicQRIS, calculateCRC16 } from '../server/qris.js';
 import { ALL_PRODUCTS, convertUsdToIdr } from '../src/data/products.js';
+import { getExchangeRate } from '../server/exchangeRate.js';
 import { Order } from '../src/types.js';
 
 async function runTests() {
@@ -70,7 +71,7 @@ async function runTests() {
     ],
     totalUsd: productA.priceUsd,
     totalIdr: convertUsdToIdr(productA.priceUsd),
-    exchangeRate: 13948,
+    exchangeRate: getExchangeRate(),
     uniqueCode: 123,
     finalTotalIdr: convertUsdToIdr(productA.priceUsd) + 123,
     paymentMethod: 'Dynamic QRIS Realtime',

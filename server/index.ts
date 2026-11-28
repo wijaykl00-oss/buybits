@@ -5,9 +5,13 @@ import { generateDynamicQRIS } from './qris.js';
 import { validateStockForCheckout, fulfillOrderAtomically } from './inventory.js';
 import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
 import { Order, CartItem, OrderStatus, InventoryItem } from '../src/types.js';
+import { initExchangeRateSystem, getExchangeRate, getExchangeRateDetails } from './exchangeRate.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Initialize Exchange Rate System & Background Auto-Sync
+initExchangeRateSystem();
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'buybits_secret_webhook_key_2026';
 
 app.use(express.json({ limit: '15mb' }));
@@ -118,6 +122,21 @@ app.get('/api/products', (req, res) => {
 });
 
 // ==========================================
+// 1.5 GET /api/exchange-rate - Realtime USD to IDR rate
+// ==========================================
+app.get('/api/exchange-rate', (req, res) => {
+  const details = getExchangeRateDetails();
+  res.json({
+    success: true,
+    rate: details.rate,
+    formattedRate: `Rp ${Math.round(details.rate).toLocaleString('id-ID')}`,
+    lastUpdated: details.lastUpdated,
+    source: details.source,
+    expiresAt: details.expiresAt,
+  });
+});
+
+// ==========================================
 // 2. POST /api/orders/checkout - Server Price Validation & Dynamic QRIS Generation
 // ==========================================
 app.post('/api/orders/checkout', async (req, res) => {
@@ -178,7 +197,8 @@ app.post('/api/orders/checkout', async (req, res) => {
       });
     }
 
-    const baseTotalIdr = convertUsdToIdr(calculatedTotalUsd);
+    const currentRate = getExchangeRate();
+    const baseTotalIdr = Math.round(calculatedTotalUsd * currentRate);
     // Unique 3-digit verification code
     const uniqueCode = Math.floor(100 + Math.random() * 899);
     const finalTotalIdr = baseTotalIdr + uniqueCode;
@@ -213,7 +233,7 @@ app.post('/api/orders/checkout', async (req, res) => {
       items: validatedCartItems,
       totalUsd: calculatedTotalUsd,
       totalIdr: baseTotalIdr,
-      exchangeRate: USD_TO_IDR_RATE,
+      exchangeRate: currentRate,
       uniqueCode,
       finalTotalIdr,
       paymentMethod: 'Dynamic QRIS Realtime',

@@ -2042,27 +2042,34 @@ export const ALL_PRODUCTS: Product[] = [
   }
 ];
 
-export const USD_TO_IDR_RATE = 13948;
+import {
+  getActiveExchangeRate,
+  convertUsdToIdr as convertUsdToIdrUnified,
+  formatIdr as formatIdrUnified,
+  formatUsd as formatUsdUnified,
+  formatUsdAsIdr as formatUsdAsIdrUnified,
+  SAFE_DEFAULT_RATE,
+} from '../services/currencyService';
 
-export function convertUsdToIdr(amountUsd: number): number {
-  return Math.round(amountUsd * USD_TO_IDR_RATE);
+// Dynamic rate getter; retains USD_TO_IDR_RATE alias for backward compatibility
+export const USD_TO_IDR_RATE = SAFE_DEFAULT_RATE;
+
+export function convertUsdToIdr(amountUsd: number, customRate?: number): number {
+  return convertUsdToIdrUnified(amountUsd, customRate);
 }
 
 export function formatUsd(amountUsd: number): string {
-  return `$${amountUsd.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatUsdUnified(amountUsd);
 }
 
 /** Format an IDR amount (already in Rupiah) as "Rp xxx.xxx" */
 export function formatIdr(amountIdr: number): string {
-  return `Rp ${Math.round(amountIdr).toLocaleString('id-ID')}`;
+  return formatIdrUnified(amountIdr);
 }
 
 /** Convert USD to IDR and format */
-export function formatUsdAsIdr(amountUsd: number): string {
-  return formatIdr(convertUsdToIdr(amountUsd));
+export function formatUsdAsIdr(amountUsd: number, customRate?: number): string {
+  return formatUsdAsIdrUnified(amountUsd, customRate);
 }
 
 export function getFlashSaleCycleInfo() {

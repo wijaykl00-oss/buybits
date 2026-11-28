@@ -79,10 +79,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ];
 
   return (
-    <div className="w-full bg-[#F6F3EC] pt-6 sm:pt-12 pb-10 sm:pb-12 border-b border-[#E2DDD2] relative overflow-hidden">
+    <div className="w-full bg-[#F6F3EC] pt-4 sm:pt-7 pb-8 sm:pb-10 border-b border-[#E2DDD2] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Top Tag & Decorative Sparkle */}
-        <div className="flex items-center justify-between mb-3 sm:mb-4">
+        <div className="flex items-center justify-between mb-2.5 sm:mb-3">
           <div className="flex items-center gap-1.5 sm:gap-2">
             {/* 8-pointed Red Star Icon */}
             <div className="text-red-600 flex-shrink-0">
@@ -92,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 stroke="currentColor"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                className="w-5 h-5 sm:w-7 sm:h-7 animate-pulse"
+                className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse"
               >
                 <line x1="12" y1="2" x2="12" y2="22" />
                 <line x1="2" y1="12" x2="22" y2="12" />
@@ -100,7 +100,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
               </svg>
             </div>
-            <span className="text-[10px] xs:text-xs sm:text-sm font-black text-neutral-700 tracking-[0.15em] sm:tracking-[0.2em] uppercase font-space truncate">
+            <span className="text-[10px] xs:text-xs sm:text-xs font-black text-neutral-700 tracking-[0.15em] sm:tracking-[0.2em] uppercase font-space truncate">
               {t('hero.trusted_marketplace')}
             </span>
           </div>
@@ -117,56 +117,64 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* Main Responsive Distinctive Headline */}
+        {/* Main Responsive Distinctive Headline & Subtitle */}
         <div className="max-w-5xl">
-          <h1 className="font-display text-[26px] xs:text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#111111] tracking-tight leading-[1.08] sm:leading-[1.03] uppercase break-words">
+          <h1 className="font-display text-[26px] xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#111111] tracking-tight leading-[1.08] sm:leading-[1.04] uppercase break-words">
             {t('hero.title_part1')}{' '}
-            <span className="inline-flex items-center justify-center align-middle mx-1 px-2.5 py-0.5 sm:px-4 sm:py-2 bg-red-600 text-white rounded-full border border-neutral-900 sm:border-2 shadow-sm transform hover:rotate-6 transition-transform">
-              <ArrowRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 stroke-[3]" />
+            <span className="inline-flex items-center justify-center align-middle mx-1 px-2.5 py-0.5 sm:px-3.5 sm:py-1.5 bg-red-600 text-white rounded-full border border-neutral-900 sm:border-2 shadow-sm transform hover:rotate-6 transition-transform">
+              <ArrowRight className="w-3.5 h-3.5 sm:w-5 sm:h-5 stroke-[3]" />
             </span>{' '}
             {t('hero.title_part2')}
           </h1>
+          <p className="text-xs sm:text-sm text-neutral-600 mt-2 sm:mt-2.5 max-w-2xl font-medium leading-relaxed">
+            {{
+              id: 'Penyedia Akun AI Resmi & Tools Digital Terpercaya — Akun Private, Legal, Bergaransi Penuh 30 Hari & Pengiriman Instan Otomatis.',
+              en: 'Official & Trusted AI Accounts Marketplace — Private, 100% Legal, 30-Day Full Warranty & Instant Automated Delivery.',
+              zh: '官方正版 AI 账号与开发工具精选商城 — 独享私有、合规质保、秒级自动发货与 24 小时售后支持。',
+              ms: 'Pasaran Akaun AI & Alat Digital Rasmi Terpercaya — Akaun Peribadi, Sah, Waranti Penuh 30 Hari & Penghantaran Automatik.',
+            }[language]}
+          </p>
         </div>
 
         {/* Stats and Action Buttons Row */}
-        <div className="mt-6 sm:mt-8 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 pt-1 sm:pt-2">
-          {/* Left Stats Counter (Responsive Grid on Mobile) */}
-          <div className="grid grid-cols-3 sm:flex items-center gap-2 xs:gap-4 sm:gap-8 divide-x divide-neutral-300 bg-white/60 sm:bg-transparent p-3 sm:p-0 rounded-2xl border border-neutral-200 sm:border-0 shadow-xs sm:shadow-none">
+        <div className="mt-5 sm:mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 pt-1">
+          {/* Left Stats Counter (Clean Capsule Grid) */}
+          <div className="grid grid-cols-3 sm:flex items-center gap-2 xs:gap-3 sm:gap-6 divide-x divide-neutral-300 bg-white/80 backdrop-blur-xs p-2.5 sm:px-4 sm:py-2.5 rounded-2xl border border-[#E2DDD2] shadow-2xs">
             <div className="text-center sm:text-left">
-              <div className="text-xl xs:text-2xl sm:text-3xl font-black text-neutral-900 font-space leading-none">
+              <div className="text-lg xs:text-xl sm:text-2xl font-black text-neutral-900 font-space leading-none">
                 3K+
               </div>
-              <div className="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider mt-1">
+              <div className="text-[9px] sm:text-[10px] text-neutral-500 font-bold uppercase tracking-wider mt-1">
                 {t('hero.customers')}
               </div>
             </div>
 
-            <div className="text-center sm:text-left pl-2 xs:pl-4 sm:pl-8">
-              <div className="text-xl xs:text-2xl sm:text-3xl font-black text-neutral-900 font-space leading-none">
+            <div className="text-center sm:text-left pl-2 xs:pl-3 sm:pl-6">
+              <div className="text-lg xs:text-xl sm:text-2xl font-black text-neutral-900 font-space leading-none">
                 2K+
               </div>
-              <div className="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider mt-1">
+              <div className="text-[9px] sm:text-[10px] text-neutral-500 font-bold uppercase tracking-wider mt-1">
                 {t('hero.orders')}
               </div>
             </div>
 
-            <div className="text-center sm:text-left pl-2 xs:pl-4 sm:pl-8">
-              <div className="text-xl xs:text-2xl sm:text-3xl font-black text-neutral-900 font-space flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 leading-none">
+            <div className="text-center sm:text-left pl-2 xs:pl-3 sm:pl-6">
+              <div className="text-lg xs:text-xl sm:text-2xl font-black text-neutral-900 font-space flex items-center justify-center sm:justify-start gap-1 leading-none">
                 <span>4.9</span>
-                <span className="text-red-600 text-xs sm:text-sm">★</span>
+                <span className="text-red-600 text-xs sm:text-sm font-black">★</span>
               </div>
-              <div className="text-[10px] sm:text-xs text-neutral-500 font-semibold uppercase tracking-wider mt-1">
+              <div className="text-[9px] sm:text-[10px] text-neutral-500 font-bold uppercase tracking-wider mt-1">
                 {t('hero.rating')}
               </div>
             </div>
           </div>
 
-          {/* Right Action CTA Buttons (Full Width on Small Phones) */}
+          {/* Right Action CTA Buttons (Full Width on Mobile) */}
           <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto">
             <button
               onClick={onShopNow}
               id="hero-btn-shop-now"
-              className="flex-1 md:flex-none px-5 sm:px-8 py-3 sm:py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg shadow-red-600/30 active:scale-98 transition-all cursor-pointer"
+              className="flex-1 md:flex-none px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(220,38,38,0.4)] hover:shadow-[0_8px_25px_rgba(220,38,38,0.5)] active:scale-98 transition-all cursor-pointer font-space"
             >
               <span>{t('hero.shop_now')}</span>
               <ArrowUpRight className="w-4 h-4 stroke-[3]" />
@@ -175,7 +183,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={onHowToOrder}
               id="hero-btn-how-to-order"
-              className="flex-1 md:flex-none px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-neutral-100 border-2 border-neutral-800 text-neutral-900 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center transition-all cursor-pointer shadow-xs"
+              className="flex-1 md:flex-none px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-neutral-50 border-2 border-neutral-800 text-neutral-900 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center transition-all cursor-pointer shadow-2xs font-space"
             >
               <span>{t('hero.how_to_order')}</span>
             </button>
@@ -183,7 +191,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Showcase Cards: Touch Swipe Snap on Mobile & Grid on Desktop */}
-        <div className="mt-8 sm:mt-10 flex md:grid md:grid-cols-5 gap-3 sm:gap-4 overflow-x-auto md:overflow-visible pb-3 md:pb-0 no-scrollbar snap-x">
+        <div className="mt-6 sm:mt-8 flex md:grid md:grid-cols-5 gap-3 sm:gap-4 overflow-x-auto md:overflow-visible pb-2 md:pb-0 no-scrollbar snap-x">
           {heroCards.map((card, idx) => (
             <ZeroGravityHeroCard
               key={idx}

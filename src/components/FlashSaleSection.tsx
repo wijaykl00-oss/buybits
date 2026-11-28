@@ -82,15 +82,15 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
             </div>
 
             {/* Countdown Box */}
-            <div className="bg-black/40 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 flex flex-col items-center flex-shrink-0 w-full lg:w-auto">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-rose-200 mb-2 uppercase tracking-wider">
-                <Clock className="w-4 h-4 text-yellow-300 animate-spin" />
+            <div className="bg-black/50 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 flex flex-col items-center flex-shrink-0 w-full lg:w-auto shadow-lg">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-yellow-300 mb-2 uppercase tracking-wider font-space">
+                <Clock className="w-4 h-4 text-yellow-400 animate-spin" />
                 <span>{t('flash.time_remaining')}</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <div className="flex flex-col items-center">
-                  <span className="bg-neutral-900 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3 py-1.5 rounded-xl border border-white/10 shadow-inner">
+                  <span className="bg-neutral-950 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3.5 py-1.5 rounded-xl border border-white/20 shadow-inner">
                     {format2Digit(hours)}
                   </span>
                   <span className="text-[10px] font-bold text-neutral-300 uppercase mt-1">
@@ -99,7 +99,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 </div>
                 <span className="text-2xl font-black text-white/60 -mt-3">:</span>
                 <div className="flex flex-col items-center">
-                  <span className="bg-neutral-900 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3 py-1.5 rounded-xl border border-white/10 shadow-inner">
+                  <span className="bg-neutral-950 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3.5 py-1.5 rounded-xl border border-white/20 shadow-inner">
                     {format2Digit(minutes)}
                   </span>
                   <span className="text-[10px] font-bold text-neutral-300 uppercase mt-1">
@@ -108,7 +108,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 </div>
                 <span className="text-2xl font-black text-white/60 -mt-3">:</span>
                 <div className="flex flex-col items-center">
-                  <span className="bg-neutral-900 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3 py-1.5 rounded-xl border border-white/10 shadow-inner">
+                  <span className="bg-neutral-950 text-yellow-300 font-mono text-2xl sm:text-3xl font-black px-3.5 py-1.5 rounded-xl border border-white/20 shadow-inner">
                     {format2Digit(seconds)}
                   </span>
                   <span className="text-[10px] font-bold text-neutral-300 uppercase mt-1">
@@ -121,25 +121,23 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
           {/* Batch Selector Tabs */}
           <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setSelectedBatchTab(1)}
-                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer font-space ${
                   selectedBatchTab === 1
-                    ? 'bg-white text-neutral-900 shadow-md scale-105'
-                    : 'bg-black/30 hover:bg-black/40 text-white'
+                    ? 'bg-white text-neutral-900 shadow-md ring-2 ring-white/40'
+                    : 'bg-black/35 hover:bg-black/50 text-white border border-white/10'
                 }`}
               >
                 <span>{t('flash.batch1_title')}</span>
-                {cycleInfo.currentBatch === 1 && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                )}
                 {cycleInfo.currentBatch === 1 ? (
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.2 rounded">
+                  <span className="flex items-center gap-1 text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                     {t('flash.active_now')}
                   </span>
                 ) : (
-                  <span className="text-[10px] bg-neutral-700 text-neutral-200 px-1.5 py-0.2 rounded">
+                  <span className="text-[10px] bg-neutral-800 text-neutral-300 font-bold px-2 py-0.5 rounded-full">
                     {t('flash.upcoming')}
                   </span>
                 )}
@@ -147,22 +145,20 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
               <button
                 onClick={() => setSelectedBatchTab(2)}
-                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer font-space ${
                   selectedBatchTab === 2
-                    ? 'bg-white text-neutral-900 shadow-md scale-105'
-                    : 'bg-black/30 hover:bg-black/40 text-white'
+                    ? 'bg-white text-neutral-900 shadow-md ring-2 ring-white/40'
+                    : 'bg-black/35 hover:bg-black/50 text-white border border-white/10'
                 }`}
               >
                 <span>{t('flash.batch2_title')}</span>
-                {cycleInfo.currentBatch === 2 && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                )}
                 {cycleInfo.currentBatch === 2 ? (
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.2 rounded">
+                  <span className="flex items-center gap-1 text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                     {t('flash.active_now')}
                   </span>
                 ) : (
-                  <span className="text-[10px] bg-neutral-700 text-neutral-200 px-1.5 py-0.2 rounded">
+                  <span className="text-[10px] bg-neutral-800 text-neutral-300 font-bold px-2 py-0.5 rounded-full">
                     {t('flash.upcoming')}
                   </span>
                 )}

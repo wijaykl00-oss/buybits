@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Product } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { formatIdr, formatUsd } from '../data/products';
+import { formatIdr, formatUsd, convertUsdToIdr } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 import { localizeProduct } from '../i18n/productTranslations';
@@ -287,7 +287,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                   {group.items.map((product) => {
                     const displayPrice =
                       currencyMode === 'IDR'
-                        ? (product.priceIdr ? formatIdr(product.priceIdr) : formatIdr(product.priceUsd * 13948))
+                        ? formatIdr(convertUsdToIdr(product.priceUsd))
                         : formatUsd(product.priceUsd);
 
                     return (

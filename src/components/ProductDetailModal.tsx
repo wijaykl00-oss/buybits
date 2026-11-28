@@ -57,7 +57,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const displayedReviews = getReviewsForProduct(localized, language);
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
-  const isSoldOut = product.priceUsd < 5;
+  const isSoldOut = product.priceUsd < 2;
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
   const effectivePriceUsd =
     product.flashSalePriceUsd ??
@@ -67,7 +67,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const displayPrice =
     currencyMode === 'IDR'
-      ? (product.priceIdr ? formatIdr(product.priceIdr) : formatIdr(convertUsdToIdr(effectivePriceUsd)))
+      ? formatIdr(convertUsdToIdr(effectivePriceUsd))
       : formatUsd(effectivePriceUsd);
 
   const rawOriginalPrice =
@@ -466,10 +466,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <span className="text-[10px] block font-bold text-neutral-400 uppercase tracking-wider font-space">
                 {pick({ id: 'Total Harga', en: 'Total Price', zh: '总价', ms: 'Jumlah Harga' })}
               </span>
-              <div className="flex items-baseline gap-1.5 font-space">
-                <span className="text-2xl font-black text-neutral-900">
+              <div className="flex flex-wrap items-baseline gap-1.5 font-space">
+                <span className="text-2xl sm:text-3xl font-black text-red-600">
                   {displayPrice}
                 </span>
+                {currencyMode === 'IDR' && (
+                  <span className="text-xs font-semibold text-neutral-400">
+                    (~{formatUsd(effectivePriceUsd)})
+                  </span>
+                )}
                 <span className="text-xs font-bold text-neutral-500">
                   {product.priceUnit}
                 </span>
@@ -512,9 +517,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   onBuyNow(product);
                   onClose();
                 }}
-                className="flex-1 sm:flex-none px-6 py-3 rounded-full bg-[#111111] hover:bg-black active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer font-space"
+                className="flex-1 sm:flex-none px-7 py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md shadow-red-600/30 cursor-pointer font-space"
               >
-                <Zap className="w-3.5 h-3.5 text-red-500 fill-current" />
+                <Zap className="w-4 h-4 fill-current" />
                 <span>{t('product.buy')}</span>
               </button>
             </div>

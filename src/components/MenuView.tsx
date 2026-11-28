@@ -100,7 +100,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
     <div className="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page Header */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 text-indigo-600 text-xs font-black uppercase tracking-wider mb-1">
+        <div className="flex items-center gap-2 text-red-600 text-xs font-black uppercase tracking-wider mb-1 font-space">
           <Sparkles className="w-4 h-4" />
           <span>
             {pick({
@@ -111,7 +111,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             })}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-black text-neutral-900 uppercase tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-black text-neutral-900 uppercase tracking-tight font-display">
           {pick({
             id: 'MENU PRODUK & LAYANAN AI',
             en: 'PRODUCT CATALOG & AI SERVICES',
@@ -119,7 +119,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             ms: 'MENU PRODUK & PERKHIDMATAN AI',
           })}
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-500 mt-1 max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-neutral-600 mt-1 max-w-2xl leading-relaxed">
           {pick({
             id: 'Pilih akun AI resmi personal private untuk kebutuhan coding, riset skripsi, copywriting, image generator, hingga token API backend.',
             en: 'Explore official personal private AI accounts for coding, research, copywriting, image generation, and API tokens.',
@@ -133,7 +133,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-neutral-200 shadow-xs mb-8 space-y-4">
         {/* Category Buttons */}
         <div>
-          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">
+          <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-2 font-space">
             {pick({
               id: 'Kategori Produk',
               en: 'Product Categories',
@@ -145,17 +145,23 @@ export const MenuView: React.FC<MenuViewProps> = ({
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
               const displayLabel = translateCategoryLabel(cat, language);
+              const count = cat === 'ALL' ? products.length : products.filter(p => p.category === cat).length;
               return (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all cursor-pointer font-space flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-[#1c1d22] text-white shadow-sm'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                      ? 'bg-red-600 text-white shadow-sm shadow-red-200'
+                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800'
                   }`}
                 >
-                  {displayLabel}
+                  <span>{displayLabel}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    isSelected ? 'bg-red-700/80 text-white' : 'bg-neutral-200 text-neutral-600'
+                  }`}>
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -172,7 +178,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                 onClick={() => setSelectedBrand(b.id)}
                 className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
                   selectedBrand === b.id
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-neutral-900 text-white shadow-2xs'
                     : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
                 }`}
               >
@@ -187,7 +193,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-1.5 font-bold text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              className="text-xs bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-1.5 font-bold text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-red-500 cursor-pointer"
             >
               <option value="recommended">{t('store.sort_recommended')}</option>
               <option value="sold">{t('store.sort_sold')}</option>

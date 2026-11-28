@@ -21,7 +21,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { CartItem, Order, User } from '../types';
-import { convertUsdToIdr, formatIdr, formatUsd, USD_TO_IDR_RATE } from '../data/products';
+import { convertUsdToIdr, formatIdr, formatUsd } from '../data/products';
+import { useExchangeRate } from '../services/currencyService';
 import { createCheckoutOrder, fulfillOrder, submitPaymentProof } from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
@@ -58,6 +59,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onOrderSuccess,
 }) => {
   const { language, t } = useLanguage();
+  const { rate: currentExchangeRate } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   const [step, setStep] = useState<'form' | 'payment'>('form');
@@ -451,7 +453,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: 'Kadar Dolar Hari Ini ($1):',
                     })}
                   </span>
-                  <span className="font-bold">Rp {USD_TO_IDR_RATE.toLocaleString('id-ID')}</span>
+                  <span className="font-bold">{formatIdr(currentExchangeRate)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600">
                   <span>

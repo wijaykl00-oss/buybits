@@ -84,9 +84,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F6F3EC]/95 backdrop-blur-md border-b border-[#E2DDD2] shadow-2xs">
+    <header className="sticky top-0 z-40 bg-[#F6F3EC]/95 backdrop-blur-md border-b border-[#E2DDD2] shadow-2xs transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-18 gap-4">
           {/* Logo & Brand: buybitsofficial with Red Star Icon */}
           <div className="flex items-center gap-3">
             <button
@@ -245,12 +245,20 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenCart}
               id="header-cart-btn"
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-bold text-neutral-900 transition-transform active:scale-95 shadow-2xs cursor-pointer"
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 shadow-2xs cursor-pointer ${
+                cartCount > 0
+                  ? 'border-red-400 bg-red-50/80 text-red-700 shadow-xs hover:bg-red-100/80'
+                  : 'border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-900'
+              }`}
               title="Buka Keranjang"
             >
-              <ShoppingCart className="w-3.5 h-3.5 text-neutral-700" />
+              <ShoppingCart className={`w-3.5 h-3.5 ${cartCount > 0 ? 'text-red-600' : 'text-neutral-700'}`} />
               <span>{t('nav.cart')}</span>
-              <span className="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">
+              <span
+                className={`text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[20px] text-center leading-none transition-transform ${
+                  cartCount > 0 ? 'bg-red-600 shadow-xs scale-105' : 'bg-neutral-500'
+                }`}
+              >
                 {cartCount}
               </span>
             </button>

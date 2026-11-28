@@ -3,6 +3,7 @@ import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus } from 'lu
 import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr } from '../data/products';
+import { useExchangeRate } from '../services/currencyService';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeProduct } from '../i18n/productTranslations';
 import { Language } from '../i18n/translations';
@@ -27,6 +28,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   currencyMode,
 }) => {
   const { language, t } = useLanguage();
+  const { rate: currentExchangeRate } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   if (!isOpen) return null;
@@ -174,10 +176,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="flex justify-between text-neutral-600">
                   <span>
                     {{
-                      id: 'Kurs Konversi ($1 = Rp 13.948):',
-                      en: 'Exchange Rate ($1 = Rp 13,948):',
-                      zh: '汇率 ($1 = Rp 13,948):',
-                      ms: 'Kadar Tukaran ($1 = Rp 13,948):',
+                      id: `Kurs Konversi ($1 = ${formatIdr(currentExchangeRate)}):`,
+                      en: `Exchange Rate ($1 = ${formatIdr(currentExchangeRate)}):`,
+                      zh: `汇率折算 ($1 = ${formatIdr(currentExchangeRate)}):`,
+                      ms: `Kadar Tukaran ($1 = ${formatIdr(currentExchangeRate)}):`,
                     }[language]}
                   </span>
                   <span className="font-bold text-emerald-600">
@@ -221,7 +223,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   onClose();
                   onProceedToCheckout();
                 }}
-                className="w-full py-3.5 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-98"
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 font-space"
               >
                 <span>{t('cart.checkout_btn')}</span>
                 <ArrowRight className="w-4 h-4" />
