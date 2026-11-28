@@ -4,6 +4,8 @@ import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeProduct } from '../i18n/productTranslations';
+import { Language } from '../i18n/translations';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -25,6 +27,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   currencyMode,
 }) => {
   const { language, t } = useLanguage();
+  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   if (!isOpen) return null;
 
@@ -88,6 +91,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             ) : (
               items.map((item) => {
+                const localizedProduct = localizeProduct(item.product, language);
                 const itemPrice =
                   currencyMode === 'IDR'
                     ? formatUsdAsIdr(item.finalPriceUsd)
@@ -103,7 +107,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <h4 className="text-xs font-black text-neutral-900 uppercase truncate">
-                          {item.product.name}
+                          {localizedProduct.name}
                         </h4>
                         {item.isFlashSale && (
                           <span className="text-[9px] font-black bg-rose-500 text-white px-1.5 py-0.2 rounded">
@@ -113,7 +117,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       <span className="text-[10px] font-semibold text-neutral-500 block">
-                        {item.product.durationBadge}
+                        {localizedProduct.durationBadge}
                       </span>
 
                       <div className="flex items-center justify-between mt-2">
@@ -168,11 +172,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span className="font-bold">{formatUsd(totalUsd)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600">
-                  <span>{language === 'id' ? 'Kurs Konversi ($1 = Rp 13.948):' : 'Exchange Rate ($1 = Rp 13,948):'}</span>
-                  <span className="font-bold text-emerald-600">{language === 'id' ? 'Otomatis QRIS' : 'Auto QRIS'}</span>
+                  <span>
+                    {{
+                      id: 'Kurs Konversi ($1 = Rp 13.948):',
+                      en: 'Exchange Rate ($1 = Rp 13,948):',
+                      zh: '汇率 ($1 = Rp 13,948):',
+                      ms: 'Kadar Tukaran ($1 = Rp 13,948):',
+                    }[language]}
+                  </span>
+                  <span className="font-bold text-emerald-600">
+                    {{
+                      id: 'Otomatis QRIS',
+                      en: 'Auto QRIS',
+                      zh: '自动 QRIS',
+                      ms: 'QRIS Automatik',
+                    }[language]}
+                  </span>
                 </div>
                 <div className="flex justify-between text-neutral-900 text-sm font-black pt-2 border-t border-neutral-200">
-                  <span>{language === 'id' ? 'Total Bayar (IDR):' : 'Total Amount (IDR):'}</span>
+                  <span>
+                    {{
+                      id: 'Total Bayar (IDR):',
+                      en: 'Total Amount (IDR):',
+                      zh: '应付总额 (IDR):',
+                      ms: 'Jumlah Bayaran (IDR):',
+                    }[language]}
+                  </span>
                   <span className="text-base text-red-600 font-mono font-black">
                     {formatIdr(totalIdr)}
                   </span>
@@ -182,9 +207,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-emerald-800 font-semibold">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                 <span>
-                  {language === 'id'
-                    ? 'Instant Delivery ke Email & WhatsApp setelah bayar.'
-                    : 'Instant automated delivery to Email & WhatsApp.'}
+                  {{
+                    id: 'Instant Delivery ke Email & WhatsApp setelah bayar.',
+                    en: 'Instant automated delivery to Email & WhatsApp.',
+                    zh: '付款后自动极速发送至您的邮箱和 WhatsApp。',
+                    ms: 'Penghantaran automatik segera ke E-mel & WhatsApp selepas bayar.',
+                  }[language]}
                 </span>
               </div>
 
@@ -195,7 +223,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }}
                 className="w-full py-3.5 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-98"
               >
-                <span>{language === 'id' ? 'Lanjut ke Pembayaran' : 'Proceed to Checkout'}</span>
+                <span>{t('cart.checkout_btn')}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

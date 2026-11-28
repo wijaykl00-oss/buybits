@@ -4,6 +4,7 @@ import { Product } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatUsd, convertUsdToIdr, formatIdr } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeProduct, translateCategoryLabel } from '../i18n/productTranslations';
 
 interface ProductCardProps {
   product: Product;
@@ -22,7 +23,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onAddToCart,
   currencyMode = 'USD',
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const localized = localizeProduct(product, language);
 
   // Use explicit flash sale price if defined, otherwise 80% off if batch active, or normal price
   const isFlashSaleEligible = isFlashSaleActive && product.category !== 'PRODUK AKUN';
@@ -75,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <BrandLogo brand={product.brand} size="md" />
 
             <span className="border border-neutral-800 text-neutral-800 text-[9px] sm:text-[11px] font-black px-2.5 sm:px-3 py-0.5 rounded-full uppercase tracking-wider font-space">
-              {product.categoryBadgeText || product.category}
+              {product.categoryBadgeText || translateCategoryLabel(product.category, language)}
             </span>
           </div>
 
@@ -95,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           onClick={() => onQuickView(product)}
           className="text-base sm:text-[18px] font-black text-neutral-900 tracking-tight leading-tight uppercase cursor-pointer hover:text-red-600 transition-colors mt-2 font-display"
         >
-          {product.name}
+          {localized.name}
         </h3>
 
         {/* Price Row */}

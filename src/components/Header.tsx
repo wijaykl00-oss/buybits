@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { Language } from '../i18n/translations';
 
 interface HeaderProps {
   activeTab: 'HOME' | 'PRODUK AKUN' | 'MENU' | 'FLASH SALE' | 'ABOUT';
@@ -65,14 +66,21 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSelectLang = (lang: 'id' | 'en') => {
+  const handleSelectLang = (lang: Language) => {
     setLanguage(lang);
     if (lang === 'id' && currencyMode !== 'IDR') {
       onToggleCurrency();
-    } else if (lang === 'en' && currencyMode !== 'USD') {
+    } else if (lang !== 'id' && currencyMode !== 'USD') {
       onToggleCurrency();
     }
     setLangDropdownOpen(false);
+  };
+
+  const headerLangMeta: Record<Language, { flag: string; short: string; label: string; sub: string }> = {
+    id: { flag: '🇮🇩', short: 'ID', label: 'Bahasa Indonesia', sub: 'IDR (Rp)' },
+    en: { flag: '🇺🇸', short: 'EN', label: 'English', sub: 'USD ($)' },
+    zh: { flag: '🇨🇳', short: '中文', label: '简体中文', sub: 'USD ($)' },
+    ms: { flag: '🇲🇾', short: 'MS', label: 'Bahasa Melayu', sub: 'USD ($)' },
   };
 
   return (
@@ -193,52 +201,42 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
                 id="header-currency-btn"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-bold text-neutral-800 transition-colors shadow-2xs cursor-pointer"
-                title={language === 'id' ? 'Ganti Bahasa / Mata Uang' : 'Change Language / Currency'}
+                title={t('topbar.select_language')}
               >
                 <Globe className="w-3.5 h-3.5 text-neutral-600" />
                 <span className="flex items-center gap-1">
-                  <span>{language === 'id' ? '🇮🇩 ID' : '🇺🇸 EN'}</span>
+                  <span>{headerLangMeta[language].flag} {headerLangMeta[language].short}</span>
                   <span className="text-neutral-400">({currencyMode === 'USD' ? '$' : 'Rp'})</span>
                 </span>
                 <ChevronDown className="w-3 h-3 text-neutral-400" />
               </button>
 
               {langDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-neutral-200 p-1.5 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-neutral-200 p-1.5 z-50 animate-in fade-in slide-in-from-top-2">
                   <div className="px-3 py-1.5 text-[10px] font-black uppercase text-neutral-400 border-b border-neutral-100 font-space">
                     {t('topbar.select_language')}
                   </div>
-                  <button
-                    onClick={() => handleSelectLang('id')}
-                    className={`w-full text-left px-3 py-2 text-xs rounded-xl flex items-center justify-between transition-colors mt-1 cursor-pointer ${
-                      language === 'id' ? 'bg-red-50 text-red-600 font-bold' : 'text-neutral-700 hover:bg-neutral-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span>🇮🇩</span>
-                      <div>
-                        <div>Bahasa Indonesia</div>
-                        <div className="text-[10px] text-neutral-400">IDR (Rp)</div>
-                      </div>
-                    </div>
-                    {language === 'id' && <Check className="w-4 h-4 text-red-600" />}
-                  </button>
-
-                  <button
-                    onClick={() => handleSelectLang('en')}
-                    className={`w-full text-left px-3 py-2 text-xs rounded-xl flex items-center justify-between transition-colors mt-1 cursor-pointer ${
-                      language === 'en' ? 'bg-red-50 text-red-600 font-bold' : 'text-neutral-700 hover:bg-neutral-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span>🇺🇸</span>
-                      <div>
-                        <div>English</div>
-                        <div className="text-[10px] text-neutral-400">USD ($)</div>
-                      </div>
-                    </div>
-                    {language === 'en' && <Check className="w-4 h-4 text-red-600" />}
-                  </button>
+                  {(['id', 'en', 'zh', 'ms'] as Language[]).map((langCode) => {
+                    const meta = headerLangMeta[langCode];
+                    return (
+                      <button
+                        key={langCode}
+                        onClick={() => handleSelectLang(langCode)}
+                        className={`w-full text-left px-3 py-2 text-xs rounded-xl flex items-center justify-between transition-colors mt-1 cursor-pointer ${
+                          language === langCode ? 'bg-red-50 text-red-600 font-bold' : 'text-neutral-700 hover:bg-neutral-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span>{meta.flag}</span>
+                          <div>
+                            <div>{meta.label}</div>
+                            <div className="text-[10px] text-neutral-400">{meta.sub}</div>
+                          </div>
+                        </div>
+                        {language === langCode && <Check className="w-4 h-4 text-red-600" />}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -357,23 +355,18 @@ export const Header: React.FC<HeaderProps> = ({
                 <Globe className="w-3.5 h-3.5 text-red-600" />
                 <span>Bahasa / Language:</span>
               </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => handleSelectLang('id')}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    language === 'id' ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-neutral-700'
-                  }`}
-                >
-                  🇮🇩 ID
-                </button>
-                <button
-                  onClick={() => handleSelectLang('en')}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    language === 'en' ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-neutral-700'
-                  }`}
-                >
-                  🇺🇸 EN
-                </button>
+              <div className="flex items-center gap-1 flex-wrap justify-end">
+                {(['id', 'en', 'zh', 'ms'] as Language[]).map((langCode) => (
+                  <button
+                    key={langCode}
+                    onClick={() => handleSelectLang(langCode)}
+                    className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      language === langCode ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-neutral-700'
+                    }`}
+                  >
+                    {headerLangMeta[langCode].flag} {headerLangMeta[langCode].short}
+                  </button>
+                ))}
               </div>
             </div>
 

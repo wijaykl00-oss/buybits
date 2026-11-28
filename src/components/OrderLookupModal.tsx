@@ -296,10 +296,10 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black text-emerald-800 uppercase font-space flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      {language === 'id' ? 'Bukti Pembayaran Tersimpan:' : 'Saved Payment Receipt:'}
+                      {{ id: 'Bukti Pembayaran Tersimpan:', en: 'Saved Payment Receipt:', zh: '已保存的付款凭证：', ms: 'Bukti Pembayaran Disimpan:' }[language]}
                     </span>
                     <span className="text-[10px] text-neutral-500 font-mono">
-                      {new Date(searchedOrder.paymentProof.uploadedAt).toLocaleTimeString(language === 'id' ? 'id-ID' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(searchedOrder.paymentProof.uploadedAt).toLocaleTimeString(language === 'id' ? 'id-ID' : language === 'zh' ? 'zh-CN' : language === 'ms' ? 'ms-MY' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-emerald-100">
@@ -310,10 +310,10 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                     />
                     <div className="text-xs">
                       <div className="font-bold text-neutral-900">
-                        {language === 'id' ? 'Pengirim:' : 'Sender:'} {searchedOrder.paymentProof.senderName} ({searchedOrder.paymentProof.senderBank})
+                        {{ id: 'Pengirim:', en: 'Sender:', zh: '付款人：', ms: 'Pengirim:' }[language]} {searchedOrder.paymentProof.senderName} ({searchedOrder.paymentProof.senderBank})
                       </div>
                       <div className="text-[11px] text-neutral-500 font-mono">
-                        {language === 'id' ? 'Nominal:' : 'Amount:'} {formatIdr(searchedOrder.paymentProof.transferAmount || searchedOrder.finalTotalIdr)}
+                        {{ id: 'Nominal:', en: 'Amount:', zh: '金额：', ms: 'Jumlah:' }[language]} {formatIdr(searchedOrder.paymentProof.transferAmount || searchedOrder.finalTotalIdr)}
                       </div>
                     </div>
                   </div>
@@ -332,9 +332,12 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                 </h4>
                 <a
                   href={`https://wa.me/6285124935573?text=${encodeURIComponent(
-                    language === 'id'
-                      ? `Halo Admin, saya ingin mengambil akun untuk pesanan #${searchedOrder.orderNumber}.`
-                      : `Hello Admin, I would like to claim my account credentials for order #${searchedOrder.orderNumber}.`
+                    {
+                      id: `Halo Admin, saya ingin mengambil akun untuk pesanan #${searchedOrder.orderNumber}.`,
+                      en: `Hello Admin, I would like to claim my account credentials for order #${searchedOrder.orderNumber}.`,
+                      zh: `您好管理员，我想领取订单 #${searchedOrder.orderNumber} 的账号凭据。`,
+                      ms: `Helo Admin, saya ingin menuntut kredensial akaun untuk pesanan #${searchedOrder.orderNumber}.`,
+                    }[language]
                   )}`}
                   target="_blank"
                   rel="noreferrer"

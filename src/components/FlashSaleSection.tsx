@@ -194,7 +194,14 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               onClick={onViewAllFlashSale}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-sm shadow-md transition-all hover:scale-105 cursor-pointer"
             >
-              <span>{language === 'id' ? 'Lihat Semua 56 Produk Flash Sale (Batch 1 & 2)' : 'View All 56 Flash Sale Products (Batch 1 & 2)'}</span>
+              <span>
+                {{
+                  id: 'Lihat Semua 56 Produk Flash Sale (Batch 1 & 2)',
+                  en: 'View All 56 Flash Sale Products (Batch 1 & 2)',
+                  zh: '查看全部 56 款闪购商品 (第1批与第2批)',
+                  ms: 'Lihat Semua 56 Produk Jualan Kilat (Kumpulan 1 & 2)',
+                }[language]}
+              </span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

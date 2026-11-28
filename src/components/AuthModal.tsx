@@ -109,10 +109,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </svg>
               <h4 className="text-base font-black text-neutral-900">
-                {language === 'id' ? 'Pilih Akun Google' : 'Select Google Account'}
+                {{ id: 'Pilih Akun Google', en: 'Select Google Account', zh: '选择 Google 账号', ms: 'Pilih Akaun Google' }[language]}
               </h4>
               <p className="text-xs text-neutral-500 mt-0.5">
-                {language === 'id' ? 'untuk melanjutkan ke' : 'to continue to'}{' '}
+                {{ id: 'untuk melanjutkan ke', en: 'to continue to', zh: '以继续前往', ms: 'untuk meneruskan ke' }[language]}{' '}
                 <span className="font-bold text-neutral-800">BUYBITS.ID</span>
               </p>
             </div>
@@ -143,7 +143,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </p>
                 </div>
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  {language === 'id' ? 'Terverifikasi' : 'Verified'}
+                  {{ id: 'Terverifikasi', en: 'Verified', zh: '已验证', ms: 'Disahkan' }[language]}
                 </span>
               </button>
 
@@ -172,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </p>
                 </div>
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  {language === 'id' ? 'Terverifikasi' : 'Verified'}
+                  {{ id: 'Terverifikasi', en: 'Verified', zh: '已验证', ms: 'Disahkan' }[language]}
                 </span>
               </button>
             </div>
@@ -183,7 +183,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={() => setShowGooglePicker(false)}
                 className="text-xs font-bold text-neutral-500 hover:text-neutral-800 transition-colors cursor-pointer"
               >
-                ← {language === 'id' ? 'Kembali ke Form' : 'Back to Form'}
+                ← {{ id: 'Kembali ke Form', en: 'Back to Form', zh: '返回表单', ms: 'Kembali ke Borang' }[language]}
               </button>
               <button
                 type="button"
@@ -196,7 +196,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 }
                 className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
               >
-                {language === 'id' ? 'Gunakan Akun Google Lain' : 'Use Another Google Account'}
+                {{ id: 'Gunakan Akun Google Lain', en: 'Use Another Google Account', zh: '使用其他 Google 账号', ms: 'Guna Akaun Google Lain' }[language]}
               </button>
             </div>
           </div>
@@ -332,27 +332,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Switch between Login and Register */}
         <div className="text-center mt-5 pt-4 border-t border-neutral-100 text-xs text-neutral-600">
           {isRegister ? (
-            <p>
-              {language === 'id' ? 'Sudah punya akun? ' : 'Already have an account? '}
-              <button
-                type="button"
-                onClick={() => setIsRegister(false)}
-                className="font-bold text-indigo-600 hover:underline cursor-pointer"
-              >
-                {language === 'id' ? 'Masuk disini' : 'Sign in here'}
-              </button>
-            </p>
+            <button
+              type="button"
+              onClick={() => setIsRegister(false)}
+              className="font-bold text-indigo-600 hover:underline cursor-pointer"
+            >
+              {t('auth.have_account')}
+            </button>
           ) : (
-            <p>
-              {language === 'id' ? 'Belum punya akun? ' : "Don't have an account? "}
-              <button
-                type="button"
-                onClick={() => setIsRegister(true)}
-                className="font-bold text-indigo-600 hover:underline cursor-pointer"
-              >
-                {language === 'id' ? 'Daftar sekarang' : 'Register now'}
-              </button>
-            </p>
+            <button
+              type="button"
+              onClick={() => setIsRegister(true)}
+              className="font-bold text-indigo-600 hover:underline cursor-pointer"
+            >
+              {t('auth.no_account')}
+            </button>
           )}
         </div>
       </div>

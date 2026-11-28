@@ -422,9 +422,12 @@ export default function App() {
                       </div>
                     </div>
                     <p className="text-xs text-neutral-700 leading-relaxed font-medium">
-                      {language === 'id'
-                        ? '"Claude Pro nya beneran private legal, batas prompt luas banget buat bantu skripsi coding machine learning saya. Hubungi Telegram @buybitsofficial juga langsung dibalas cepat!"'
-                        : '"Claude Pro is completely legal and private, the generous prompt limit helps immensely with my ML coding thesis. Telegram support @buybitsofficial replied immediately!"'}
+                      {{
+                        id: '"Claude Pro nya beneran private legal, batas prompt luas banget buat bantu skripsi coding machine learning saya. Hubungi Telegram @buybitsofficial juga langsung dibalas cepat!"',
+                        en: '"Claude Pro is completely legal and private, the generous prompt limit helps immensely with my ML coding thesis. Telegram support @buybitsofficial replied immediately!"',
+                        zh: '“Claude Pro 确实是正版独享，额度非常充足，对我做机器学习代码毕设帮助巨大。联系 Telegram @buybitsofficial 客服回复也非常快！”',
+                        ms: '"Claude Pro memang peribadi & sah, had prompt sangat luas untuk bantu projek pengekodan ML saya. Sokongan Telegram @buybitsofficial pun terus balas pantas!"',
+                      }[language]}
                     </p>
                   </div>
 
@@ -453,9 +456,12 @@ export default function App() {
                       </div>
                     </div>
                     <p className="text-xs text-neutral-700 leading-relaxed font-medium">
-                      {language === 'id'
-                        ? '"Cursor Pro & Claude Max nya mantul abis. Fitur tab completion jalan mulus, response time kencang dan gak pernah kena limit token. Hemat jutaan rupiah!"'
-                        : '"Cursor Pro & Claude Max are outstanding. Tab completion runs silky smooth, response times are blazing fast with no token limits. Saved thousands!"'}
+                      {{
+                        id: '"Cursor Pro & Claude Max nya mantul abis. Fitur tab completion jalan mulus, response time kencang dan gak pernah kena limit token. Hemat jutaan rupiah!"',
+                        en: '"Cursor Pro & Claude Max are outstanding. Tab completion runs silky smooth, response times are blazing fast with no token limits. Saved thousands!"',
+                        zh: '“Cursor Pro 和 Claude Max 太好用了！Tab 自动补全丝滑流畅，响应速度极快，几乎不触发限流，帮我省下了大笔订阅费！”',
+                        ms: '"Cursor Pro & Claude Max sangat mantap! Tab completion berjalan lancar, masa tindak balas pantas dan tidak pernah terkena had token. Sangat jimat!"',
+                      }[language]}
                     </p>
                   </div>
 
@@ -484,9 +490,12 @@ export default function App() {
                       </div>
                     </div>
                     <p className="text-xs text-neutral-700 leading-relaxed font-medium">
-                      {language === 'id'
-                        ? '"Sudah langganan ke-3 kali disini. Bayar QRIS langsung otomatis terverifikasi detik itu juga tanpa perlu konfirmasi manual ribet. Recommended seller!"'
-                        : '"My 3rd order here. Instant QRIS payment verification within seconds with zero manual hassle. Highly recommended seller!"'}
+                      {{
+                        id: '"Sudah langganan ke-3 kali disini. Bayar QRIS langsung otomatis terverifikasi detik itu juga tanpa perlu konfirmasi manual ribet. Recommended seller!"',
+                        en: '"My 3rd order here. Instant QRIS payment verification within seconds with zero manual hassle. Highly recommended seller!"',
+                        zh: '“已经在这里回购第三次了。付款几秒内自动核验成功，完全不用手动联系确认。非常推荐的靠谱卖家！”',
+                        ms: '"Sudah kali ke-3 melanggan di sini. Bayar QRIS terus disahkan automatik dalam beberapa saat tanpa perlu pengesahan manual. Penjual sangat disyorkan!"',
+                      }[language]}
                     </p>
                   </div>
                 </div>
@@ -641,12 +650,15 @@ export default function App() {
 
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider text-neutral-300 mb-3 font-space">
-                {language === 'id' ? 'Layanan Pelanggan & Support' : 'Customer Care & Support'}
+                {{ id: 'Layanan Pelanggan & Support', en: 'Customer Care & Support', zh: '客户服务与支持', ms: 'Khidmat Pelanggan & Sokongan' }[language]}
               </h4>
               <p className="text-xs text-neutral-400 mb-3">
-                {language === 'id'
-                  ? 'Hubungi kami kapan saja untuk konsultasi atau klaim garansi.'
-                  : 'Contact us anytime for assistance or warranty replacement.'}
+                {{
+                  id: 'Hubungi kami kapan saja untuk konsultasi atau klaim garansi.',
+                  en: 'Contact us anytime for assistance or warranty replacement.',
+                  zh: '如需咨询或申请质保换新，欢迎随时联系我们。',
+                  ms: 'Hubungi kami bila-bila masa untuk bantuan atau tuntutan jaminan.',
+                }[language]}
               </p>
               <div className="flex flex-col gap-2">
                 <a
@@ -662,7 +674,7 @@ export default function App() {
                   onClick={() => setIsOrderLookupOpen(true)}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
-                  <span>{language === 'id' ? 'Cek Status Pesanan' : 'Check Order Status'}</span>
+                  <span>{{ id: 'Cek Status Pesanan', en: 'Check Order Status', zh: '查询订单状态', ms: 'Semak Status Pesanan' }[language]}</span>
                 </button>
               </div>
             </div>

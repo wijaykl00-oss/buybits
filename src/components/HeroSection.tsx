@@ -33,7 +33,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const heroCards: ZeroGravityHeroCardData[] = [
     {
       title: 'CLAUDE PRO',
-      badge: language === 'id' ? '1 BULAN' : '1 MONTH',
+      badge: { id: '1 BULAN', en: '1 MONTH', zh: '1个月', ms: '1 BULAN' }[language],
       isRed: true,
       product: claudePro,
       boySprite: '/foto/boy1.png',
@@ -42,7 +42,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     },
     {
       title: 'CLAUDE PRO',
-      badge: language === 'id' ? '3 BULAN' : '3 MONTHS',
+      badge: { id: '3 BULAN', en: '3 MONTHS', zh: '3个月', ms: '3 BULAN' }[language],
       isRed: false,
       product: claudePro,
       boySprite: '/foto/boy2.png',

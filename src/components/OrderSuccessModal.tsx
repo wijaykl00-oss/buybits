@@ -38,9 +38,12 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
   if (!isOpen || !order) return null;
 
   const whatsappUrl = `https://wa.me/6285124935573?text=${encodeURIComponent(
-    language === 'id'
-      ? `Halo Admin, saya sudah membayar pesanan #${order.orderNumber}. Mau ambil akun saya.`
-      : `Hello Admin, I have paid for order #${order.orderNumber}. I would like to receive my account.`
+    {
+      id: `Halo Admin, saya sudah membayar pesanan #${order.orderNumber}. Mau ambil akun saya.`,
+      en: `Hello Admin, I have paid for order #${order.orderNumber}. I would like to receive my account.`,
+      zh: `您好管理员，我已完成订单 #${order.orderNumber} 的付款，请发送我的账号。`,
+      ms: `Helo Admin, saya telah membayar pesanan #${order.orderNumber}. Saya ingin menerima akaun saya.`,
+    }[language]
   )}`;
 
   return (
@@ -102,7 +105,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             onClick={onClose}
             className="w-full px-5 py-3.5 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer text-center font-space"
           >
-            {language === 'id' ? 'Selesai & Simpan' : 'Done & Close'}
+            {{ id: 'Selesai & Simpan', en: 'Done & Close', zh: '完成并关闭', ms: 'Selesai & Tutup' }[language]}
           </button>
         </div>
       </div>

@@ -18,6 +18,8 @@ import { Product } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatIdr, formatUsd } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
+import { Language } from '../i18n/translations';
+import { localizeProduct } from '../i18n/productTranslations';
 
 interface ProdukAkunViewProps {
   products: Product[];
@@ -42,6 +44,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
   currencyMode,
 }) => {
   const { language, t } = useLanguage();
+  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'STREAMING' | 'SOSMED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -56,8 +59,36 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
     { id: 'CAPCUT', title: 'CAPCUT', badge: 'Video Editor' },
     { id: 'SPOTIFY', title: 'SPOTIFY', badge: 'Music Premium' },
     { id: 'WETV', title: 'WETV', badge: 'Asian Drama VIP' },
-    { id: 'AKUN INSTAGRAM (AKTIF)', title: 'AKUN INSTAGRAM (AKTIF)', badge: 'Real Active Followers' },
-    { id: 'AKUN TIKTOK (AKTIF)', title: 'AKUN TIKTOK (AKTIF)', badge: 'Live Ready & Aktif' },
+    {
+      id: 'AKUN INSTAGRAM (AKTIF)',
+      title: pick({
+        id: 'AKUN INSTAGRAM (AKTIF)',
+        en: 'INSTAGRAM ACCOUNTS (ACTIVE)',
+        zh: 'INSTAGRAM 活跃账号',
+        ms: 'AKAUN INSTAGRAM (AKTIF)',
+      }),
+      badge: pick({
+        id: 'Real Active Followers',
+        en: 'Real Active Followers',
+        zh: '真实活跃粉丝',
+        ms: 'Pengikut Sebenar Aktif',
+      }),
+    },
+    {
+      id: 'AKUN TIKTOK (AKTIF)',
+      title: pick({
+        id: 'AKUN TIKTOK (AKTIF)',
+        en: 'TIKTOK ACCOUNTS (ACTIVE)',
+        zh: 'TIKTOK 活跃账号',
+        ms: 'AKAUN TIKTOK (AKTIF)',
+      }),
+      badge: pick({
+        id: 'Live Ready & Aktif',
+        en: 'Live Ready & Active',
+        zh: '已开通直播 & 活跃',
+        ms: 'Sedia Siaran Langsung & Aktif',
+      }),
+    },
   ];
 
   // Group products by subCategory
@@ -105,36 +136,51 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
         <div className="mb-8 sm:mb-10 text-left">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-black tracking-wider uppercase mb-3 font-space">
             <Sparkles className="w-3.5 h-3.5 text-red-600" />
-            <span>{language === 'id' ? 'Katalog Resmi Produk Akun' : 'Official Accounts Catalog'}</span>
+            <span>
+              {pick({
+                id: 'Katalog Resmi Produk Akun',
+                en: 'Official Accounts Catalog',
+                zh: '官方正版账号目录',
+                ms: 'Katalog Rasmi Produk Akaun',
+              })}
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#111111] uppercase font-display">
-            {language === 'id' ? (
-              <>PRODUK <span className="text-red-600">AKUN</span></>
-            ) : (
-              <>ACCOUNT <span className="text-red-600">PRODUCTS</span></>
-            )}
+            {t('produk_akun.title')}
           </h1>
 
           <p className="text-neutral-600 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
-            {language === 'id'
-              ? 'Daftar harga akun streaming premium dan media sosial aktif dengan followers riil berkualitas dengan garansi penuh.'
-              : 'Premium streaming and active verified social media accounts with real followers and full warranty.'}
+            {t('produk_akun.subtitle')}
           </p>
 
           {/* Quick Trust Badges */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-6 mt-4 text-xs font-semibold text-neutral-700">
             <div className="flex items-center gap-1.5 text-red-600 font-bold">
               <CheckCircle2 className="w-4 h-4 text-red-600" />
-              <span>100% Private & Legal</span>
+              <span>
+                {pick({
+                  id: '100% Private & Legal',
+                  en: '100% Private & Legal',
+                  zh: '100% 正版独享',
+                  ms: '100% Peribadi & Sah',
+                })}
+              </span>
             </div>
             <div className="flex items-center gap-1.5 text-emerald-600 font-bold">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>{language === 'id' ? 'Garansi Penuh Full Replace' : '100% Full Replacement Warranty'}</span>
+              <span>{t('footer.warranty_badge')}</span>
             </div>
             <div className="flex items-center gap-1.5 text-amber-600 font-bold">
               <Zap className="w-4 h-4 text-amber-500" />
-              <span>{language === 'id' ? 'Pengiriman Instan 1-3 Menit' : 'Instant Delivery 1-3 Mins'}</span>
+              <span>
+                {pick({
+                  id: 'Pengiriman Instan 1-3 Menit',
+                  en: 'Instant Delivery 1-3 Mins',
+                  zh: '1-3分钟极速自动发货',
+                  ms: 'Penghantaran Segera 1-3 Minit',
+                })}
+              </span>
             </div>
           </div>
         </div>
@@ -151,7 +197,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                   : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
               }`}
             >
-              {language === 'id' ? 'Semua Akun' : 'All Accounts'}
+              {t('produk_akun.all')}
             </button>
 
             <button
@@ -162,7 +208,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                   : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
               }`}
             >
-              Streaming (Netflix, Spotify, WeTV, Capcut)
+              {t('produk_akun.streaming')}
             </button>
 
             <button
@@ -173,7 +219,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                   : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
               }`}
             >
-              {language === 'id' ? 'Sosmed (IG, TikTok)' : 'Social Media (IG, TikTok)'}
+              {t('produk_akun.sosmed')}
             </button>
           </div>
 
@@ -184,7 +230,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={language === 'id' ? 'Cari akun...' : 'Search accounts...'}
+              placeholder={t('produk_akun.search_placeholder')}
               className="w-full bg-neutral-50 border border-neutral-300 rounded-xl pl-9 pr-3.5 py-2 text-xs text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:border-red-500 focus:bg-white font-medium transition-colors"
             />
           </div>
@@ -195,12 +241,20 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
           <div className="bg-white rounded-2xl p-12 text-center border border-neutral-300 space-y-3 shadow-xs">
             <Search className="w-10 h-10 text-neutral-400 mx-auto" />
             <h3 className="text-base font-bold text-neutral-900">
-              {language === 'id' ? 'Produk Akun Tidak Ditemukan' : 'No Account Products Found'}
+              {pick({
+                id: 'Produk Akun Tidak Ditemukan',
+                en: 'No Account Products Found',
+                zh: '未找到相关账号商品',
+                ms: 'Produk Akaun Tidak Ditemui',
+              })}
             </h3>
             <p className="text-xs text-neutral-500">
-              {language === 'id'
-                ? `Tidak ada produk yang cocok dengan pencarian "${searchQuery}".`
-                : `No products matched "${searchQuery}".`}
+              {pick({
+                id: `Tidak ada produk yang cocok dengan pencarian "${searchQuery}".`,
+                en: `No products matched "${searchQuery}".`,
+                zh: `没有找到与“${searchQuery}”匹配的商品。`,
+                ms: `Tiada produk yang sepadan dengan carian "${searchQuery}".`,
+              })}
             </p>
             <button
               onClick={() => {
@@ -209,7 +263,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
               }}
               className="px-4 py-2 bg-red-600 text-white text-xs font-black rounded-full hover:bg-red-700 transition-colors cursor-pointer"
             >
-              {language === 'id' ? 'Reset Filter' : 'Reset Filter'}
+              {pick({ id: 'Reset Filter', en: 'Reset Filter', zh: '重置筛选', ms: 'Tetapkan Semula Penapis' })}
             </button>
           </div>
         ) : (
@@ -259,7 +313,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                             onClick={() => onQuickView(product)}
                             className="text-sm sm:text-[15px] font-bold text-neutral-900 leading-snug cursor-pointer hover:text-red-600 transition-colors capitalize"
                           >
-                            {product.name}
+                            {localizeProduct(product, language).name}
                           </h3>
 
                           {/* Price in Bold Red */}
@@ -285,7 +339,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                             className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer font-space shadow-xs active:scale-95"
                           >
                             <ShoppingCart className="w-3.5 h-3.5" />
-                            <span>{language === 'id' ? 'Beli Sekarang' : 'Buy Now'}</span>
+                            <span>{t('product.buy')}</span>
                           </button>
 
                           <button

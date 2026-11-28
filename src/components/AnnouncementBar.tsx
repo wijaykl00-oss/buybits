@@ -4,32 +4,58 @@ import { useLanguage } from '../context/LanguageContext';
 export const AnnouncementBar: React.FC = () => {
   const { language } = useLanguage();
 
-  const items =
-    language === 'id'
-      ? [
-          'GARANSI PENUH 100%',
-          'PENGIRIMAN INSTAN',
-          'AKUN LEGAL & RESMI',
-          'BANTUAN 24/7',
-          'HARGA TERBAIK',
-          'PEMBAYARAN AMAN QRIS',
-          'GARANSI PENUH 100%',
-          'PENGIRIMAN INSTAN',
-          'AKUN LEGAL & RESMI',
-          'BANTUAN 24/7',
-        ]
-      : [
-          'FULL WARRANTY 100%',
-          'INSTANT DELIVERY',
-          'LEGAL & PRIVATE ACCOUNTS',
-          '24/7 FAST SUPPORT',
-          'BEST PRICE GUARANTEE',
-          'SECURE AUTOMATED PAYMENT',
-          'FULL WARRANTY 100%',
-          'INSTANT DELIVERY',
-          'LEGAL & PRIVATE ACCOUNTS',
-          '24/7 FAST SUPPORT',
-        ];
+  const itemsByLang = {
+    id: [
+      'GARANSI PENUH 100%',
+      'PENGIRIMAN INSTAN',
+      'AKUN LEGAL & RESMI',
+      'BANTUAN 24/7',
+      'HARGA TERBAIK',
+      'PEMBAYARAN AMAN QRIS',
+      'GARANSI PENUH 100%',
+      'PENGIRIMAN INSTAN',
+      'AKUN LEGAL & RESMI',
+      'BANTUAN 24/7',
+    ],
+    en: [
+      'FULL WARRANTY 100%',
+      'INSTANT DELIVERY',
+      'LEGAL & PRIVATE ACCOUNTS',
+      '24/7 FAST SUPPORT',
+      'BEST PRICE GUARANTEE',
+      'SECURE AUTOMATED PAYMENT',
+      'FULL WARRANTY 100%',
+      'INSTANT DELIVERY',
+      'LEGAL & PRIVATE ACCOUNTS',
+      '24/7 FAST SUPPORT',
+    ],
+    zh: [
+      '100% 全额质保',
+      '即时自动发货',
+      '正版独享账号',
+      '24/7 快速客服',
+      '最优价格保证',
+      '安全自动支付',
+      '100% 全额质保',
+      '即时自动发货',
+      '正版独享账号',
+      '24/7 快速客服',
+    ],
+    ms: [
+      'JAMINAN PENUH 100%',
+      'PENGHANTARAN SEGERA',
+      'AKAUN SAH & RASMI',
+      'SOKONGAN PANTAS 24/7',
+      'JAMINAN HARGA TERBAIK',
+      'PEMBAYARAN AUTOMATIK SELAMAT',
+      'JAMINAN PENUH 100%',
+      'PENGHANTARAN SEGERA',
+      'AKAUN SAH & RASMI',
+      'SOKONGAN PANTAS 24/7',
+    ],
+  };
+
+  const items = itemsByLang[language] ?? itemsByLang.id;
 
   return (
     <div className="w-full bg-[#111111] text-white py-3.5 border-b border-neutral-800 overflow-hidden relative select-none">

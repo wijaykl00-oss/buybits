@@ -10,10 +10,12 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const SUPPORTED_LANGUAGES: Language[] = ['id', 'en', 'zh', 'ms'];
+
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('aistore_language');
-    if (saved === 'en' || saved === 'id') {
+    const saved = localStorage.getItem('aistore_language') as Language | null;
+    if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
       return saved;
     }
     return 'id'; // default Bahasa Indonesia
@@ -25,7 +27,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const toggleLanguage = () => {
-    setLanguage(language === 'id' ? 'en' : 'id');
+    const idx = SUPPORTED_LANGUAGES.indexOf(language);
+    const next = SUPPORTED_LANGUAGES[(idx + 1) % SUPPORTED_LANGUAGES.length];
+    setLanguage(next);
   };
 
   const t = (key: string, variables?: Record<string, string | number>): string => {
