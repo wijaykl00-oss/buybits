@@ -57,7 +57,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const displayedReviews = getReviewsForProduct(localized, language);
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
-  const isFlashSaleEligible = isFlashSaleActive && product.category !== 'PRODUK AKUN';
+  const isSoldOut = product.priceUsd < 5;
+  const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
   const effectivePriceUsd =
     product.flashSalePriceUsd ??
     (isFlashSaleEligible && !product.discountPercent
@@ -117,11 +118,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <span className="bg-[#c3f53b] text-neutral-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
                   {localized.durationBadge}
                 </span>
-                {isFlashSaleActive && (
+                {isSoldOut ? (
+                  <span className="bg-neutral-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase font-space">
+                    {pick({ id: 'HABIS TERJUAL', en: 'SOLD OUT', zh: '已售罄', ms: 'HABIS DIJUAL' })}
+                  </span>
+                ) : isFlashSaleActive ? (
                   <span className="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase animate-pulse">
                     FLASH SALE -80%
                   </span>
-                )}
+                ) : null}
               </div>
               <h2 className="text-lg sm:text-xl font-black text-neutral-900 uppercase tracking-tight mt-0.5">
                 {localized.name}
@@ -477,31 +482,43 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                onAddToCart(product);
-                onClose();
-              }}
-              className="flex-1 sm:flex-none px-4 py-3 rounded-full border border-neutral-300 hover:bg-neutral-50 text-neutral-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer font-space"
-            >
-              <ShoppingCart className="w-4 h-4 text-red-600" />
-              <span>+ {t('nav.cart')}</span>
-            </button>
+          {isSoldOut ? (
+            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <button
+                type="button"
+                disabled
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-neutral-400 text-white text-xs font-black uppercase tracking-wider cursor-not-allowed font-space shadow-none opacity-90"
+              >
+                {pick({ id: 'HABIS TERJUAL (SOLD OUT)', en: 'SOLD OUT', zh: '商品已售罄 (SOLD OUT)', ms: 'HABIS DIJUAL (SOLD OUT)' })}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(product);
+                  onClose();
+                }}
+                className="flex-1 sm:flex-none px-4 py-3 rounded-full border border-neutral-300 hover:bg-neutral-50 text-neutral-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer font-space"
+              >
+                <ShoppingCart className="w-4 h-4 text-red-600" />
+                <span>+ {t('nav.cart')}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onBuyNow(product);
-                onClose();
-              }}
-              className="flex-1 sm:flex-none px-6 py-3 rounded-full bg-[#111111] hover:bg-black active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer font-space"
-            >
-              <Zap className="w-3.5 h-3.5 text-red-500 fill-current" />
-              <span>{t('product.buy')}</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onBuyNow(product);
+                  onClose();
+                }}
+                className="flex-1 sm:flex-none px-6 py-3 rounded-full bg-[#111111] hover:bg-black active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer font-space"
+              >
+                <Zap className="w-3.5 h-3.5 text-red-500 fill-current" />
+                <span>{t('product.buy')}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

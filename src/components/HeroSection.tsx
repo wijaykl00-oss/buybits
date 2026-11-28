@@ -79,7 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ];
 
   return (
-    <div className="w-full bg-[#F4F3EE] pt-6 sm:pt-12 pb-10 sm:pb-12 border-b border-neutral-300 relative overflow-hidden">
+    <div className="w-full bg-[#F6F3EC] pt-6 sm:pt-12 pb-10 sm:pb-12 border-b border-[#E2DDD2] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Top Tag & Decorative Sparkle */}
         <div className="flex items-center justify-between mb-3 sm:mb-4">

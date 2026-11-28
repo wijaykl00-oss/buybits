@@ -24,6 +24,9 @@ import { CartItem, Order, User } from '../types';
 import { convertUsdToIdr, formatIdr, formatUsd, USD_TO_IDR_RATE } from '../data/products';
 import { createCheckoutOrder, fulfillOrder, submitPaymentProof } from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
+import { useLanguage } from '../context/LanguageContext';
+import { Language } from '../i18n/translations';
+import { localizeProduct } from '../i18n/productTranslations';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -54,6 +57,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   currentUser,
   onOrderSuccess,
 }) => {
+  const { language, t } = useLanguage();
+  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
+
   const [step, setStep] = useState<'form' | 'payment'>('form');
   const [customerName, setCustomerName] = useState(currentUser?.name || '');
   const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
@@ -172,7 +178,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setStep('payment');
     } catch (err: any) {
       console.error('Checkout error:', err);
-      setCheckoutError(err.message || 'Terjadi kesalahan saat memproses checkout.');
+      setCheckoutError(
+        err.message ||
+          pick({
+            id: 'Terjadi kesalahan saat memproses checkout.',
+            en: 'An error occurred while processing checkout.',
+            zh: '处理结算时发生错误。',
+            ms: 'Ralat berlaku semasa memproses pembayaran.',
+          })
+      );
     } finally {
       setIsLoadingCheckout(false);
     }
@@ -180,12 +194,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleProcessProofFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setProofError('Mohon pilih file gambar yang valid (JPG, PNG, WEBP).');
+      setProofError(
+        pick({
+          id: 'Mohon pilih file gambar yang valid (JPG, PNG, WEBP).',
+          en: 'Please select a valid image file (JPG, PNG, WEBP).',
+          zh: '请选择有效的图片文件 (JPG、PNG、WEBP)。',
+          ms: 'Sila pilih fail imej yang sah (JPG, PNG, WEBP).',
+        })
+      );
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      setProofError('Ukuran gambar terlalu besar. Maksimal 10MB.');
+      setProofError(
+        pick({
+          id: 'Ukuran gambar terlalu besar. Maksimal 10MB.',
+          en: 'Image size too large. Maximum 10MB.',
+          zh: '图片文件过大，最大限制 10MB。',
+          ms: 'Saiz imej terlalu besar. Maksimum 10MB.',
+        })
+      );
       return;
     }
 
@@ -218,7 +246,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (!activeOrder) return;
 
     if (!proofImage) {
-      setProofError('⚠️ Wajib mengunggah foto / screenshot bukti transfer sebelum menyelesaikan pesanan.');
+      setProofError(
+        pick({
+          id: '⚠️ Wajib mengunggah foto / screenshot bukti transfer sebelum menyelesaikan pesanan.',
+          en: '⚠️ Please upload a transfer receipt photo / screenshot before completing the order.',
+          zh: '⚠️ 完成订单前必须上传转账截图或付款回执。',
+          ms: '⚠️ Wajib memuat naik foto / tangkap layar bukti pemindahan sebelum menyelesaikan pesanan.',
+        })
+      );
       return;
     }
 
@@ -263,45 +298,68 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           <div>
             <div className="mb-4">
               <span className="text-[10px] font-black text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full uppercase tracking-wider font-space">
-                Langkah 1 dari 2
+                {pick({
+                  id: 'Langkah 1 dari 2',
+                  en: 'Step 1 of 2',
+                  zh: '第 1 步 / 共 2 步',
+                  ms: 'Langkah 1 daripada 2',
+                })}
               </span>
               <h3 className="text-lg sm:text-xl font-black text-neutral-900 uppercase tracking-tight mt-1 font-display">
-                Data Pemesanan & Pengiriman
+                {pick({
+                  id: 'Data Pemesanan & Pengiriman',
+                  en: 'Order & Delivery Information',
+                  zh: '订单与发货信息',
+                  ms: 'Maklumat Pesanan & Penghantaran',
+                })}
               </h3>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Kredensial akun (Email, Password, API Key) akan otomatis diberikan dan dikirim ke Email ini.
+                {pick({
+                  id: 'Kredensial akun (Email, Password, API Key) akan otomatis diberikan dan dikirim ke Email ini.',
+                  en: 'Account credentials (Email, Password, API Key) will be automatically provided and sent to this Email.',
+                  zh: '账号凭据（邮箱、密码、API Key）将自动生成并发送至此邮箱。',
+                  ms: 'Kredensial akaun (E-mel, Kata Laluan, Kunci API) akan diberikan secara automatik dan dihantar ke E-mel ini.',
+                })}
               </p>
             </div>
 
             {/* List of Products being Checked Out */}
             <div className="mb-4 p-3 bg-neutral-50 rounded-2xl border border-neutral-200">
               <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-2 font-space">
-                Produk yang Dipilih ({items.length} Item):
+                {pick({
+                  id: `Produk yang Dipilih (${items.length} Item):`,
+                  en: `Selected Products (${items.length} Items):`,
+                  zh: `已选商品 (${items.length} 件):`,
+                  ms: `Produk yang Dipilih (${items.length} Item):`,
+                })}
               </span>
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
-                {items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-neutral-200 shadow-2xs text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <BrandLogo brand={item.product.brand} size="sm" />
-                      <div>
-                        <h5 className="font-bold text-neutral-900 text-xs">
-                          {item.product.name}
-                        </h5>
-                        <span className="text-[10px] text-neutral-500 font-medium font-space">
-                          Qty: {item.quantity} • {item.product.durationBadge}
+                {items.map((item, idx) => {
+                  const locProd = localizeProduct(item.product, language);
+                  return (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-neutral-200 shadow-2xs text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <BrandLogo brand={item.product.brand} size="sm" />
+                        <div>
+                          <h5 className="font-bold text-neutral-900 text-xs">
+                            {locProd.name}
+                          </h5>
+                          <span className="text-[10px] text-neutral-500 font-medium font-space">
+                            Qty: {item.quantity} • {locProd.durationBadge}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-black text-red-600 font-space block">
+                          {formatIdr(convertUsdToIdr(item.finalPriceUsd * item.quantity))}
                         </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="font-black text-red-600 font-space block">
-                        {formatIdr(convertUsdToIdr(item.finalPriceUsd * item.quantity))}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -316,12 +374,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                    Nama Lengkap
+                    {t('checkout.full_name')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Nama Anda"
+                    placeholder={pick({
+                      id: 'Nama Anda',
+                      en: 'Your Name',
+                      zh: '您的姓名',
+                      ms: 'Nama Anda',
+                    })}
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-hidden font-medium"
@@ -330,7 +393,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                    Alamat Email (Penerima Akun / Kredensial) *
+                    {pick({
+                      id: 'Alamat Email (Penerima Akun / Kredensial) *',
+                      en: 'Email Address (To Receive Credentials) *',
+                      zh: '电子邮箱（用于接收账号凭据）*',
+                      ms: 'Alamat E-mel (Penerima Akaun / Kredensial) *',
+                    })}
                   </label>
                   <input
                     type="email"
@@ -344,7 +412,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                    Nomor WhatsApp (Opsional untuk Notifikasi)
+                    {pick({
+                      id: 'Nomor WhatsApp (Opsional untuk Notifikasi)',
+                      en: 'WhatsApp Number (Optional for Alerts)',
+                      zh: 'WhatsApp 号码（选填，用于即时通知）',
+                      ms: 'Nombor WhatsApp (Pilihan untuk Notifikasi)',
+                    })}
                   </label>
                   <input
                     type="tel"
@@ -359,19 +432,47 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {/* Price Breakdown */}
               <div className="bg-neutral-50 rounded-2xl p-4 border border-neutral-200 space-y-2 text-xs font-space">
                 <div className="flex justify-between text-neutral-600">
-                  <span>Subtotal ({items.length} item):</span>
+                  <span>
+                    {pick({
+                      id: `Subtotal (${items.length} item):`,
+                      en: `Subtotal (${items.length} items):`,
+                      zh: `商品小计 (${items.length} 件):`,
+                      ms: `Subjumlah (${items.length} item):`,
+                    })}
+                  </span>
                   <span className="font-bold">{formatUsd(totalUsd)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600">
-                  <span>Kurs Dollar Hari Ini ($1):</span>
+                  <span>
+                    {pick({
+                      id: 'Kurs Dollar Hari Ini ($1):',
+                      en: 'Exchange Rate Today ($1):',
+                      zh: '今日汇率折算 ($1):',
+                      ms: 'Kadar Dolar Hari Ini ($1):',
+                    })}
+                  </span>
                   <span className="font-bold">Rp {USD_TO_IDR_RATE.toLocaleString('id-ID')}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600">
-                  <span>Konversi ke Rupiah:</span>
+                  <span>
+                    {pick({
+                      id: 'Konversi ke Rupiah:',
+                      en: 'Converted to IDR:',
+                      zh: '折合印尼盾 (IDR):',
+                      ms: 'Tukaran ke Rupiah:',
+                    })}
+                  </span>
                   <span className="font-bold">{formatIdr(baseTotalIdr)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-900 font-black text-sm pt-2 border-t border-neutral-200">
-                  <span>Perkiraan Total IDR:</span>
+                  <span>
+                    {pick({
+                      id: 'Perkiraan Total IDR:',
+                      en: 'Estimated Total IDR:',
+                      zh: '预计总额 (IDR):',
+                      ms: 'Anggaran Jumlah IDR:',
+                    })}
+                  </span>
                   <span className="text-base text-red-600 font-black font-space">
                     {formatIdr(baseTotalIdr)}
                   </span>
@@ -386,12 +487,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {isLoadingCheckout ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Membuat Dynamic QRIS...</span>
+                    <span>
+                      {pick({
+                        id: 'Membuat Dynamic QRIS...',
+                        en: 'Generating Dynamic QRIS...',
+                        zh: '正在生成动态 QRIS...',
+                        ms: 'Menjana Dynamic QRIS...',
+                      })}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 text-yellow-300" />
-                    <span>Lanjut ke Bayar Dynamic QRIS</span>
+                    <span>
+                      {pick({
+                        id: 'Lanjut ke Bayar Dynamic QRIS',
+                        en: 'Proceed to Pay Dynamic QRIS',
+                        zh: '前往扫描 QRIS 支付',
+                        ms: 'Teruskan ke Bayaran Dynamic QRIS',
+                      })}
+                    </span>
                   </>
                 )}
               </button>
@@ -406,11 +521,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 className="flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-neutral-900 cursor-pointer font-space"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Ubah Data</span>
+                <span>
+                  {pick({
+                    id: 'Ubah Data',
+                    en: 'Edit Info',
+                    zh: '修改信息',
+                    ms: 'Ubah Maklumat',
+                  })}
+                </span>
               </button>
               <div className="flex items-center gap-1.5 text-xs font-black text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-200 font-mono">
                 <Clock className="w-3.5 h-3.5 animate-spin" />
-                <span>Sisa Waktu: {formatTime}</span>
+                <span>
+                  {pick({
+                    id: 'Sisa Waktu:',
+                    en: 'Time Left:',
+                    zh: '剩余时间:',
+                    ms: 'Baki Masa:',
+                  })}{' '}
+                  {formatTime}
+                </span>
               </div>
             </div>
 
@@ -454,7 +584,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {/* Exact Amount To Pay with Copy Button */}
               <div className="w-full bg-neutral-50 rounded-2xl p-3.5 border border-neutral-200 mt-2 text-center">
                 <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block font-space">
-                  Jumlah Nominal Tepat yang Harus Dibayar:
+                  {pick({
+                    id: 'Jumlah Nominal Tepat yang Harus Dibayar:',
+                    en: 'Exact Amount to Pay:',
+                    zh: '应付准确金额：',
+                    ms: 'Jumlah Tepat yang Perlu Dibayar:',
+                  })}
                 </span>
                 <div className="flex items-center justify-center gap-2 mt-1">
                   <span className="text-2xl sm:text-3xl font-black text-red-600 font-space font-mono">
@@ -464,7 +599,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     type="button"
                     onClick={() => copyToClipboard(activeOrder?.finalTotalIdr.toString() || '')}
                     className="p-1.5 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-100 text-neutral-700 transition-colors cursor-pointer"
-                    title="Salin Nominal"
+                    title={pick({
+                      id: 'Salin Nominal',
+                      en: 'Copy Amount',
+                      zh: '复制金额',
+                      ms: 'Salin Jumlah',
+                    })}
                   >
                     {copiedAmount ? (
                       <Check className="w-4 h-4 text-emerald-600" />
@@ -474,7 +614,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </button>
                 </div>
                 <span className="text-[10px] text-amber-700 font-semibold block mt-1">
-                  ⚠️ Masukkan nominal pas sebesar <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b> saat scan QRIS.
+                  {pick({
+                    id: `⚠️ Masukkan nominal pas sebesar `,
+                    en: `⚠️ Please enter the exact amount of `,
+                    zh: `⚠️ 扫描 QRIS 时请输入准确金额 `,
+                    ms: `⚠️ Masukkan jumlah tepat sebanyak `,
+                  })}
+                  <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b>
+                  {pick({
+                    id: ` saat scan QRIS.`,
+                    en: ` when scanning QRIS.`,
+                    zh: `。`,
+                    ms: ` semasa imbas QRIS.`,
+                  })}
                 </span>
               </div>
             </div>
@@ -486,7 +638,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <UploadCloud className="w-4 h-4" />
                 </div>
                 <h4 className="text-xs font-black uppercase text-neutral-900 tracking-tight font-space">
-                  Upload Pembayaran
+                  {pick({
+                    id: 'Upload Pembayaran',
+                    en: 'Upload Payment Receipt',
+                    zh: '上传付款凭证',
+                    ms: 'Muat Naik Pembayaran',
+                  })}
                 </h4>
               </div>
 
@@ -508,7 +665,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1 text-emerald-700 text-xs font-black uppercase font-space">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Bukti Siap Diverifikasi</span>
+                      <span>
+                        {pick({
+                          id: 'Bukti Siap Diverifikasi',
+                          en: 'Receipt Ready for Verification',
+                          zh: '凭证已就绪待核验',
+                          ms: 'Bukti Sedia Disahkan',
+                        })}
+                      </span>
                     </div>
                     <p className="text-[10px] text-neutral-500 truncate font-mono mt-0.5">
                       {proofFileName || 'bukti_transfer.png'}
@@ -522,7 +686,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       className="text-[10px] text-rose-600 hover:text-rose-800 font-bold uppercase tracking-wider mt-0.5 flex items-center gap-1 cursor-pointer font-space"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Hapus & Ganti Foto</span>
+                      <span>
+                        {pick({
+                          id: 'Hapus & Ganti Foto',
+                          en: 'Remove & Replace Photo',
+                          zh: '删除并更换照片',
+                          ms: 'Padam & Tukar Foto',
+                        })}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -547,14 +718,36 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                   <div>
                     <span className="text-xs font-black text-neutral-900 block uppercase font-space">
-                      Klik atau Tarik Foto Bukti Transfer ke Sini
+                      {pick({
+                        id: 'Klik atau Tarik Foto Bukti Transfer ke Sini',
+                        en: 'Click or Drag Transfer Receipt Here',
+                        zh: '点击或拖拽转账凭证图片至此处',
+                        ms: 'Klik atau Seret Gambar Resit Pemindahan ke Sini',
+                      })}
                     </span>
                     <span className="text-[10px] text-neutral-500 block">
-                      JPG, PNG, WEBP atau bisa <kbd className="px-1 py-0.5 bg-neutral-200 rounded text-[9px] font-mono">Ctrl+V</kbd> paste
+                      {pick({
+                        id: 'JPG, PNG, WEBP atau bisa ',
+                        en: 'JPG, PNG, WEBP or press ',
+                        zh: '支持 JPG、PNG、WEBP 或按 ',
+                        ms: 'JPG, PNG, WEBP atau tekan ',
+                      })}
+                      <kbd className="px-1 py-0.5 bg-neutral-200 rounded text-[9px] font-mono">Ctrl+V</kbd>
+                      {pick({
+                        id: ' paste',
+                        en: ' to paste',
+                        zh: ' 粘贴',
+                        ms: ' untuk tampal',
+                      })}
                     </span>
                   </div>
                   <span className="px-3 py-1 bg-neutral-900 text-white rounded-full text-[10px] font-bold uppercase tracking-wider font-space">
-                    Unggah Bukti Struk
+                    {pick({
+                      id: 'Unggah Bukti Struk',
+                      en: 'Upload Receipt Image',
+                      zh: '上传付款回执',
+                      ms: 'Muat Naik Resit',
+                    })}
                   </span>
                 </div>
               )}
@@ -579,12 +772,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {isVerifyingPayment ? (
                   <>
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Memverifikasi Bukti Pembayaran...</span>
+                    <span>
+                      {pick({
+                        id: 'Memverifikasi Bukti Pembayaran...',
+                        en: 'Verifying Payment Receipt...',
+                        zh: '正在核验付款凭证...',
+                        ms: 'Mengesahkan Bukti Pembayaran...',
+                      })}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Check className="w-4 h-4 stroke-[3]" />
-                    <span>Kirim Bukti & Selesaikan Pesanan</span>
+                    <span>
+                      {pick({
+                        id: 'Kirim Bukti & Selesaikan Pesanan',
+                        en: 'Submit Receipt & Complete Order',
+                        zh: '提交凭证并完成订单',
+                        ms: 'Hantar Bukti & Selesaikan Pesanan',
+                      })}
+                    </span>
                   </>
                 )}
               </button>
@@ -597,7 +804,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                   <div>
                     <span className="text-xs font-bold text-neutral-900 block font-space">
-                      Bantuan & Konfirmasi
+                      {pick({
+                        id: 'Bantuan & Konfirmasi',
+                        en: 'Help & Confirmation',
+                        zh: '帮助与确认',
+                        ms: 'Bantuan & Pengesahan',
+                      })}
                     </span>
                     <span className="text-[10px] text-neutral-600 font-medium block">
                       Telegram: <b>@buybitsofficial</b>
@@ -611,7 +823,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   rel="noreferrer"
                   className="px-3.5 py-1.5 rounded-full bg-[#2AABEE] hover:bg-[#229ED9] text-white text-xs font-black uppercase tracking-wider flex items-center gap-1 shadow-xs transition-all hover:scale-105 flex-shrink-0 cursor-pointer"
                 >
-                  <span>Chat</span>
+                  <span>
+                    {pick({
+                      id: 'Chat',
+                      en: 'Chat',
+                      zh: '咨询客服',
+                      ms: 'Sembang',
+                    })}
+                  </span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

@@ -262,8 +262,16 @@ export default function App() {
       {/* Primary Secured Container (Blackout Target) */}
       <div
         id="secured-content"
-        className="min-h-screen flex flex-col bg-[#F4F3EE] text-neutral-900 selection:bg-red-600 selection:text-white relative"
+        className="min-h-screen flex flex-col bg-[#F6F3EC] paper-bg text-neutral-900 selection:bg-red-600 selection:text-white relative"
       >
+        {/* Realistic Tactile Paper Fiber & Grain Overlay */}
+        <div
+          className="fixed inset-0 pointer-events-none z-30 opacity-[0.035] mix-blend-multiply"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E")`,
+          }}
+          aria-hidden="true"
+        />
         {/* Top Bar with Clickable Language Menu at the Very Top */}
         <TopBar
           currencyMode={currencyMode}
@@ -397,7 +405,7 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
+                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
@@ -431,7 +439,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
+                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
@@ -465,7 +473,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-[#F4F3EE] rounded-3xl p-5 border border-neutral-300 space-y-3">
+                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield

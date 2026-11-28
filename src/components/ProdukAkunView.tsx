@@ -126,9 +126,9 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
   }, [produkAkunList, activeFilter, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#F4F3EE] text-neutral-900 py-8 sm:py-12 relative overflow-hidden">
+    <div className="min-h-screen bg-[#F6F3EC] paper-bg text-neutral-900 py-8 sm:py-12 relative overflow-hidden">
       {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none opacity-60" />
+      <div className="absolute inset-0 bg-[radial-gradient(#dfd9cd_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none opacity-60" />
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-red-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
