@@ -112,7 +112,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`${bgClasses} min-w-[130px] xs:min-w-[150px] md:min-w-0 snap-center rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none hover:shadow-2xl`}
+      className={`${bgClasses} min-w-[105px] xs:min-w-[125px] sm:min-w-[145px] md:min-w-0 snap-center rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none hover:shadow-2xl`}
       style={{ perspective: 1000 }}
     >
       {/* Dynamic Animated Zero-Gravity Bubbles (Separate Bubble Asset) */}
@@ -183,14 +183,14 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
         {card.isRed ? (
           // Red Card: Rounded frosted container with crisp White Asterisk
-          <div className="w-13 h-13 xs:w-15 xs:h-15 sm:w-17 sm:h-17 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/25 shadow-inner transition-transform duration-300 group-hover:scale-105">
+          <div className="w-10 h-10 xs:w-12 xs:h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/25 shadow-inner transition-transform duration-300 group-hover:scale-105">
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="white"
               strokeWidth="2.6"
               strokeLinecap="round"
-              className="w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 opacity-95"
+              className="w-6 h-6 xs:w-7 xs:h-7 sm:w-10 sm:h-10 opacity-95"
             >
               <line x1="12" y1="2" x2="12" y2="22" />
               <line x1="2" y1="12" x2="22" y2="12" />
@@ -200,14 +200,14 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
           </div>
         ) : (
           // Black Card: Glowing Red Asterisk
-          <div className="w-13 h-13 xs:w-15 xs:h-15 sm:w-17 sm:h-17 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+          <div className="w-10 h-10 xs:w-12 xs:h-12 sm:w-16 sm:h-16 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="#DC2626"
               strokeWidth="2.8"
               strokeLinecap="round"
-              className="w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 drop-shadow-[0_0_10px_rgba(220,38,38,0.7)]"
+              className="w-6 h-6 xs:w-7 xs:h-7 sm:w-10 sm:h-10 drop-shadow-[0_0_10px_rgba(220,38,38,0.7)]"
             >
               <line x1="12" y1="2" x2="12" y2="22" />
               <line x1="2" y1="12" x2="22" y2="12" />
@@ -219,7 +219,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
       </div>
 
       {/* Floating Pure 2D Cartoon Boy (Zero-Gravity Antigravity Layer) */}
-      <div className="w-full flex-1 flex items-center justify-center relative z-20 pointer-events-none mt-1">
+      <div className="w-full flex-1 flex items-center justify-center relative z-20 pointer-events-none mt-0.5 sm:mt-1">
         <motion.div
           animate={
             isHovered
@@ -227,9 +227,9 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
                   scale: 1.15,
                 }
               : {
-                  y: [-5, 6, -5],
-                  rotate: [-3.5, 3.5, -3.5],
-                  scale: [1, 1.025, 1],
+                  y: [-4, 5, -4],
+                  rotate: [-3, 3, -3],
+                  scale: [1, 1.02, 1],
                   transition: {
                     repeat: Infinity,
                     duration: card.floatDuration,
@@ -247,18 +247,18 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
           }}
           className="w-full h-full flex items-center justify-center relative"
         >
-          {/* Pure boy character only: NO card background, NO borders, transparent PNG */}
+          {/* Pure boy character only: scalable and proportional on mobile */}
           <img
             src={card.boySprite}
             alt={card.title}
-            className="w-[88%] h-[88%] object-contain filter drop-shadow-md transition-all duration-200 select-none"
+            className="w-[74%] h-[74%] sm:w-[88%] sm:h-[88%] max-h-[85px] xs:max-h-[105px] sm:max-h-none object-contain filter drop-shadow-md transition-all duration-200 select-none"
           />
         </motion.div>
       </div>
 
       {/* Card Label Bottom (Stationary, clearly legible) */}
-      <div className="w-full pt-1.5 sm:pt-2 pb-0.5 relative z-30 pointer-events-none">
-        <span className="text-[10px] xs:text-[11px] sm:text-xs font-black tracking-wider xs:tracking-widest uppercase block font-space truncate text-white drop-shadow-xs">
+      <div className="w-full pt-1 sm:pt-2 pb-0.5 relative z-30 pointer-events-none">
+        <span className="text-[9px] xs:text-[10px] sm:text-xs font-black tracking-wider xs:tracking-widest uppercase block font-space truncate text-white drop-shadow-xs">
           {card.title}
         </span>
       </div>

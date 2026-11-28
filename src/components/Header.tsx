@@ -85,16 +85,16 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#F6F3EC]/95 backdrop-blur-md border-b border-[#E2DDD2] shadow-2xs transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-18 gap-2 sm:gap-4">
           {/* Logo & Brand: buybitsofficial with Red Star Icon */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <button
               onClick={() => onSelectTab('HOME')}
-              className="flex items-center gap-2.5 text-left group cursor-pointer"
+              className="flex items-center gap-2 sm:gap-2.5 text-left group cursor-pointer"
             >
               {/* Red Star Logo */}
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 flex items-center justify-center text-white shadow-md shadow-red-600/30 group-hover:scale-105 transition-transform p-2">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 flex items-center justify-center text-white shadow-md shadow-red-600/30 group-hover:scale-105 transition-transform p-1.5 sm:p-2">
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
@@ -104,10 +104,10 @@ export const Header: React.FC<HeaderProps> = ({
                 </svg>
               </div>
               <div className="flex flex-col">
-                <span className="text-base sm:text-lg font-black tracking-tight text-neutral-900 leading-none font-display">
+                <span className="text-sm sm:text-lg font-black tracking-tight text-neutral-900 leading-none font-display">
                   buybits<span className="text-red-600 font-black">official</span>
                 </span>
-                <span className="text-[9px] font-bold text-neutral-500 tracking-wider uppercase mt-0.5 font-space">
+                <span className="text-[8px] sm:text-[9px] font-bold text-neutral-500 tracking-wider uppercase mt-0.5 font-space hidden xs:block">
                   AI & Software Market
                 </span>
               </div>
@@ -194,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             {/* Header Language / Currency Dropdown Menu */}
             <div className="relative hidden sm:block" ref={langDropdownRef}>
               <button
@@ -245,7 +245,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenCart}
               id="header-cart-btn"
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 shadow-2xs cursor-pointer ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 shadow-2xs cursor-pointer ${
                 cartCount > 0
                   ? 'border-red-400 bg-red-50/80 text-red-700 shadow-xs hover:bg-red-100/80'
                   : 'border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-900'
@@ -253,9 +253,9 @@ export const Header: React.FC<HeaderProps> = ({
               title="Buka Keranjang"
             >
               <ShoppingCart className={`w-3.5 h-3.5 ${cartCount > 0 ? 'text-red-600' : 'text-neutral-700'}`} />
-              <span>{t('nav.cart')}</span>
+              <span className="hidden xs:inline">{t('nav.cart')}</span>
               <span
-                className={`text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[20px] text-center leading-none transition-transform ${
+                className={`text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] sm:min-w-[20px] text-center leading-none transition-transform ${
                   cartCount > 0 ? 'bg-red-600 shadow-xs scale-105' : 'bg-neutral-500'
                 }`}
               >
@@ -269,13 +269,13 @@ export const Header: React.FC<HeaderProps> = ({
               target="_blank"
               rel="noreferrer"
               id="header-telegram-btn"
-              className="w-9 h-9 rounded-full bg-[#2AABEE] hover:bg-[#229ED9] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-all cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#2AABEE] hover:bg-[#229ED9] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-all cursor-pointer flex-shrink-0"
               title="Hubungi Admin Telegram @buybitsofficial"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="currentColor"
-                className="w-4 h-4 translate-x-[-1px] translate-y-[1px]"
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 translate-x-[-1px] translate-y-[1px]"
               >
                 <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
               </svg>
@@ -286,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="relative">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-neutral-300 text-neutral-900 text-xs font-bold hover:bg-neutral-50 transition-colors cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-neutral-300 text-neutral-900 text-xs font-bold hover:bg-neutral-50 transition-colors cursor-pointer shadow-2xs"
                 >
                   <img
                     src={currentUser.avatar}
@@ -337,17 +337,18 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-open-login"
                 onClick={onOpenAuthModal}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141414] hover:bg-black text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                className="flex items-center gap-1 px-2.5 xs:px-4 py-1.5 xs:py-2 rounded-full bg-[#141414] hover:bg-black text-white text-[11px] xs:text-xs font-black uppercase tracking-wider transition-all shadow-sm cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5 text-red-400" />
-                <span>{t('nav.sign_in')}</span>
+                <span className="hidden xs:inline">{t('nav.sign_in')}</span>
               </button>
             )}
 
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-neutral-700 hover:bg-neutral-200/60"
+              className="md:hidden p-1.5 sm:p-2 rounded-xl text-neutral-700 hover:bg-neutral-200/60 cursor-pointer flex-shrink-0"
+              aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
             </button>

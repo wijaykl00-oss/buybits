@@ -168,61 +168,61 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-neutral-100/90 hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900 flex items-center justify-center transition-all cursor-pointer z-30 shadow-2xs"
+          className="absolute top-3 right-3 sm:top-5 sm:right-5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100/90 hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900 flex items-center justify-center transition-all cursor-pointer z-30 shadow-2xs"
           title="Tutup"
         >
-          <X className="w-5 h-5 stroke-[2.5]" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
 
         {/* Scrollable Container for Modal Body */}
         <div className="overflow-y-auto slim-scrollbar flex-1">
           {/* TOP SECTION: TWO COLUMNS (GALLERY & PRODUCT INFO) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 sm:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-8">
             {/* COLUMN 1: PRODUCT GALLERY */}
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 sm:gap-3">
               {/* Main Showcase Card */}
-              <div className="relative aspect-square w-full rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 p-6 flex items-center justify-center overflow-hidden shadow-inner select-none group">
+              <div className="relative h-44 xs:h-52 sm:h-64 md:h-auto md:aspect-square w-full rounded-2xl sm:rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 p-3 sm:p-6 flex items-center justify-center overflow-hidden shadow-inner select-none group">
                 {/* Brand Tag Watermark */}
-                <div className="absolute top-4 left-4 z-10">
-                  <span className="px-3 py-1 rounded-full bg-black/35 backdrop-blur-md text-[10px] font-black uppercase text-white tracking-wider font-space border border-white/20 shadow-xs">
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
+                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-black/35 backdrop-blur-md text-[9px] sm:text-[10px] font-black uppercase text-white tracking-wider font-space border border-white/20 shadow-xs">
                     {product.categoryBadgeText || product.brand.toUpperCase()}
                   </span>
                 </div>
 
                 {/* Subtle Geometric Background Watermark */}
                 <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
-                  <div className="w-64 h-64 border-4 border-white rounded-full scale-125" />
-                  <div className="absolute w-48 h-48 border-2 border-white rounded-full" />
+                  <div className="w-48 h-48 sm:w-64 sm:h-64 border-4 border-white rounded-full scale-125" />
+                  <div className="absolute w-36 h-36 sm:w-48 sm:h-48 border-2 border-white rounded-full" />
                 </div>
 
                 {/* Main Product Character Image */}
                 <img
                   src={galleryImages[activeImageIndex]}
                   alt={localized.name}
-                  className="w-4/5 h-4/5 object-contain drop-shadow-2xl transition-all duration-300 transform group-hover:scale-105"
+                  className="w-auto h-auto max-h-[130px] xs:max-h-[160px] sm:max-h-[210px] md:max-h-none md:w-4/5 md:h-4/5 object-contain drop-shadow-2xl transition-all duration-300 transform group-hover:scale-105"
                 />
 
                 {/* Navigation Arrows */}
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
                   title="Gambar Sebelumnya"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
                   title="Gambar Selanjutnya"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
 
               {/* Thumbnails Row */}
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 sm:gap-2.5">
                 {galleryImages.slice(0, 3).map((img, idx) => {
                   const isActive = activeImageIndex === idx;
                   return (
@@ -230,7 +230,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-16 h-16 rounded-2xl bg-neutral-100 p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer border ${
+                      className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-neutral-100 p-1 sm:p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer border ${
                         isActive
                           ? 'border-red-500 ring-2 ring-red-200 shadow-xs'
                           : 'border-neutral-200 hover:border-neutral-300 opacity-75 hover:opacity-100'
@@ -249,7 +249,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveImageIndex(3)}
-                  className={`w-16 h-16 rounded-2xl bg-neutral-900 text-white font-black text-xs flex items-center justify-center transition-all cursor-pointer shadow-xs font-space ${
+                  className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-neutral-900 text-white font-black text-[11px] sm:text-xs flex items-center justify-center transition-all cursor-pointer shadow-xs font-space ${
                     activeImageIndex >= 3 ? 'ring-2 ring-red-400' : 'hover:bg-neutral-800'
                   }`}
                   title="Lihat Gambar Lainnya"
@@ -426,7 +426,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
           {/* BOTTOM SECTION: TABS NAVIGATION */}
           <div className="border-t border-neutral-200">
-            <div className="border-b border-neutral-200 px-5 sm:px-8 flex items-center gap-6 sm:gap-8 text-xs sm:text-sm font-bold font-space bg-neutral-50/50">
+            <div className="border-b border-neutral-200 px-4 sm:px-8 flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold font-space bg-neutral-50/50 overflow-x-auto no-scrollbar whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => setActiveTab('description')}

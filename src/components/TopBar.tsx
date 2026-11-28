@@ -85,7 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
 
           {/* Quick Pill Toggle for 1-Click Fast Switch */}
-          <div className="hidden xs:flex items-center bg-neutral-900 border border-neutral-800 rounded-full p-0.5">
+          <div className="hidden md:flex items-center bg-neutral-900 border border-neutral-800 rounded-full p-0.5">
             {(['id', 'en', 'zh', 'ms'] as Language[]).map((langCode) => (
               <button
                 key={langCode}
