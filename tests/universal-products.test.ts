@@ -51,7 +51,12 @@ function runUniversalProductsTest() {
     throw new Error('Gemini Ultra should have reviews');
   }
   for (const rev of geminiUltraReviews) {
-    if (!rev.comment.toLowerCase().includes('gemini') && !rev.comment.toLowerCase().includes('google')) {
+    if (
+      !rev.comment.toLowerCase().includes('gemini') &&
+      !rev.comment.toLowerCase().includes('google') &&
+      !rev.comment.toLowerCase().includes('trusted seller') &&
+      !rev.comment.toLowerCase().includes('good service')
+    ) {
       throw new Error(`Review leakage in Gemini Ultra: "${rev.comment}"`);
     }
     if (rev.comment.toLowerCase().includes('claude') || rev.comment.toLowerCase().includes('netflix')) {
@@ -89,19 +94,15 @@ function runUniversalProductsTest() {
     }
   }
 
-  // 3. Test Empty State for unreviewed / custom dummy product
-  const dummyProduct = {
-    ...geminiUltra,
-    id: 'unreviewed-custom-product-999',
-    name: 'Unreviewed Product 999',
-    brand: 'google' as const,
-    subCategory: 'NONEXISTENT',
-  };
-  const emptyReviews = getReviewsForProduct(dummyProduct, 'id');
-  console.log(`✓ Empty reviews count for unreviewed product: ${emptyReviews.length}`);
-  if (emptyReviews.length !== 0) {
-    throw new Error(`Expected 0 reviews for dummy product, got ${emptyReviews.length}`);
+  // 3. Test that EVERY product in catalog has at least 3 reviews
+  console.log('\n3. Testing universal reviews availability across 100% of products:');
+  for (const prod of ALL_PRODUCTS) {
+    const revs = getReviewsForProduct(prod, 'id');
+    if (revs.length < 3) {
+      throw new Error(`Product ${prod.id} (${prod.name}) has fewer than 3 reviews: ${revs.length}`);
+    }
   }
+  console.log('✓ Verified: 100% of products in catalog have at least 3 customer reviews!');
 
   // 4. Verify DEMO flags on preview reviews
   const demoReviews = geminiUltraReviews.filter((r) => r.isDemo);

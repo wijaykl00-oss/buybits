@@ -20,6 +20,8 @@ import {
 import { Order } from '../types';
 import { formatIdr } from '../data/products';
 import { lookupOrder, submitPaymentProof } from '../services/orderService';
+import { useLanguage } from '../context/LanguageContext';
+import { Language } from '../i18n/translations';
 
 interface UploadProofModalProps {
   isOpen: boolean;
@@ -50,6 +52,9 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
   initialOrderNumber,
   onProofSubmitted,
 }) => {
+  const { language, t } = useLanguage();
+  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
+
   const [orderQuery, setOrderQuery] = useState(initialOrderNumber || initialOrder?.orderNumber || '');
   const [activeOrder, setActiveOrder] = useState<Order | null>(initialOrder || null);
   const [isSearchingOrder, setIsSearchingOrder] = useState(false);
@@ -141,10 +146,25 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         setSenderName(data.order.customerName);
         setTransferAmount(data.order.finalTotalIdr.toString());
       } else {
-        setSearchError('Nomor Order / Invoice tidak ditemukan. Mohon cek kembali.');
+        setSearchError(
+          pick({
+            id: 'Nomor Order / Invoice tidak ditemukan. Mohon cek kembali.',
+            en: 'Order / Invoice number not found. Please verify and try again.',
+            zh: '未找到该订单号，请核对后重试。',
+            ms: 'Nombor Pesanan / Invois tidak dijumpai. Sila semak semula.',
+          })
+        );
       }
     } catch (err: any) {
-      setSearchError(err.message || 'Gagal mencari data pesanan.');
+      setSearchError(
+        err.message ||
+          pick({
+            id: 'Gagal mencari data pesanan.',
+            en: 'Failed to find order data.',
+            zh: '查询订单数据失败。',
+            ms: 'Gagal mencari data pesanan.',
+          })
+      );
     } finally {
       setIsSearchingOrder(false);
     }
@@ -152,12 +172,26 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
   const processFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      alert('Mohon pilih file gambar (JPG, PNG, WEBP).');
+      alert(
+        pick({
+          id: 'Mohon pilih file gambar (JPG, PNG, WEBP).',
+          en: 'Please select an image file (JPG, PNG, WEBP).',
+          zh: '请选择图片文件 (JPG、PNG、WEBP)。',
+          ms: 'Sila pilih fail imej (JPG, PNG, WEBP).',
+        })
+      );
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert('Ukuran gambar terlalu besar. Maksimal 10MB.');
+      alert(
+        pick({
+          id: 'Ukuran gambar terlalu besar. Maksimal 10MB.',
+          en: 'Image file size is too large. Maximum 10MB.',
+          zh: '图片过大，最大限制 10MB。',
+          ms: 'Saiz fail imej terlalu besar. Maksimum 10MB.',
+        })
+      );
       return;
     }
 
@@ -197,12 +231,26 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
   const handleSubmitProof = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeOrder) {
-      setSubmitError('Silakan masukkan dan pilih No. Order / Invoice terlebih dahulu.');
+      setSubmitError(
+        pick({
+          id: 'Silakan masukkan dan pilih No. Order / Invoice terlebih dahulu.',
+          en: 'Please enter and select Order / Invoice number first.',
+          zh: '请先输入并查询订单号。',
+          ms: 'Sila masukkan dan pilih No. Pesanan / Invois terlebih dahulu.',
+        })
+      );
       return;
     }
 
     if (!proofImageBase64) {
-      setSubmitError('Wajib mengunggah foto / screenshot struk bukti pembayaran.');
+      setSubmitError(
+        pick({
+          id: 'Wajib mengunggah foto / screenshot struk bukti pembayaran.',
+          en: 'Please upload a transfer receipt photo / screenshot.',
+          zh: '必须上传付款凭证或转账截图。',
+          ms: 'Wajib memuat naik foto / tangkap layar bukti pembayaran.',
+        })
+      );
       return;
     }
 
@@ -272,17 +320,37 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
             <div>
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider font-space">
-                Bukti Pembayaran Terverifikasi
+                {pick({
+                  id: 'Bukti Pembayaran Terverifikasi',
+                  en: 'Payment Proof Verified',
+                  zh: '付款凭据已核验',
+                  ms: 'Bukti Pembayaran Disahkan',
+                })}
               </span>
               <h3 className="text-xl sm:text-2xl font-black text-neutral-900 uppercase tracking-tight mt-2 font-display">
-                Konfirmasi Berhasil Diterima!
+                {pick({
+                  id: 'Konfirmasi Berhasil Diterima!',
+                  en: 'Confirmation Received Successfully!',
+                  zh: '确认已成功接收！',
+                  ms: 'Pengesahan Berjaya Diterima!',
+                })}
               </h3>
               <p className="text-xs text-neutral-600 max-w-md mx-auto mt-1">
-                Bukti pembayaran untuk Order{' '}
+                {pick({
+                  id: `Bukti pembayaran untuk Order `,
+                  en: `Payment proof for Order `,
+                  zh: `订单 `,
+                  ms: `Bukti pembayaran untuk Pesanan `,
+                })}
                 <span className="font-bold text-neutral-900 font-mono">
                   {activeOrder?.orderNumber}
                 </span>{' '}
-                telah berhasil disimpan. Akun digital dan kredensial Anda langsung dialokasikan!
+                {pick({
+                  id: 'telah berhasil disimpan. Akun digital dan kredensial Anda langsung dialokasikan!',
+                  en: 'has been saved successfully. Your digital account credentials have been allocated!',
+                  zh: '的凭据已保存，您的数字账号凭据已完成分配！',
+                  ms: 'telah berjaya disimpan. Akaun digital dan kredensial anda telah diagihkan!',
+                })}
               </p>
             </div>
 
@@ -292,11 +360,25 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 <span className="font-bold font-mono text-neutral-900">{activeOrder?.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">Pelanggan:</span>
+                <span className="text-neutral-500">
+                  {pick({
+                    id: 'Pelanggan:',
+                    en: 'Customer:',
+                    zh: '客户:',
+                    ms: 'Pelanggan:',
+                  })}
+                </span>
                 <span className="font-bold text-neutral-900">{activeOrder?.customerName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">Nominal:</span>
+                <span className="text-neutral-500">
+                  {pick({
+                    id: 'Nominal:',
+                    en: 'Amount:',
+                    zh: '金额:',
+                    ms: 'Jumlah:',
+                  })}
+                </span>
                 <span className="font-bold text-emerald-600">{formatIdr(activeOrder?.finalTotalIdr || 0)}</span>
               </div>
             </div>
@@ -313,7 +395,12 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 }}
                 className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md cursor-pointer font-space"
               >
-                Lihat Kredensial Akun Saya
+                {pick({
+                  id: 'Lihat Kredensial Akun Saya',
+                  en: 'View My Account Credentials',
+                  zh: '查看我的账号凭据',
+                  ms: 'Lihat Kredensial Akaun Saya',
+                })}
               </button>
             </div>
           </div>
@@ -327,22 +414,42 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 </div>
                 <div>
                   <span className="text-[10px] font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full uppercase tracking-wider font-space">
-                    Konfirmasi Pembayaran
+                    {pick({
+                      id: 'Konfirmasi Pembayaran',
+                      en: 'Payment Confirmation',
+                      zh: '付款确认',
+                      ms: 'Pengesahan Pembayaran',
+                    })}
                   </span>
                   <h3 className="text-lg sm:text-xl font-black text-neutral-900 uppercase tracking-tight font-display">
-                    Upload Bukti Pembayaran
+                    {pick({
+                      id: 'Upload Bukti Pembayaran',
+                      en: 'Upload Payment Receipt',
+                      zh: '上传付款凭证',
+                      ms: 'Muat Naik Bukti Pembayaran',
+                    })}
                   </h3>
                 </div>
               </div>
               <p className="text-xs text-neutral-500 mt-1.5">
-                Sudah bayar via QRIS / Bank Transfer? Unggah screenshot struk pembayaran di sini agar pesanan Anda langsung diproses instan.
+                {pick({
+                  id: 'Sudah bayar via QRIS / Bank Transfer? Unggah screenshot struk pembayaran di sini agar pesanan Anda langsung diproses instan.',
+                  en: 'Already paid via QRIS or Bank Transfer? Upload receipt screenshot here for instant order processing.',
+                  zh: '已通过 QRIS 或银行转账支付？请在此上传付款回执截图以获得即时处理。',
+                  ms: 'Sudah bayar melalui QRIS / Pindahan Bank? Muat naik tangkap layar resit pembayaran di sini untuk pemprosesan segera.',
+                })}
               </p>
             </div>
 
             {/* ORDER LOOKUP SECTION */}
             <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200">
               <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1.5 font-space">
-                1. Nomor Order / Invoice Transaksi *
+                {pick({
+                  id: '1. Nomor Order / Invoice Transaksi *',
+                  en: '1. Order / Invoice Number *',
+                  zh: '1. 订单号 / 发票号 *',
+                  ms: '1. Nombor Pesanan / Invois Transaksi *',
+                })}
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -365,7 +472,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   {isSearchingOrder ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <span>Cek Order</span>
+                    <span>
+                      {pick({
+                        id: 'Cek Order',
+                        en: 'Check Order',
+                        zh: '查询订单',
+                        ms: 'Semak Pesanan',
+                      })}
+                    </span>
                   )}
                 </button>
               </div>
@@ -392,7 +506,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     {activeOrder.items.map((it) => it.product.name).join(', ')}
                   </div>
                   <div className="flex justify-between items-center pt-1 border-t border-neutral-100">
-                    <span className="text-[10px] text-neutral-500 font-space">Total Harus Dibayar:</span>
+                    <span className="text-[10px] text-neutral-500 font-space">
+                      {pick({
+                        id: 'Total Harus Dibayar:',
+                        en: 'Total Amount to Pay:',
+                        zh: '应付总金额：',
+                        ms: 'Jumlah Perlu Dibayar:',
+                      })}
+                    </span>
                     <span className="font-mono font-black text-red-600 text-sm">
                       {formatIdr(activeOrder.finalTotalIdr)}
                     </span>
@@ -405,7 +526,12 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               {/* UPLOAD RECEIPT IMAGE DROPZONE */}
               <div>
                 <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                  2. Foto / Screenshot Bukti Struk Transfer (Wajib) *
+                  {pick({
+                    id: '2. Foto / Screenshot Bukti Struk Transfer (Wajib) *',
+                    en: '2. Transfer Receipt Photo / Screenshot (Required) *',
+                    zh: '2. 转账回执截图 / 照片（必填）*',
+                    ms: '2. Foto / Tangkap Layar Bukti Pemindahan (Wajib) *',
+                  })}
                 </label>
 
                 <input
@@ -429,7 +555,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-black uppercase font-space">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Foto Siap Dikirim</span>
+                        <span>
+                          {pick({
+                            id: 'Foto Siap Dikirim',
+                            en: 'Photo Ready to Send',
+                            zh: '凭证照片就绪',
+                            ms: 'Foto Sedia Dihantar',
+                          })}
+                        </span>
                       </div>
                       <p className="text-[11px] text-neutral-500 truncate mt-0.5 font-mono">
                         {imageFileName || 'screenshot_pembayaran.png'}
@@ -443,7 +576,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                         className="text-[10px] text-rose-600 hover:text-rose-800 font-bold uppercase tracking-wider mt-1 flex items-center gap-1 cursor-pointer font-space"
                       >
                         <Trash2 className="w-3 h-3" />
-                        <span>Hapus & Ganti Foto</span>
+                        <span>
+                          {pick({
+                            id: 'Hapus & Ganti Foto',
+                            en: 'Remove & Replace Photo',
+                            zh: '删除并更换照片',
+                            ms: 'Padam & Tukar Foto',
+                          })}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -465,24 +605,49 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     </div>
                     <div>
                       <span className="text-xs font-black text-neutral-800 block uppercase font-space">
-                        Pilih Gambar atau Tarik File ke Sini
+                        {pick({
+                          id: 'Pilih Gambar atau Tarik File ke Sini',
+                          en: 'Select Image or Drag File Here',
+                          zh: '点击选择或拖拽图片至此处',
+                          ms: 'Pilih Imej atau Seret Fail ke Sini',
+                        })}
                       </span>
                       <span className="text-[11px] text-neutral-500 block mt-0.5">
-                        Mendukung format JPG, PNG, WEBP (Bisa juga <kbd className="px-1.5 py-0.5 bg-neutral-200 rounded text-[10px] font-mono">Ctrl+V</kbd> paste screenshot)
+                        {pick({
+                          id: 'Mendukung format JPG, PNG, WEBP (Bisa juga ',
+                          en: 'Supports JPG, PNG, WEBP (Or press ',
+                          zh: '支持 JPG、PNG、WEBP（或按 ',
+                          ms: 'Menyokong JPG, PNG, WEBP (Boleh juga ',
+                        })}
+                        <kbd className="px-1.5 py-0.5 bg-neutral-200 rounded text-[10px] font-mono">Ctrl+V</kbd>
+                        {pick({
+                          id: ' paste screenshot)',
+                          en: ' to paste screenshot)',
+                          zh: ' 粘贴截图）',
+                          ms: ' untuk tampal tangkap layar)',
+                        })}
                       </span>
                     </div>
                     <span className="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-[10px] font-bold uppercase tracking-wider font-space">
-                      Pilih dari Galeri / Kamera
+                      {pick({
+                        id: 'Pilih dari Galeri / Kamera',
+                        en: 'Choose from Gallery / Camera',
+                        zh: '从相册或相机选择',
+                        ms: 'Pilih dari Galeri / Kamera',
+                      })}
                     </span>
                   </div>
                 )}
               </div>
 
-
-
               <div>
                 <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                  Nominal yang Ditransfer (IDR) *
+                  {pick({
+                    id: 'Nominal yang Ditransfer (IDR) *',
+                    en: 'Transferred Amount (IDR) *',
+                    zh: '转账金额 (IDR) *',
+                    ms: 'Jumlah Dipindahkan (IDR) *',
+                  })}
                 </label>
                 <input
                   type="text"
@@ -496,11 +661,21 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
               <div>
                 <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
-                  Catatan / Keterangan (Opsional)
+                  {pick({
+                    id: 'Catatan / Keterangan (Opsional)',
+                    en: 'Notes / Remarks (Optional)',
+                    zh: '备注信息（选填）',
+                    ms: 'Nota / Keterangan (Pilihan)',
+                  })}
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Contoh: Sudah transfer dari BCA a.n Hendra jam 14:20"
+                  placeholder={pick({
+                    id: 'Contoh: Sudah transfer dari BCA a.n Hendra jam 14:20',
+                    en: 'e.g.: Transferred from bank under name Alex at 14:20',
+                    zh: '例如：已于 14:20 完成转账',
+                    ms: 'Contoh: Sudah pindah wang dari bank pada jam 14:20',
+                  })}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-hidden font-medium"
@@ -523,12 +698,26 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Mengirim & Memvalidasi Bukti Bayar...</span>
+                    <span>
+                      {pick({
+                        id: 'Mengirim & Memvalidasi Bukti Bayar...',
+                        en: 'Sending & Validating Receipt...',
+                        zh: '正在提交并核验凭证...',
+                        ms: 'Menghantar & Mengesahkan Bukti Bayaran...',
+                      })}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Check className="w-4 h-4 stroke-[3]" />
-                    <span>Kirim Bukti Pembayaran & Proses Pesanan</span>
+                    <span>
+                      {pick({
+                        id: 'Kirim Bukti Pembayaran & Proses Pesanan',
+                        en: 'Submit Payment Receipt & Process Order',
+                        zh: '提交付款凭证并处理订单',
+                        ms: 'Hantar Bukti Pembayaran & Proses Pesanan',
+                      })}
+                    </span>
                   </>
                 )}
               </button>
@@ -538,7 +727,12 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 <div className="flex items-center gap-2 text-neutral-700">
                   <Send className="w-4 h-4 text-[#2AABEE]" />
                   <span className="text-[11px] font-medium">
-                    Butuh bantuan manual? CS siap 24/7 di Telegram
+                    {pick({
+                      id: 'Butuh bantuan manual? CS siap 24/7 di Telegram',
+                      en: 'Need manual help? 24/7 CS available on Telegram',
+                      zh: '需要人工协助？Telegram 客服 24/7 全天候在线',
+                      ms: 'Perlukan bantuan? Khidmat pelanggan 24/7 di Telegram',
+                    })}
                   </span>
                 </div>
                 <a

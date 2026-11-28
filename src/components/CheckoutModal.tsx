@@ -159,7 +159,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerEmail || !customerEmail.includes('@')) {
-      setCheckoutError('Silakan masukkan alamat email yang valid');
+      setCheckoutError(
+        pick({
+          id: 'Silakan masukkan alamat email yang valid',
+          en: 'Please enter a valid email address',
+          zh: '请输入有效的电子邮箱地址',
+          ms: 'Sila masukkan alamat e-mel yang sah',
+        })
+      );
       return;
     }
 

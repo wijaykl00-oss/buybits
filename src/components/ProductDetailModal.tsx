@@ -143,7 +143,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     'bg-purple-600 text-white',
   ];
 
-  const totalReviewsCount = product.soldCount > 0 ? `${product.soldCount} ulasan` : '2.5k ulasan';
+  const reviewCountLabel = product.soldCount > 0 ? String(product.soldCount) : '2.5k';
+  const totalReviewsCount = pick({
+    id: `${reviewCountLabel} ulasan`,
+    en: `${reviewCountLabel} reviews`,
+    zh: `${reviewCountLabel} 条评价`,
+    ms: `${reviewCountLabel} ulasan`,
+  });
 
   return (
     <div
@@ -310,12 +316,22 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="mb-6">
                   {isSoldOut ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-600 bg-neutral-200 px-3 py-1 rounded-full font-space">
-                      Habis Terjual (Sold Out)
+                      {pick({
+                        id: 'Habis Terjual (Sold Out)',
+                        en: 'Sold Out',
+                        zh: '已售罄 (Sold Out)',
+                        ms: 'Habis Dijual (Sold Out)',
+                      })}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80 font-space">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      In Stock · Tersedia Sekarang
+                      {pick({
+                        id: 'In Stock · Tersedia Sekarang',
+                        en: 'In Stock · Available Now',
+                        zh: '现货 · 立即开通',
+                        ms: 'Dalam Stok · Tersedia Sekarang',
+                      })}
                     </span>
                   )}
                 </div>
@@ -372,15 +388,36 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="flex items-center justify-center sm:justify-start gap-4 sm:gap-6 pt-2 text-[11px] sm:text-xs font-semibold text-neutral-600 divide-x divide-neutral-200">
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-neutral-800" />
-                    <span>100% Aman</span>
+                    <span>
+                      {pick({
+                        id: '100% Aman',
+                        en: '100% Secure',
+                        zh: '100% 安全保障',
+                        ms: '100% Selamat',
+                      })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
                     <Zap className="w-4 h-4 text-neutral-800" />
-                    <span>Instant Delivery</span>
+                    <span>
+                      {pick({
+                        id: 'Instant Delivery',
+                        en: 'Instant Delivery',
+                        zh: '即时发货',
+                        ms: 'Penghantaran Pantas',
+                      })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
                     <Headphones className="w-4 h-4 text-neutral-800" />
-                    <span>24/7 Support</span>
+                    <span>
+                      {pick({
+                        id: '24/7 Support',
+                        en: '24/7 Support',
+                        zh: '24/7 全天候支持',
+                        ms: 'Sokongan 24/7',
+                      })}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -399,7 +436,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
-                <span>Deskripsi</span>
+                <span>
+                  {pick({
+                    id: 'Deskripsi',
+                    en: 'Description',
+                    zh: '商品描述',
+                    ms: 'Penerangan',
+                  })}
+                </span>
                 {activeTab === 'description' && (
                   <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
                 )}
@@ -414,7 +458,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
-                <span>Customer Reviews ({totalReviewsCount})</span>
+                <span>
+                  {pick({
+                    id: `Customer Reviews (${reviewCountLabel})`,
+                    en: `Customer Reviews (${reviewCountLabel})`,
+                    zh: `客户评价 (${reviewCountLabel})`,
+                    ms: `Ulasan Pelanggan (${reviewCountLabel})`,
+                  })}
+                </span>
                 {activeTab === 'reviews' && (
                   <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
                 )}
@@ -429,7 +480,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
-                <span>Informasi Produk</span>
+                <span>
+                  {pick({
+                    id: 'Informasi Produk',
+                    en: 'Product Info',
+                    zh: '产品信息',
+                    ms: 'Maklumat Produk',
+                  })}
+                </span>
                 {activeTab === 'info' && (
                   <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
                 )}
@@ -454,7 +512,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       </div>
 
                       <div className="text-xs text-neutral-500 font-medium mb-4">
-                        dari {totalReviewsCount}
+                        {pick({
+                          id: `dari ${totalReviewsCount}`,
+                          en: `from ${totalReviewsCount}`,
+                          zh: `基于 ${totalReviewsCount}`,
+                          ms: `daripada ${totalReviewsCount}`,
+                        })}
                       </div>
                     </div>
 
@@ -552,11 +615,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                       <Check className="w-3 h-3 text-emerald-600" />
                                       Verified Purchase
                                     </span>
-                                    {rev.isDemo && (
-                                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.2 rounded-full font-space">
-                                        DEMO
-                                      </span>
-                                    )}
                                     <span className="text-[10px] text-neutral-400">
                                       · {rev.date}
                                     </span>
@@ -602,7 +660,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div className="p-5 sm:p-8 pt-6 space-y-4">
                 <div>
                   <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
-                    Tentang Produk Ini
+                    {pick({
+                      id: 'Tentang Produk Ini',
+                      en: 'About This Product',
+                      zh: '关于此商品',
+                      ms: 'Tentang Produk Ini',
+                    })}
                   </h4>
                   <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
                     {localized.description}
@@ -612,7 +675,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {localized.features && localized.features.length > 0 && (
                   <div>
                     <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
-                      Fitur & Keunggulan
+                      {pick({
+                        id: 'Fitur & Keunggulan',
+                        en: 'Features & Benefits',
+                        zh: '功能与优势',
+                        ms: 'Ciri & Kelebihan',
+                      })}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {localized.features.map((feat, i) => (
@@ -631,23 +699,56 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {activeTab === 'info' && (
               <div className="p-5 sm:p-8 pt-6 space-y-4">
                 <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
-                  Spesifikasi & Syarat Layanan
+                  {pick({
+                    id: 'Spesifikasi & Syarat Layanan',
+                    en: 'Specifications & Terms of Service',
+                    zh: '规格与服务条款',
+                    ms: 'Spesifikasi & Terma Perkhidmatan',
+                  })}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Durasi Akun</span>
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                      {pick({
+                        id: 'Durasi Akun',
+                        en: 'Account Duration',
+                        zh: '账号时长',
+                        ms: 'Tempoh Akaun',
+                      })}
+                    </span>
                     <span className="font-bold text-neutral-900">{localized.durationBadge || '30 Hari'}</span>
                   </div>
                   <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Kategori</span>
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                      {pick({
+                        id: 'Kategori',
+                        en: 'Category',
+                        zh: '商品分类',
+                        ms: 'Kategori',
+                      })}
+                    </span>
                     <span className="font-bold text-neutral-900">{translateCategoryLabel(product.category, language)}</span>
                   </div>
                   <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Garansi</span>
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                      {pick({
+                        id: 'Garansi',
+                        en: 'Warranty',
+                        zh: '售后质保',
+                        ms: 'Jaminan',
+                      })}
+                    </span>
                     <span className="font-bold text-neutral-900">{localized.warrantyText || 'Garansi Penuh 30 Hari'}</span>
                   </div>
                   <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Waktu Pengiriman</span>
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                      {pick({
+                        id: 'Waktu Pengiriman',
+                        en: 'Delivery Time',
+                        zh: '发货时效',
+                        ms: 'Masa Penghantaran',
+                      })}
+                    </span>
                     <span className="font-bold text-neutral-900">{localized.deliveryTime || 'Instant 1-3 Menit'}</span>
                   </div>
                 </div>
