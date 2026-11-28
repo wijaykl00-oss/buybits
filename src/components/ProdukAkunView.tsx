@@ -285,24 +285,52 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                 {/* Products Grid for this category */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {group.items.map((product) => {
+                    const isSoldOut = product.priceUsd < 2;
                     const displayPrice =
                       currencyMode === 'IDR'
                         ? formatIdr(convertUsdToIdr(product.priceUsd))
                         : formatUsd(product.priceUsd);
 
+                    const soldOutLabel = {
+                      id: 'SOLD OUT',
+                      en: 'SOLD OUT',
+                      zh: '已售罄',
+                      ms: 'HABIS DIJUAL',
+                    }[language] || 'SOLD OUT';
+
                     return (
                       <div
                         key={product.id}
                         id={`produk-akun-card-${product.id}`}
-                        className="bg-white rounded-2xl p-5 border border-neutral-300 hover:border-red-500 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group relative overflow-hidden"
+                        onClick={() => onQuickView(product)}
+                        className={`rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between group relative overflow-hidden cursor-pointer select-none ${
+                          isSoldOut
+                            ? 'bg-[#F7F5F0] border-neutral-300/90 opacity-95 shadow-xs'
+                            : 'bg-white border-neutral-300 hover:border-red-500 shadow-xs hover:shadow-md'
+                        }`}
                       >
+                        {/* Sold Out Tag on Top Right */}
+                        {isSoldOut && (
+                          <div className="absolute top-0 right-0 bg-neutral-600 text-neutral-100 text-[10px] font-black px-3 py-1 rounded-bl-xl z-10 shadow-xs uppercase tracking-wider font-space">
+                            {soldOutLabel}
+                          </div>
+                        )}
+
                         {/* Top Area: Title & Brand */}
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-3">
                             <BrandLogo brand={product.brand} size="sm" />
                             <button
-                              onClick={() => onQuickView(product)}
-                              className="p-1.5 rounded-lg bg-neutral-100 hover:bg-red-50 hover:text-red-600 text-neutral-500 transition-colors cursor-pointer"
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onQuickView(product);
+                              }}
+                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                isSoldOut
+                                  ? 'bg-neutral-200 text-neutral-600 hover:bg-neutral-300'
+                                  : 'bg-neutral-100 hover:bg-red-50 hover:text-red-600 text-neutral-500'
+                              }`}
                               title={t('product.view_details')}
                             >
                               <Info className="w-3.5 h-3.5" />
@@ -310,17 +338,31 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                           </div>
 
                           <h3
-                            onClick={() => onQuickView(product)}
-                            className="text-sm sm:text-[15px] font-bold text-neutral-900 leading-snug cursor-pointer hover:text-red-600 transition-colors capitalize"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onQuickView(product);
+                            }}
+                            className={`text-sm sm:text-[15px] font-bold leading-snug cursor-pointer transition-colors capitalize ${
+                              isSoldOut ? 'text-neutral-700' : 'text-neutral-900 hover:text-red-600'
+                            }`}
                           >
                             {localizeProduct(product, language).name}
                           </h3>
 
-                          {/* Price in Bold Red */}
-                          <div className="mt-2.5">
-                            <span className="text-lg sm:text-xl font-black text-red-600 tracking-tight font-space">
+                          {/* Price in Bold Red / Grey */}
+                          <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2">
+                            <span
+                              className={`text-lg sm:text-xl font-black tracking-tight font-space ${
+                                isSoldOut ? 'text-neutral-600' : 'text-red-600'
+                              }`}
+                            >
                               {displayPrice}
                             </span>
+                            {currencyMode === 'IDR' && (
+                              <span className="text-[11px] font-semibold text-neutral-400 font-space">
+                                (~{formatUsd(product.priceUsd)})
+                              </span>
+                            )}
                           </div>
 
                           {/* Minimal Purchase Alert Box */}
@@ -333,23 +375,44 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
                         {/* Bottom Actions */}
                         <div className="pt-4 mt-3 border-t border-neutral-200 flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onBuyNow(product)}
-                            className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer font-space shadow-xs active:scale-95"
-                          >
-                            <ShoppingCart className="w-3.5 h-3.5" />
-                            <span>{t('product.buy')}</span>
-                          </button>
+                          {isSoldOut ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onQuickView(product);
+                              }}
+                              className="w-full py-2.5 rounded-xl bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all font-space cursor-pointer hover:bg-neutral-400/80"
+                            >
+                              <span>{soldOutLabel}</span>
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onBuyNow(product);
+                                }}
+                                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer font-space shadow-xs active:scale-95"
+                              >
+                                <ShoppingCart className="w-3.5 h-3.5" />
+                                <span>{t('product.buy')}</span>
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => onAddToCart(product)}
-                            className="p-2.5 rounded-xl bg-neutral-100 hover:bg-red-50 border border-neutral-300 hover:border-red-300 text-neutral-700 hover:text-red-600 transition-colors cursor-pointer"
-                            title={t('product.add_cart')}
-                          >
-                            <ShoppingCart className="w-4 h-4" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onAddToCart(product);
+                                }}
+                                className="p-2.5 rounded-xl bg-neutral-100 hover:bg-red-50 border border-neutral-300 hover:border-red-300 text-neutral-700 hover:text-red-600 transition-colors cursor-pointer"
+                                title={t('product.add_cart')}
+                              >
+                                <ShoppingCart className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     );

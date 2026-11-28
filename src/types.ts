@@ -8,6 +8,7 @@ export interface Review {
   comment: string;
   isVerified: boolean;
   productVariant?: string;
+  isDemo?: boolean;
 }
 
 export type BrandType =

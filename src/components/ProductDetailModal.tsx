@@ -176,6 +176,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div className="flex flex-col gap-3">
               {/* Main Showcase Card */}
               <div className="relative aspect-square w-full rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 p-6 flex items-center justify-center overflow-hidden shadow-inner select-none group">
+                {/* Brand Tag Watermark */}
+                <div className="absolute top-4 left-4 z-10">
+                  <span className="px-3 py-1 rounded-full bg-black/35 backdrop-blur-md text-[10px] font-black uppercase text-white tracking-wider font-space border border-white/20 shadow-xs">
+                    {product.categoryBadgeText || product.brand.toUpperCase()}
+                  </span>
+                </div>
+
                 {/* Subtle Geometric Background Watermark */}
                 <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
                   <div className="w-64 h-64 border-4 border-white rounded-full scale-125" />
@@ -279,6 +286,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <span className="text-3xl sm:text-4xl font-black text-red-600 font-space tracking-tight">
                     {displayPrice}
                   </span>
+
+                  {currencyMode === 'IDR' && (
+                    <span className="text-xs sm:text-sm font-semibold text-neutral-400 font-space">
+                      (~{formatUsd(effectivePriceUsd)})
+                    </span>
+                  )}
 
                   {discountPercent > 0 && originalDisplayPrice && (
                     <span className="text-sm sm:text-base text-neutral-400 line-through font-space">
@@ -492,50 +505,79 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   {/* Right Column: Scrollable Reviews List */}
                   <div className="md:col-span-8 border-t md:border-t-0 md:border-l border-neutral-200 pt-5 md:pt-0 md:pl-6">
                     <div className="max-h-[230px] sm:max-h-[260px] overflow-y-auto slim-scrollbar pr-3 space-y-4">
-                      {displayedReviews.map((rev, idx) => {
-                        const initial = rev.userName.charAt(0).toUpperCase();
-                        const colorClass = avatarColors[idx % avatarColors.length];
-
-                        return (
-                          <div key={rev.id || idx} className="space-y-1.5 pb-3 border-b border-neutral-100 last:border-b-0">
-                            {/* Reviewer Header */}
-                            <div className="flex items-center gap-2.5">
-                              {/* Initial Badge or Avatar */}
-                              <div
-                                className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-2xs font-space flex-shrink-0 ${colorClass}`}
-                              >
-                                {initial}
-                              </div>
-
-                              <div className="flex-1 min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <h4 className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
-                                    {rev.userName}
-                                  </h4>
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.2 rounded-full">
-                                    <Check className="w-3 h-3 text-emerald-600" />
-                                    Verified Purchase
-                                  </span>
-                                  <span className="text-[10px] text-neutral-400">
-                                    · {rev.date}
-                                  </span>
-                                </div>
-
-                                <div className="flex text-amber-400 mt-0.5">
-                                  {[...Array(rev.rating || 5)].map((_, i) => (
-                                    <Star key={i} className="w-3 h-3 fill-current" />
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Review Comment Text */}
-                            <p className="text-xs text-neutral-700 leading-relaxed pl-10.5 font-medium">
-                              {rev.comment}
-                            </p>
+                      {displayedReviews.length === 0 ? (
+                        <div className="py-10 px-4 text-center flex flex-col items-center justify-center space-y-2.5">
+                          <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+                            <Star className="w-6 h-6 stroke-[1.5]" />
                           </div>
-                        );
-                      })}
+                          <h4 className="text-sm font-bold text-neutral-900 font-display">
+                            {{
+                              id: 'Belum Ada Ulasan untuk Produk Ini',
+                              en: 'No Reviews Yet for This Product',
+                              zh: '该商品暂无评价',
+                              ms: 'Belum Ada Ulasan untuk Produk Ini',
+                            }[language]}
+                          </h4>
+                          <p className="text-xs text-neutral-500 max-w-sm">
+                            {{
+                              id: 'Jadilah pelanggan pertama yang memberikan ulasan setelah menyelesaikan pesanan!',
+                              en: 'Be the first buyer to leave a review after completing your order!',
+                              zh: '成为完成订单后首位留下评价的用户！',
+                              ms: 'Jadilah pembeli pertama yang memberi ulasan selepas membuat pesanan!',
+                            }[language]}
+                          </p>
+                        </div>
+                      ) : (
+                        displayedReviews.map((rev, idx) => {
+                          const initial = rev.userName.charAt(0).toUpperCase();
+                          const colorClass = avatarColors[idx % avatarColors.length];
+
+                          return (
+                            <div key={rev.id || idx} className="space-y-1.5 pb-3 border-b border-neutral-100 last:border-b-0">
+                              {/* Reviewer Header */}
+                              <div className="flex items-center gap-2.5">
+                                {/* Initial Badge or Avatar */}
+                                <div
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-2xs font-space flex-shrink-0 ${colorClass}`}
+                                >
+                                  {initial}
+                                </div>
+
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <h4 className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
+                                      {rev.userName}
+                                    </h4>
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.2 rounded-full">
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                      Verified Purchase
+                                    </span>
+                                    {rev.isDemo && (
+                                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.2 rounded-full font-space">
+                                        DEMO
+                                      </span>
+                                    )}
+                                    <span className="text-[10px] text-neutral-400">
+                                      · {rev.date}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex text-amber-400 mt-0.5">
+                                    {[...Array(rev.rating || 5)].map((_, i) => (
+                                      <Star key={i} className="w-3 h-3 fill-current" />
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Review Comment Text */}
+                              <p className="text-xs text-neutral-700 leading-relaxed pl-10.5 font-medium">
+                                {rev.comment}
+                              </p>
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
                 </div>

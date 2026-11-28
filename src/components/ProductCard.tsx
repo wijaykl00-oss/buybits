@@ -71,7 +71,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <div
       id={`product-card-${product.id}`}
-      className={`rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 border flex flex-col justify-between relative group overflow-hidden transition-all duration-300 ${
+      onClick={() => onQuickView(product)}
+      className={`rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 border flex flex-col justify-between relative group overflow-hidden transition-all duration-300 cursor-pointer select-none ${
         isSoldOut
           ? 'bg-[#F7F5F0] border-neutral-300/90 opacity-95 shadow-xs'
           : 'bg-white border-neutral-200/90 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04),0_10px_24px_-8px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_32px_-4px_rgba(220,38,38,0.15),0_4px_12px_-2px_rgba(0,0,0,0.06)] hover:border-red-400/80 hover:-translate-y-1'
@@ -108,7 +109,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <button
             type="button"
             id={`btn-view-${product.id}`}
-            onClick={() => onQuickView(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickView(product);
+            }}
             className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-2xs cursor-pointer ml-auto border ${
               isSoldOut
                 ? 'bg-neutral-200 hover:bg-neutral-300 text-neutral-700 border-neutral-300'
@@ -122,7 +126,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Product Title with font-display */}
         <h3
-          onClick={() => onQuickView(product)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onQuickView(product);
+          }}
           className={`text-base sm:text-[18px] font-black tracking-tight leading-snug uppercase cursor-pointer transition-colors mt-2 font-display line-clamp-2 min-h-[44px] flex items-center ${
             isSoldOut ? 'text-neutral-700 hover:text-neutral-900' : 'text-neutral-900 group-hover:text-red-600'
           }`}
@@ -197,19 +204,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="pt-4 mt-3 border-t border-neutral-200/80 flex items-center gap-2">
           <button
             type="button"
-            disabled
-            className="flex-1 py-2.5 sm:py-3 rounded-full bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed font-space shadow-none opacity-90"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickView(product);
+            }}
+            className="flex-1 py-2.5 sm:py-3 rounded-full bg-neutral-300 hover:bg-neutral-400 text-neutral-700 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer font-space shadow-none transition-colors"
           >
             <span>{soldOutLabel}</span>
           </button>
 
           <button
             type="button"
-            disabled
-            className="p-2.5 sm:p-3 rounded-full bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickView(product);
+            }}
+            className="p-2.5 sm:p-3 rounded-full bg-neutral-200 hover:bg-neutral-300 text-neutral-500 cursor-pointer shadow-none transition-colors"
             title={soldOutLabel}
           >
-            <ShoppingCart className="w-4 h-4 text-neutral-500" />
+            <ShoppingCart className="w-4 h-4 text-neutral-600" />
           </button>
         </div>
       ) : (
@@ -217,7 +230,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Prominent Red Conversion-Focused Buy Button */}
           <button
             type="button"
-            onClick={() => onBuyNow(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBuyNow(product);
+            }}
             className="flex-1 py-2.5 sm:py-3 px-4 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-98 text-white text-xs sm:text-[13px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(220,38,38,0.35)] hover:shadow-[0_6px_20px_rgba(220,38,38,0.45)] transition-all cursor-pointer font-space"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
@@ -227,7 +243,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Quick Cart Button */}
           <button
             type="button"
-            onClick={() => onAddToCart(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart(product);
+            }}
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white border border-neutral-200/80 transition-all shadow-2xs cursor-pointer flex-shrink-0 flex items-center justify-center group/cart active:scale-95"
             title={t('product.add_cart')}
           >
