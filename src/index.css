@@ -54,6 +54,25 @@
     scrollbar-width: none;
   }
 
+  .slim-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
+  }
+  .slim-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .slim-scrollbar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 8px;
+  }
+  .slim-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+  }
+  .slim-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+
   /* Realistic Paper Utilities */
   .paper-bg {
     background-color: #F6F3EC;

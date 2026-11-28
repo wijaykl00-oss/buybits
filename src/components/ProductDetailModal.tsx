@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Star,
@@ -7,10 +7,12 @@ import {
   CheckCircle2,
   Lock,
   ShoppingCart,
-  MessageSquare,
-  Sparkles,
-  Send,
-  UserCheck,
+  Headphones,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  AlertCircle,
+  Check,
 } from 'lucide-react';
 import { Product, Review, User } from '../types';
 import { BrandLogo } from './BrandLogo';
@@ -40,22 +42,47 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onAddToCart,
   onBuyNow,
   currentUser,
-  onOpenAuthModal,
-  onAddReview,
   currencyMode,
   isFlashSaleActive = false,
 }) => {
   const { language, t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'details' | 'reviews'>('details');
-  const [userRating, setUserRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
+
+  const [activeTab, setActiveTab] = useState<'reviews' | 'description' | 'info'>('reviews');
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  // Close on ESC key and prevent body scroll
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen, onClose]);
+
+  // Reset tab and image index when a new product opens
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab('reviews');
+      setActiveImageIndex(0);
+      setAddedFeedback(false);
+    }
+  }, [isOpen, product?.id]);
 
   if (!isOpen || !product) return null;
 
   const localized = localizeProduct(product, language);
   const displayedReviews = getReviewsForProduct(localized, language);
-  const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   const isSoldOut = product.priceUsd < 2;
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
@@ -79,451 +106,526 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       ? formatIdr(convertUsdToIdr(rawOriginalPrice))
       : formatUsd(rawOriginalPrice);
 
-  const handleSubmitReview = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentUser || !reviewComment.trim()) return;
+  const discountPercent =
+    product.discountPercent || (isFlashSaleEligible ? 80 : 0);
 
-    setIsSubmittingReview(true);
-    setTimeout(() => {
-      const newRev: Review = {
-        id: `rev-${Date.now()}`,
-        userName: currentUser.name,
-        userCity: 'Indonesia',
-        avatar: currentUser.avatar,
-        rating: userRating,
-        date: 'Baru saja',
-        comment: reviewComment.trim(),
-        isVerified: true,
-        productVariant: product.durationBadge,
-      };
+  // Gallery images with boy characters
+  const galleryImages = [
+    '/foto/boy1.png',
+    '/foto/boy2.png',
+    '/foto/boy3.png',
+    '/foto/boy4.png',
+    '/hero-cards/boy-1.png',
+  ];
 
-      onAddReview(product.id, newRev);
-      setReviewComment('');
-      setIsSubmittingReview(false);
-    }, 400);
+  const handlePrevImage = () => {
+    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1));
   };
 
+  const handleNextImage = () => {
+    setActiveImageIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0));
+  };
+
+  const handleAddToCartClick = () => {
+    if (isSoldOut) return;
+    onAddToCart(product);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 2000);
+  };
+
+  // Avatar background colors for reviewer initials
+  const avatarColors = [
+    'bg-rose-500 text-white',
+    'bg-neutral-900 text-white',
+    'bg-blue-600 text-white',
+    'bg-emerald-600 text-white',
+    'bg-amber-600 text-white',
+    'bg-purple-600 text-white',
+  ];
+
+  const totalReviewsCount = product.soldCount > 0 ? `${product.soldCount} ulasan` : '2.5k ulasan';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-neutral-200 overflow-hidden relative">
-        {/* Header Bar */}
-        <div className="p-4 sm:p-6 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
-          <div className="flex items-center gap-3">
-            <BrandLogo brand={product.brand} size="md" />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-neutral-900 text-white uppercase tracking-wider">
-                  {translateCategoryLabel(product.category, language)}
-                </span>
-                <span className="bg-[#c3f53b] text-neutral-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                  {localized.durationBadge}
-                </span>
-                {isSoldOut ? (
-                  <span className="bg-neutral-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase font-space">
-                    {pick({ id: 'HABIS TERJUAL', en: 'SOLD OUT', zh: '已售罄', ms: 'HABIS DIJUAL' })}
-                  </span>
-                ) : isFlashSaleActive ? (
-                  <span className="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase animate-pulse">
-                    FLASH SALE -80%
-                  </span>
-                ) : null}
-              </div>
-              <h2 className="text-lg sm:text-xl font-black text-neutral-900 uppercase tracking-tight mt-0.5">
-                {localized.name}
-              </h2>
-            </div>
-          </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      aria-modal="true"
+      role="dialog"
+    >
+      {/* Dimmed Blurred Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity duration-300"
+        onClick={onClose}
+      />
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full text-neutral-400 hover:text-neutral-800 hover:bg-neutral-200/60 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+      {/* Main Modal Card */}
+      <div className="relative w-full max-w-4xl bg-white rounded-[28px] sm:rounded-[36px] shadow-2xl overflow-hidden border border-neutral-100 flex flex-col my-auto max-h-[92vh] animate-in fade-in zoom-in-95 duration-200 z-10">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-neutral-100/90 hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900 flex items-center justify-center transition-all cursor-pointer z-30 shadow-2xs"
+          title="Tutup"
+        >
+          <X className="w-5 h-5 stroke-[2.5]" />
+        </button>
 
-        {/* Modal Navigation Tabs (Details / Reviews) */}
-        <div className="flex border-b border-neutral-200 bg-white px-6">
-          <button
-            onClick={() => setActiveTab('details')}
-            className={`py-3 px-4 text-xs font-black uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-              activeTab === 'details'
-                ? 'border-red-600 text-red-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-800'
-            }`}
-          >
-            {pick({
-              id: 'Spesifikasi & Garansi',
-              en: 'Specs & Warranty',
-              zh: '规格与质保',
-              ms: 'Spesifikasi & Jaminan',
-            })}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('reviews')}
-            className={`py-3 px-4 text-xs font-black uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
-              activeTab === 'reviews'
-                ? 'border-red-600 text-red-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-800'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>
-              {pick({
-                id: `Ulasan Pembeli (${displayedReviews.length})`,
-                en: `Customer Reviews (${displayedReviews.length})`,
-                zh: `买家评价 (${displayedReviews.length})`,
-                ms: `Ulasan Pembeli (${displayedReviews.length})`,
-              })}
-            </span>
-            <span className="bg-amber-100 text-amber-900 text-[10px] px-1.5 py-0.2 rounded-full font-bold">
-              ★ {product.rating}
-            </span>
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
-          {activeTab === 'details' ? (
-            <>
-              {/* Highlight Guarantee Box */}
-              <div className="bg-[#f8f9ff] border border-red-100 rounded-2xl p-4 flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <ShieldCheck className="w-5 h-5" />
+        {/* Scrollable Container for Modal Body */}
+        <div className="overflow-y-auto slim-scrollbar flex-1">
+          {/* TOP SECTION: TWO COLUMNS (GALLERY & PRODUCT INFO) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 sm:p-8">
+            {/* COLUMN 1: PRODUCT GALLERY */}
+            <div className="flex flex-col gap-3">
+              {/* Main Showcase Card */}
+              <div className="relative aspect-square w-full rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 p-6 flex items-center justify-center overflow-hidden shadow-inner select-none group">
+                {/* Subtle Geometric Background Watermark */}
+                <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
+                  <div className="w-64 h-64 border-4 border-white rounded-full scale-125" />
+                  <div className="absolute w-48 h-48 border-2 border-white rounded-full" />
                 </div>
-                <div>
-                  <h4 className="text-xs font-black text-neutral-900 uppercase tracking-tight">
-                    {pick({
-                      id: 'Jaminan Akun Private & Legal 100%',
-                      en: '100% Legal & Private Account Guarantee',
-                      zh: '100% 正版独享账号保障',
-                      ms: 'Jaminan Akaun Peribadi & Sah 100%',
-                    })}
-                  </h4>
-                  <p className="text-xs text-neutral-600 mt-0.5 leading-relaxed">
-                    {pick({
-                      id: 'Akun personal langsung dari kami dengan email dan password eksklusif milik Anda. Tanpa sharing, tanpa limit gangguan dari pengguna lain, dan bergaransi penuh penggantian akun baru selama periode aktif.',
-                      en: 'Direct personal account with exclusive credentials. No shared usage, no disruption limits, and protected by full replacement warranty throughout the active period.',
-                      zh: '为您提供专属个人邮箱与密码的独享账号。绝不共享，无他人干扰限制，并在整个有效期内享有全额换新质保。',
-                      ms: 'Akaun peribadi terus daripada kami dengan e-mel dan kata laluan eksklusif milik anda. Tiada perkongsian, tiada had gangguan, dan dilindungi jaminan penggantian penuh sepanjang tempoh aktif.',
-                    })}
-                  </p>
-                </div>
+
+                {/* Main Product Character Image */}
+                <img
+                  src={galleryImages[activeImageIndex]}
+                  alt={localized.name}
+                  className="w-4/5 h-4/5 object-contain drop-shadow-2xl transition-all duration-300 transform group-hover:scale-105"
+                />
+
+                {/* Navigation Arrows */}
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  title="Gambar Sebelumnya"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  title="Gambar Selanjutnya"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
               </div>
 
-              {/* Description */}
-              <div>
-                <h4 className="text-xs font-black text-neutral-900 uppercase tracking-wider mb-2 font-space">
-                  {pick({
-                    id: 'Deskripsi Layanan',
-                    en: 'Service Description',
-                    zh: '服务说明',
-                    ms: 'Penerangan Perkhidmatan',
-                  })}
-                </h4>
-                <p className="text-xs text-neutral-600 leading-relaxed">
-                  {localized.description}{' '}
-                  {pick({
-                    id: 'Langganan ini mencakup akses langsung ke antarmuka web, API, atau IDE sesuai paket yang Anda pilih. Nikmati kecepatan komputasi server prioritas tertinggi tanpa antre.',
-                    en: 'This subscription includes direct access to web, API, or IDE environments. Experience top priority high-speed server computing without queue delays.',
-                    zh: '此订阅包含直接访问网页端、API 或 IDE 开发环境的权限，享受最高优先级高速算力服务，无需排队等待。',
-                    ms: 'Langganan ini merangkumi akses terus ke antara muka web, API atau IDE mengikut pakej pilihan anda. Nikmati kelajuan pengkomputeran pelayan keutamaan tertinggi tanpa beratur.',
-                  })}
-                </p>
-              </div>
-
-              {/* Key Features List */}
-              <div>
-                <h4 className="text-xs font-black text-neutral-900 uppercase tracking-wider mb-2.5 font-space">
-                  {t('detail.features')}
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {localized.features.map((feat, idx) => (
-                    <div
+              {/* Thumbnails Row */}
+              <div className="flex items-center gap-2.5">
+                {galleryImages.slice(0, 3).map((img, idx) => {
+                  const isActive = activeImageIndex === idx;
+                  return (
+                    <button
                       key={idx}
-                      className="flex items-start gap-2 text-xs text-neutral-700 bg-neutral-50 p-2.5 rounded-xl border border-neutral-100"
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`relative w-16 h-16 rounded-2xl bg-neutral-100 p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer border ${
+                        isActive
+                          ? 'border-red-500 ring-2 ring-red-200 shadow-xs'
+                          : 'border-neutral-200 hover:border-neutral-300 opacity-75 hover:opacity-100'
+                      }`}
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                      <img
+                        src={img}
+                        alt={`Thumbnail ${idx + 1}`}
+                        className="w-full h-full object-contain"
+                      />
+                    </button>
+                  );
+                })}
 
-              {/* Specifications Table */}
+                {/* +2 Overflow Thumbnail */}
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIndex(3)}
+                  className={`w-16 h-16 rounded-2xl bg-neutral-900 text-white font-black text-xs flex items-center justify-center transition-all cursor-pointer shadow-xs font-space ${
+                    activeImageIndex >= 3 ? 'ring-2 ring-red-400' : 'hover:bg-neutral-800'
+                  }`}
+                  title="Lihat Gambar Lainnya"
+                >
+                  +2
+                </button>
+              </div>
+            </div>
+
+            {/* COLUMN 2: PRODUCT INFORMATION */}
+            <div className="flex flex-col justify-between">
               <div>
-                <h4 className="text-xs font-black text-neutral-900 uppercase tracking-wider mb-2.5 font-space">
-                  {pick({
-                    id: 'Spesifikasi Teknis',
-                    en: 'Technical Specifications',
-                    zh: '技术规格',
-                    ms: 'Spesifikasi Teknikal',
-                  })}
-                </h4>
-                <div className="bg-neutral-50 rounded-2xl p-3 border border-neutral-200 divide-y divide-neutral-200/60">
-                  {Object.entries(localized.specs).map(([k, v]) => (
-                    <div
-                      key={k}
-                      className="py-2 px-1 flex items-center justify-between text-xs"
-                    >
-                      <span className="font-semibold text-neutral-500">{k}</span>
-                      <span className="font-black text-neutral-900">{v}</span>
-                    </div>
-                  ))}
-                  <div className="py-2 px-1 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-neutral-500">
-                      {pick({
-                        id: 'Metode Pengiriman',
-                        en: 'Delivery Method',
-                        zh: '发货方式',
-                        ms: 'Kaedah Penghantaran',
-                      })}
-                    </span>
-                    <span className="font-bold text-red-600 flex items-center gap-1">
-                      <Zap className="w-3.5 h-3.5" /> {localized.deliveryTime}
-                    </span>
-                  </div>
+                {/* Brand Logo & Product Name */}
+                <div className="flex items-center gap-2.5 mb-2">
+                  <BrandLogo brand={product.brand} size="md" />
+                  <h2 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight font-display uppercase">
+                    {localized.name}
+                  </h2>
                 </div>
-              </div>
-            </>
-          ) : (
-            /* Reviews Tab */
-            <div className="space-y-6">
-              {/* Rating Summary Header */}
-              <div className="bg-amber-50/60 border border-amber-200/70 rounded-2xl p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-amber-400 text-neutral-950 flex flex-col items-center justify-center font-black">
-                    <span className="text-lg leading-none">{product.rating}</span>
-                    <span className="text-[9px] uppercase">/ 5.0</span>
+
+                {/* Short Description */}
+                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed font-medium mb-3">
+                  {localized.description}
+                </p>
+
+                {/* Rating Row */}
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex text-amber-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="w-4 h-4 text-amber-500 fill-amber-500"
-                        />
-                      ))}
-                    </div>
-                    <p className="text-xs font-bold text-amber-950 mt-1">
-                      {pick({
-                        id: `Berdasarkan ${product.soldCount} pembelian terverifikasi`,
-                        en: `Based on ${product.soldCount} verified purchases`,
-                        zh: `基于 ${product.soldCount} 笔已验证订单`,
-                        ms: `Berdasarkan ${product.soldCount} pembelian disahkan`,
-                      })}
-                    </p>
-                  </div>
+                  <span className="text-xs font-bold text-neutral-800 font-space">
+                    {product.rating || 4.9} ({totalReviewsCount})
+                  </span>
+                </div>
+
+                {/* Price Row: Large Red IDR, Strikethrough Original, Discount Pill */}
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+                  <span className="text-3xl sm:text-4xl font-black text-red-600 font-space tracking-tight">
+                    {displayPrice}
+                  </span>
+
+                  {discountPercent > 0 && originalDisplayPrice && (
+                    <span className="text-sm sm:text-base text-neutral-400 line-through font-space">
+                      {originalDisplayPrice}
+                    </span>
+                  )}
+
+                  {discountPercent > 0 && (
+                    <span className="bg-red-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full font-space shadow-xs">
+                      -{discountPercent}%
+                    </span>
+                  )}
+                </div>
+
+                {/* Stock Indicator */}
+                <div className="mb-6">
+                  {isSoldOut ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-600 bg-neutral-200 px-3 py-1 rounded-full font-space">
+                      Habis Terjual (Sold Out)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80 font-space">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      In Stock · Tersedia Sekarang
+                    </span>
+                  )}
                 </div>
               </div>
 
-              {/* Reviews List */}
-              <div className="space-y-3">
-                {displayedReviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-2"
+              {/* Action Buttons & Trust Indicators */}
+              <div className="space-y-4 pt-2">
+                {/* Purchase Buttons Row */}
+                {isSoldOut ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-3.5 rounded-full bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider cursor-not-allowed font-space"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <img
-                          src={rev.avatar}
-                          alt={rev.userName}
-                          className="w-8 h-8 rounded-full object-cover border border-neutral-300"
-                        />
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-neutral-900">
-                              {rev.userName}
-                            </span>
-                            {rev.isVerified && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full">
-                                <UserCheck className="w-2.5 h-2.5" />
-                                {pick({
-                                  id: 'Pembeli Terverifikasi',
-                                  en: 'Verified Buyer',
-                                  zh: '已验证买家',
-                                  ms: 'Pembeli Disahkan',
-                                })}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[10px] text-neutral-400">
-                            {rev.userCity} • {rev.date}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center text-amber-500">
-                        {[...Array(rev.rating)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className="w-3.5 h-3.5 fill-current"
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-neutral-700 leading-relaxed font-medium">
-                      "{rev.comment}"
-                    </p>
-
-                    {rev.productVariant && (
-                      <span className="inline-block text-[10px] font-semibold text-neutral-500 bg-white px-2 py-0.5 rounded border border-neutral-200">
-                        {pick({ id: 'Varian:', en: 'Variant:', zh: '规格:', ms: 'Varian:' })} {rev.productVariant}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Add Review Box / Gate for Logged In User */}
-              <div className="bg-white rounded-2xl border-2 border-dashed border-neutral-300 p-4">
-                <h4 className="text-xs font-black text-neutral-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-indigo-600" />
-                  <span>{t('detail.write_review')}</span>
-                </h4>
-
-                {currentUser ? (
-                  <form onSubmit={handleSubmitReview} className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-neutral-700">
-                        Rating:
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => setUserRating(star)}
-                            className="p-1 text-amber-400 hover:scale-110 transition-transform"
-                          >
-                            <Star
-                              className={`w-5 h-5 ${
-                                star <= userRating
-                                  ? 'fill-amber-400 text-amber-400'
-                                  : 'text-neutral-300'
-                              }`}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <textarea
-                      required
-                      rows={3}
-                      placeholder={pick({
-                        id: 'Bagikan pengalaman Anda menggunakan akun ini (pengiriman, kestabilan, kecepatan)...',
-                        en: 'Share your experience using this account (delivery, stability, speed)...',
-                        zh: '分享您使用此账号的体验（发货速度、稳定性、响应速度）...',
-                        ms: 'Kongsi pengalaman anda menggunakan akaun ini (penghantaran, kestabilan, kelajuan)...',
-                      })}
-                      value={reviewComment}
-                      onChange={(e) => setReviewComment(e.target.value)}
-                      className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
-                    />
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-neutral-500 flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                        <b>{currentUser.name}</b>
-                      </span>
-                      <button
-                        type="submit"
-                        disabled={isSubmittingReview || !reviewComment.trim()}
-                        className="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer font-space"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSubmittingReview ? t('detail.submitting') : t('detail.submit_review')}</span>
-                      </button>
-                    </div>
-                  </form>
+                    SOLD OUT / HABIS TERJUAL
+                  </button>
                 ) : (
-                  <div className="text-center py-4 space-y-2">
-                    <p className="text-xs text-neutral-600">
-                      {t('detail.need_login')}
-                    </p>
+                  <div className="flex flex-col sm:flex-row items-center gap-3">
+                    {/* BUY NOW Button */}
                     <button
                       type="button"
-                      onClick={onOpenAuthModal}
-                      className="px-5 py-2 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider shadow-sm cursor-pointer font-space"
+                      onClick={() => {
+                        onBuyNow(product);
+                        onClose();
+                      }}
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 active:scale-98 transition-all cursor-pointer font-space"
                     >
-                      {t('nav.sign_in')}
+                      <Zap className="w-4 h-4 fill-current" />
+                      <span>BUY NOW</span>
+                    </button>
+
+                    {/* ADD TO CART Button */}
+                    <button
+                      type="button"
+                      onClick={handleAddToCartClick}
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-full bg-white hover:bg-neutral-50 text-neutral-900 border-2 border-neutral-900 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer font-space relative"
+                    >
+                      {addedFeedback ? (
+                        <>
+                          <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
+                          <span className="text-emerald-700 font-black">DITAMBAHKAN!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="w-4 h-4" />
+                          <span>ADD TO CART</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 )}
-              </div>
-            </div>
-          )}
-        </div>
 
-        {/* Modal Footer (Sticky Price & Action Buttons) */}
-        <div className="p-4 sm:p-5 border-t border-neutral-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-baseline gap-2">
-            <div>
-              <span className="text-[10px] block font-bold text-neutral-400 uppercase tracking-wider font-space">
-                {pick({ id: 'Total Harga', en: 'Total Price', zh: '总价', ms: 'Jumlah Harga' })}
-              </span>
-              <div className="flex flex-wrap items-baseline gap-1.5 font-space">
-                <span className="text-2xl sm:text-3xl font-black text-red-600">
-                  {displayPrice}
-                </span>
-                {currencyMode === 'IDR' && (
-                  <span className="text-xs font-semibold text-neutral-400">
-                    (~{formatUsd(effectivePriceUsd)})
-                  </span>
-                )}
-                <span className="text-xs font-bold text-neutral-500">
-                  {product.priceUnit}
-                </span>
-                {(isFlashSaleActive || product.discountPercent) && (
-                  <span className="text-xs text-neutral-400 line-through">
-                    {originalDisplayPrice}
-                  </span>
-                )}
+                {/* Trust Badges */}
+                <div className="flex items-center justify-center sm:justify-start gap-4 sm:gap-6 pt-2 text-[11px] sm:text-xs font-semibold text-neutral-600 divide-x divide-neutral-200">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-neutral-800" />
+                    <span>100% Aman</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
+                    <Zap className="w-4 h-4 text-neutral-800" />
+                    <span>Instant Delivery</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
+                    <Headphones className="w-4 h-4 text-neutral-800" />
+                    <span>24/7 Support</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {isSoldOut ? (
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          {/* BOTTOM SECTION: TABS NAVIGATION */}
+          <div className="border-t border-neutral-200">
+            <div className="border-b border-neutral-200 px-5 sm:px-8 flex items-center gap-6 sm:gap-8 text-xs sm:text-sm font-bold font-space bg-neutral-50/50">
               <button
                 type="button"
-                disabled
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-neutral-400 text-white text-xs font-black uppercase tracking-wider cursor-not-allowed font-space shadow-none opacity-90"
+                onClick={() => setActiveTab('description')}
+                className={`py-3.5 transition-colors relative cursor-pointer ${
+                  activeTab === 'description'
+                    ? 'text-red-600 font-black'
+                    : 'text-neutral-500 hover:text-neutral-900'
+                }`}
               >
-                {pick({ id: 'HABIS TERJUAL (SOLD OUT)', en: 'SOLD OUT', zh: '商品已售罄 (SOLD OUT)', ms: 'HABIS DIJUAL (SOLD OUT)' })}
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  onAddToCart(product);
-                  onClose();
-                }}
-                className="flex-1 sm:flex-none px-4 py-3 rounded-full border border-neutral-300 hover:bg-neutral-50 text-neutral-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer font-space"
-              >
-                <ShoppingCart className="w-4 h-4 text-red-600" />
-                <span>+ {t('nav.cart')}</span>
+                <span>Deskripsi</span>
+                {activeTab === 'description' && (
+                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
+                )}
               </button>
 
               <button
                 type="button"
-                onClick={() => {
-                  onBuyNow(product);
-                  onClose();
-                }}
-                className="flex-1 sm:flex-none px-7 py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-95 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md shadow-red-600/30 cursor-pointer font-space"
+                onClick={() => setActiveTab('reviews')}
+                className={`py-3.5 transition-colors relative cursor-pointer ${
+                  activeTab === 'reviews'
+                    ? 'text-red-600 font-black'
+                    : 'text-neutral-500 hover:text-neutral-900'
+                }`}
               >
-                <Zap className="w-4 h-4 fill-current" />
-                <span>{t('product.buy')}</span>
+                <span>Customer Reviews ({totalReviewsCount})</span>
+                {activeTab === 'reviews' && (
+                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('info')}
+                className={`py-3.5 transition-colors relative cursor-pointer ${
+                  activeTab === 'info'
+                    ? 'text-red-600 font-black'
+                    : 'text-neutral-500 hover:text-neutral-900'
+                }`}
+              >
+                <span>Informasi Produk</span>
+                {activeTab === 'info' && (
+                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
+                )}
               </button>
             </div>
-          )}
+
+            {/* TAB CONTENT 1: CUSTOMER REVIEWS */}
+            {activeTab === 'reviews' && (
+              <div className="p-5 sm:p-8 pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
+                  {/* Left Column: Rating Summary */}
+                  <div className="md:col-span-4 flex flex-col items-center md:items-start justify-center pr-0 md:pr-4">
+                    <div className="flex flex-col items-center md:items-start">
+                      <div className="text-4xl sm:text-5xl font-black text-neutral-900 font-space leading-none mb-2">
+                        {product.rating || 4.9}
+                      </div>
+
+                      <div className="flex text-amber-400 mb-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="w-4 h-4 fill-current" />
+                        ))}
+                      </div>
+
+                      <div className="text-xs text-neutral-500 font-medium mb-4">
+                        dari {totalReviewsCount}
+                      </div>
+                    </div>
+
+                    {/* Star Distribution Breakdown */}
+                    <div className="w-full space-y-1.5 text-xs font-semibold text-neutral-600">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right font-space">5 ★</span>
+                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
+                          <div className="bg-red-600 h-full rounded-full w-[92%]" />
+                        </div>
+                        <span className="w-8 text-right font-space text-neutral-500">92%</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right font-space">4 ★</span>
+                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
+                          <div className="bg-red-500 h-full rounded-full w-[6%]" />
+                        </div>
+                        <span className="w-8 text-right font-space text-neutral-500">6%</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right font-space">3 ★</span>
+                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
+                          <div className="bg-red-400 h-full rounded-full w-[1%]" />
+                        </div>
+                        <span className="w-8 text-right font-space text-neutral-500">1%</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right font-space">2 ★</span>
+                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
+                          <div className="bg-neutral-300 h-full rounded-full w-[1%]" />
+                        </div>
+                        <span className="w-8 text-right font-space text-neutral-500">1%</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right font-space">1 ★</span>
+                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
+                          <div className="bg-neutral-300 h-full rounded-full w-[0%]" />
+                        </div>
+                        <span className="w-8 text-right font-space text-neutral-500">0%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Scrollable Reviews List */}
+                  <div className="md:col-span-8 border-t md:border-t-0 md:border-l border-neutral-200 pt-5 md:pt-0 md:pl-6">
+                    <div className="max-h-[230px] sm:max-h-[260px] overflow-y-auto slim-scrollbar pr-3 space-y-4">
+                      {displayedReviews.map((rev, idx) => {
+                        const initial = rev.userName.charAt(0).toUpperCase();
+                        const colorClass = avatarColors[idx % avatarColors.length];
+
+                        return (
+                          <div key={rev.id || idx} className="space-y-1.5 pb-3 border-b border-neutral-100 last:border-b-0">
+                            {/* Reviewer Header */}
+                            <div className="flex items-center gap-2.5">
+                              {/* Initial Badge or Avatar */}
+                              <div
+                                className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-2xs font-space flex-shrink-0 ${colorClass}`}
+                              >
+                                {initial}
+                              </div>
+
+                              <div className="flex-1 min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <h4 className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
+                                    {rev.userName}
+                                  </h4>
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.2 rounded-full">
+                                    <Check className="w-3 h-3 text-emerald-600" />
+                                    Verified Purchase
+                                  </span>
+                                  <span className="text-[10px] text-neutral-400">
+                                    · {rev.date}
+                                  </span>
+                                </div>
+
+                                <div className="flex text-amber-400 mt-0.5">
+                                  {[...Array(rev.rating || 5)].map((_, i) => (
+                                    <Star key={i} className="w-3 h-3 fill-current" />
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Review Comment Text */}
+                            <p className="text-xs text-neutral-700 leading-relaxed pl-10.5 font-medium">
+                              {rev.comment}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Disclaimer */}
+                <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-center gap-1.5 text-[11px] text-neutral-500 text-center font-medium">
+                  <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                  <span>
+                    {{
+                      id: 'Ulasan ini adalah contoh tampilan. Data ulasan dapat bervariasi tergantung produk dan pelanggan.',
+                      en: 'These reviews are sample representations. Review data may vary depending on the product and customer.',
+                      zh: '此评价仅为界面效果展示，实际评价内容可能根据商品及买家有所不同。',
+                      ms: 'Ulasan ini adalah contoh paparan. Data ulasan mungkin berbeza bergantung pada produk dan pelanggan.',
+                    }[language]}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* TAB CONTENT 2: DESKRIPSI */}
+            {activeTab === 'description' && (
+              <div className="p-5 sm:p-8 pt-6 space-y-4">
+                <div>
+                  <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
+                    Tentang Produk Ini
+                  </h4>
+                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+                    {localized.description}
+                  </p>
+                </div>
+
+                {localized.features && localized.features.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
+                      Fitur & Keunggulan
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {localized.features.map((feat, i) => (
+                        <div key={i} className="flex items-start gap-2 text-xs text-neutral-800 font-medium">
+                          <CheckCircle2 className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB CONTENT 3: INFORMASI PRODUK */}
+            {activeTab === 'info' && (
+              <div className="p-5 sm:p-8 pt-6 space-y-4">
+                <h4 className="text-xs font-black uppercase text-neutral-400 tracking-wider mb-2 font-space">
+                  Spesifikasi & Syarat Layanan
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Durasi Akun</span>
+                    <span className="font-bold text-neutral-900">{localized.durationBadge || '30 Hari'}</span>
+                  </div>
+                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Kategori</span>
+                    <span className="font-bold text-neutral-900">{translateCategoryLabel(product.category, language)}</span>
+                  </div>
+                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Garansi</span>
+                    <span className="font-bold text-neutral-900">{localized.warrantyText || 'Garansi Penuh 30 Hari'}</span>
+                  </div>
+                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
+                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">Waktu Pengiriman</span>
+                    <span className="font-bold text-neutral-900">{localized.deliveryTime || 'Instant 1-3 Menit'}</span>
+                  </div>
+                </div>
+
+                {product.specs && Object.keys(product.specs).length > 0 && (
+                  <div className="pt-2">
+                    <h5 className="text-[11px] font-bold text-neutral-700 uppercase mb-2">Detail Spesifikasi:</h5>
+                    <div className="space-y-1.5">
+                      {Object.entries(product.specs).map(([key, val]) => (
+                        <div key={key} className="flex justify-between text-xs py-1 border-b border-neutral-100">
+                          <span className="text-neutral-500">{key}:</span>
+                          <span className="font-bold text-neutral-800">{val}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
