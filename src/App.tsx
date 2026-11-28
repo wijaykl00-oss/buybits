@@ -139,6 +139,8 @@ export default function App() {
   }, []);
 
   const handleAddToCart = (product: Product) => {
+    if (product.priceUsd < 2) return; // Prevent adding sold out products
+
     const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
     const finalPriceUsd =
       product.flashSalePriceUsd ??
@@ -169,7 +171,21 @@ export default function App() {
     setIsCartOpen(true);
   };
 
+  // Dedicated Product Detail Modal Handler
+  const openProductDetail = (product: Product) => {
+    setIsCheckoutOpen(false); // Strict separation: close checkout if open
+    setSelectedQuickViewProduct(product);
+  };
+
+  const closeProductDetail = () => {
+    setSelectedQuickViewProduct(null);
+  };
+
+  // Dedicated Checkout Modal (Order & Delivery Information) Handler
   const handleBuyNow = (product: Product) => {
+    if (product.priceUsd < 2) return; // SOLD OUT products cannot checkout!
+    closeProductDetail(); // Ensure detail modal is closed before checkout opens
+
     const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
     const finalPriceUsd =
       product.flashSalePriceUsd ??
@@ -187,6 +203,10 @@ export default function App() {
     ]);
 
     setIsCheckoutOpen(true);
+  };
+
+  const closeCheckout = () => {
+    setIsCheckoutOpen(false);
   };
 
   const handleUpdateQuantity = (productId: string, quantity: number) => {
@@ -326,7 +346,7 @@ export default function App() {
                 setActiveTab('ABOUT');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              onSelectProduct={(p) => setSelectedQuickViewProduct(p)}
+              onSelectProduct={openProductDetail}
               products={products}
             />
 
@@ -336,7 +356,7 @@ export default function App() {
             {/* FLASH SALE ROTATING SECTION */}
             <FlashSaleSection
               products={products}
-              onQuickView={(p) => setSelectedQuickViewProduct(p)}
+              onQuickView={openProductDetail}
               onBuyNow={handleBuyNow}
               onAddToCart={handleAddToCart}
               onViewAllFlashSale={() => {
@@ -384,7 +404,7 @@ export default function App() {
                     isFlashSaleActive={
                       product.inFlashSaleBatch === cycleInfo.currentBatch
                     }
-                    onQuickView={(p) => setSelectedQuickViewProduct(p)}
+                    onQuickView={openProductDetail}
                     onBuyNow={handleBuyNow}
                     onAddToCart={handleAddToCart}
                     currencyMode={currencyMode}
@@ -520,7 +540,7 @@ export default function App() {
         {activeTab === 'PRODUK AKUN' && (
           <ProdukAkunView
             products={products}
-            onQuickView={(p) => setSelectedQuickViewProduct(p)}
+            onQuickView={openProductDetail}
             onBuyNow={handleBuyNow}
             onAddToCart={handleAddToCart}
             currencyMode={currencyMode}
@@ -531,7 +551,7 @@ export default function App() {
         {activeTab === 'MENU' && (
           <MenuView
             products={products}
-            onQuickView={(p) => setSelectedQuickViewProduct(p)}
+            onQuickView={openProductDetail}
             onBuyNow={handleBuyNow}
             onAddToCart={handleAddToCart}
             currencyMode={currencyMode}
@@ -545,7 +565,7 @@ export default function App() {
         {activeTab === 'FLASH SALE' && (
           <FlashSaleSection
             products={products}
-            onQuickView={(p) => setSelectedQuickViewProduct(p)}
+            onQuickView={openProductDetail}
             onBuyNow={handleBuyNow}
             onAddToCart={handleAddToCart}
             currencyMode={currencyMode}
@@ -706,7 +726,7 @@ export default function App() {
       <ProductDetailModal
         product={selectedQuickViewProduct}
         isOpen={!!selectedQuickViewProduct}
-        onClose={() => setSelectedQuickViewProduct(null)}
+        onClose={closeProductDetail}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
         currentUser={currentUser}
@@ -725,14 +745,17 @@ export default function App() {
         items={cartItems}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveFromCart}
-        onProceedToCheckout={() => setIsCheckoutOpen(true)}
+        onProceedToCheckout={() => {
+          setIsCartOpen(false);
+          setIsCheckoutOpen(true);
+        }}
         currencyMode={currencyMode}
       />
 
       {/* 3. Checkout Modal with Dynamic QRIS Real-time IDR Conversion */}
       <CheckoutModal
         isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
+        onClose={closeCheckout}
         items={cartItems}
         currentUser={currentUser}
         onOrderSuccess={handleOrderSuccess}

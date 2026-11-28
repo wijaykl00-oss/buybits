@@ -319,7 +319,15 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                         {/* Top Area: Title & Brand */}
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-3">
-                            <BrandLogo brand={product.brand} size="sm" />
+                            <div
+                              className="cursor-pointer"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onQuickView(product);
+                              }}
+                            >
+                              <BrandLogo brand={product.brand} size="sm" />
+                            </div>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -350,7 +358,13 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                           </h3>
 
                           {/* Price in Bold Red / Grey */}
-                          <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2">
+                          <div
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onQuickView(product);
+                            }}
+                            className="mt-2.5 flex flex-wrap items-baseline gap-x-2 cursor-pointer"
+                          >
                             <span
                               className={`text-lg sm:text-xl font-black tracking-tight font-space ${
                                 isSoldOut ? 'text-neutral-600' : 'text-red-600'
@@ -378,11 +392,11 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                           {isSoldOut ? (
                             <button
                               type="button"
+                              disabled
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onQuickView(product);
                               }}
-                              className="w-full py-2.5 rounded-xl bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all font-space cursor-pointer hover:bg-neutral-400/80"
+                              className="w-full py-2.5 rounded-xl bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 font-space cursor-not-allowed opacity-90"
                             >
                               <span>{soldOutLabel}</span>
                             </button>

@@ -93,10 +93,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <BrandLogo brand={product.brand} size="md" />
+            <div
+              className="cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickView(product);
+              }}
+            >
+              <BrandLogo brand={product.brand} size="md" />
+            </div>
 
             <span
-              className={`border text-[9px] sm:text-[11px] font-black px-2.5 sm:px-3 py-0.5 rounded-full uppercase tracking-wider font-space ${
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickView(product);
+              }}
+              className={`border text-[9px] sm:text-[11px] font-black px-2.5 sm:px-3 py-0.5 rounded-full uppercase tracking-wider font-space cursor-pointer ${
                 isSoldOut
                   ? 'border-neutral-400 text-neutral-600 bg-neutral-200/60'
                   : 'border-neutral-900 text-neutral-900 bg-neutral-50'
@@ -138,7 +150,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </h3>
 
         {/* Price Row: Large high-contrast IDR + Secondary USD reference */}
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-2.5">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            onQuickView(product);
+          }}
+          className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-2.5 cursor-pointer"
+        >
           <span
             className={`text-2xl sm:text-[28px] font-black tracking-tight font-space ${
               isSoldOut ? 'text-neutral-600' : 'text-red-600'
@@ -204,25 +222,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="pt-4 mt-3 border-t border-neutral-200/80 flex items-center gap-2">
           <button
             type="button"
+            disabled
             onClick={(e) => {
               e.stopPropagation();
-              onQuickView(product);
+              // SOLD OUT: cannot checkout!
             }}
-            className="flex-1 py-2.5 sm:py-3 rounded-full bg-neutral-300 hover:bg-neutral-400 text-neutral-700 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer font-space shadow-none transition-colors"
+            className="flex-1 py-2.5 sm:py-3 rounded-full bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed font-space shadow-none opacity-90"
           >
             <span>{soldOutLabel}</span>
           </button>
 
           <button
             type="button"
+            disabled
             onClick={(e) => {
               e.stopPropagation();
-              onQuickView(product);
             }}
-            className="p-2.5 sm:p-3 rounded-full bg-neutral-200 hover:bg-neutral-300 text-neutral-500 cursor-pointer shadow-none transition-colors"
+            className="p-2.5 sm:p-3 rounded-full bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
             title={soldOutLabel}
           >
-            <ShoppingCart className="w-4 h-4 text-neutral-600" />
+            <ShoppingCart className="w-4 h-4 text-neutral-400" />
           </button>
         </div>
       ) : (
