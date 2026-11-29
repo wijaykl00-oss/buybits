@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Product, Review, User } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { formatUsd, formatIdr, convertUsdToIdr } from '../data/products';
+import { formatUsd, formatIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage } from '../data/products';
 import { getReviewsForProduct } from '../data/reviews';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
@@ -88,8 +88,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const displayedReviews = getReviewsForProduct(localized, language);
 
   const activeTier = product.tiers?.[selectedTierIndex] || product.tiers?.[0];
-  const activePriceIdr = activeTier?.price ?? product.priceIdr;
-  const activePriceUsd = activeTier?.priceUsd ?? (activePriceIdr ? Number((activePriceIdr / 16600).toFixed(2)) : product.priceUsd);
+  const activePriceIdr = activeTier?.price ?? product.priceIdr ?? (product.priceUsd ? convertUsdToIdr(product.priceUsd) : 0);
+  const activePriceUsd = convertIdrToUsd(activePriceIdr);
 
   const activeProductWithTier: Product = {
     ...product,
@@ -99,30 +99,30 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     selectedTier: activeTier,
   };
 
-  const isSoldOut = activeProductWithTier.priceUsd < 0.1 || product.availableStock === 0;
+  const isSoldOut = activePriceIdr <= 0 || product.availableStock === 0;
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
-  const effectivePriceUsd =
-    product.flashSalePriceUsd ??
-    (isFlashSaleEligible && !product.discountPercent
-      ? Number((activePriceUsd * 0.20).toFixed(2))
-      : activePriceUsd);
 
-  const displayPrice =
-    currencyMode === 'IDR'
-      ? (activePriceIdr ? formatIdr(activePriceIdr) : formatIdr(convertUsdToIdr(effectivePriceUsd)))
-      : formatUsd(effectivePriceUsd);
+  // Base promo & original in IDR (Single Source of Truth)
+  const effectivePriceIdr =
+    product.flashSalePriceUsd && !activeTier
+      ? convertUsdToIdr(product.flashSalePriceUsd)
+      : (isFlashSaleEligible && !product.discountPercent && !product.originalPriceIdr && !activeTier
+          ? Math.round(activePriceIdr * 0.20)
+          : activePriceIdr);
 
-  const rawOriginalPrice =
-    product.originalPriceUsd ||
-    (isFlashSaleEligible ? activePriceUsd : 0);
+  const rawOriginalPriceIdr =
+    product.originalPriceIdr ||
+    (isFlashSaleEligible && !activeTier ? (product.originalPriceUsd ? convertUsdToIdr(product.originalPriceUsd) : activePriceIdr) : 0);
 
-  const originalDisplayPrice =
-    currencyMode === 'IDR'
-      ? (product.originalPriceIdr ? formatIdr(product.originalPriceIdr) : formatIdr(convertUsdToIdr(rawOriginalPrice)))
-      : formatUsd(rawOriginalPrice);
+  // Formatted price strings using universal formatPriceByLanguage (Single Source of Truth)
+  const displayPrice = formatPriceByLanguage(effectivePriceIdr, language);
+
+  const originalDisplayPrice = rawOriginalPriceIdr > effectivePriceIdr
+    ? formatPriceByLanguage(rawOriginalPriceIdr, language)
+    : null;
 
   const discountPercent =
-    product.discountPercent || (isFlashSaleEligible ? 80 : 0);
+    product.discountPercent || (rawOriginalPriceIdr > effectivePriceIdr ? Math.round(((rawOriginalPriceIdr - effectivePriceIdr) / rawOriginalPriceIdr) * 100) : (isFlashSaleEligible ? 80 : 0));
 
   // Gallery images with boy characters
   const galleryImages = [
@@ -292,9 +292,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     {displayPrice}
                   </span>
 
-                  {currencyMode === 'IDR' && (
+                  {currencyMode === 'IDR' || language === 'id' ? (
                     <span className="text-xs sm:text-sm font-semibold text-neutral-400 font-space">
-                      (~{formatUsd(effectivePriceUsd)})
+                      (~{formatUsd(convertIdrToUsd(effectivePriceIdr))})
+                    </span>
+                  ) : (
+                    <span className="text-xs sm:text-sm font-semibold text-neutral-400 font-space">
+                      (~{formatIdr(effectivePriceIdr)})
                     </span>
                   )}
 
@@ -338,7 +342,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           >
                             <span className="block text-xs font-black truncate">{tier.label}</span>
                             <span className="block text-[11px] font-bold text-[#DC2626] mt-0.5">
-                              {formatIdr(tier.price)}
+                              {formatPriceByLanguage(tier.price, language)}
                             </span>
                             {tier.note && (
                               <span className="inline-block text-[9px] font-bold text-[#991B1B] bg-red-100 px-1.5 py-0.2 rounded border border-red-300 mt-1">

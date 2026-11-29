@@ -1713,8 +1713,13 @@ export const CUSTOMER_FAVORITE_PRODUCTS: Product[] = [
 import {
   getActiveExchangeRate,
   convertUsdToIdr as convertUsdToIdrUnified,
+  convertIdrToUsd as convertIdrToUsdUnified,
+  convertIdrToCny as convertIdrToCnyUnified,
+  convertIdrToMyr as convertIdrToMyrUnified,
   formatIdr as formatIdrUnified,
   formatUsd as formatUsdUnified,
+  formatCny as formatCnyUnified,
+  formatMyr as formatMyrUnified,
   formatUsdAsIdr as formatUsdAsIdrUnified,
   formatPriceByLanguage as formatPriceByLanguageUnified,
   SAFE_DEFAULT_RATE,
@@ -1727,8 +1732,28 @@ export function convertUsdToIdr(amountUsd: number, customRate?: number): number 
   return convertUsdToIdrUnified(amountUsd, customRate);
 }
 
+export function convertIdrToUsd(amountIdr: number): number {
+  return convertIdrToUsdUnified(amountIdr);
+}
+
+export function convertIdrToCny(amountIdr: number): number {
+  return convertIdrToCnyUnified(amountIdr);
+}
+
+export function convertIdrToMyr(amountIdr: number): number {
+  return convertIdrToMyrUnified(amountIdr);
+}
+
 export function formatUsd(amountUsd: number): string {
   return formatUsdUnified(amountUsd);
+}
+
+export function formatCny(amountCny: number): string {
+  return formatCnyUnified(amountCny);
+}
+
+export function formatMyr(amountMyr: number): string {
+  return formatMyrUnified(amountMyr);
 }
 
 /** Format an IDR amount (already in Rupiah) as "Rp xxx.xxx" */
@@ -1741,8 +1766,8 @@ export function formatUsdAsIdr(amountUsd: number, customRate?: number): string {
   return formatUsdAsIdrUnified(amountUsd, customRate);
 }
 
-export function formatPriceByLanguage(amountIdr: number, lang?: string, customRate?: number): string {
-  return formatPriceByLanguageUnified(amountIdr, lang, customRate);
+export function formatPriceByLanguage(amountIdr: number, lang?: string): string {
+  return formatPriceByLanguageUnified(amountIdr, lang);
 }
 
 export function getFlashSaleCycleInfo() {

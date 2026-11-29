@@ -27,14 +27,9 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
   const baseIdr = product.priceIdr || 0;
   const originalIdr = product.originalPriceIdr || baseIdr;
 
-  // Currency formatting
-  const displayPromoPrice = currencyMode === 'IDR'
-    ? `Rp ${baseIdr.toLocaleString('id-ID')}`
-    : formatPriceByLanguage(baseIdr, language);
-
-  const displayNormalPrice = currencyMode === 'IDR'
-    ? `Rp ${originalIdr.toLocaleString('id-ID')}`
-    : formatPriceByLanguage(originalIdr, language);
+  // Single Source of Truth currency formatting
+  const displayPromoPrice = formatPriceByLanguage(baseIdr, language);
+  const displayNormalPrice = formatPriceByLanguage(originalIdr, language);
 
   const discountText = product.discountPercent
     ? `-${product.discountPercent}%`

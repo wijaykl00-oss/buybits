@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr } from '../data/products';
+import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage } from '../data/products';
 import { useExchangeRate } from '../services/currencyService';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeProduct } from '../i18n/productTranslations';
@@ -29,7 +29,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   currencyMode,
 }) => {
   const { language, t } = useLanguage();
-  const { rate: currentExchangeRate } = useExchangeRate();
+  const { rate: currentExchangeRate, rates } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   useEffect(() => {
@@ -59,11 +59,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const totalUsd = items.reduce(
-    (sum, item) => sum + item.finalPriceUsd * item.quantity,
-    0
-  );
-  const totalIdr = convertUsdToIdr(totalUsd);
+  const totalIdr = items.reduce((sum, item) => {
+    const baseIdr = item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
+    return sum + baseIdr * item.quantity;
+  }, 0);
+  const totalUsd = convertIdrToUsd(totalIdr);
 
   return createPortal(
     <div className="fixed inset-0 z-[99999] overflow-hidden animate-in fade-in duration-200">
@@ -120,10 +120,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             ) : (
               items.map((item) => {
                 const localizedProduct = localizeProduct(item.product, language);
-                const itemPrice =
-                  currencyMode === 'IDR'
-                    ? (item.product.priceIdr ? formatIdr(item.product.priceIdr) : formatUsdAsIdr(item.finalPriceUsd))
-                    : formatUsd(item.finalPriceUsd);
+                const itemBaseIdr = item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
+                const itemPrice = formatPriceByLanguage(itemBaseIdr, language);
 
                 const itemKey = item.product.selectedTier
                   ? `${item.product.id}-${item.product.selectedTier.label}`
@@ -200,16 +198,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="p-5 border-t-2 border-[#090D16] bg-white space-y-4">
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between text-neutral-700 font-medium">
-                  <span>Subtotal USD:</span>
-                  <span className="font-black text-[#090D16]">{formatUsd(totalUsd)}</span>
+                  <span>
+                    {{
+                      id: 'Subtotal (IDR):',
+                      en: 'Subtotal (USD):',
+                      zh: '商品小计 (CNY):',
+                      ms: 'Jumlah Kecil (MYR):',
+                    }[language] || 'Subtotal:'}
+                  </span>
+                  <span className="font-black text-[#090D16]">{formatPriceByLanguage(totalIdr, language)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600">
                   <span>
                     {{
                       id: `Kurs ($1 = ${formatIdr(currentExchangeRate)}):`,
                       en: `Rate ($1 = ${formatIdr(currentExchangeRate)}):`,
-                      zh: `汇率 ($1 = ${formatIdr(currentExchangeRate)}):`,
-                      ms: `Kadar ($1 = ${formatIdr(currentExchangeRate)}):`,
+                      zh: `参考汇率 (1 CNY ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_CNY || 6.67)))}):`,
+                      ms: `Kadar Tukaran (1 MYR ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_MYR || 4.12)))}):`,
                     }[language]}
                   </span>
                   <span className="font-black text-[#DC2626]">

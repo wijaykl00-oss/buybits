@@ -1,6 +1,19 @@
 import { fetchLiveExchangeRate, getExchangeRate, getExchangeRateDetails, SAFE_FALLBACK_RATE } from '../server/exchangeRate.js';
-import { ALL_PRODUCTS } from '../src/data/products.js';
-import { convertUsdToIdr, formatIdr, formatUsd, formatUsdAsIdr } from '../src/services/currencyService.js';
+import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../src/data/products.js';
+import {
+  convertUsdToIdr,
+  convertIdrToUsd,
+  convertIdrToCny,
+  convertIdrToMyr,
+  formatIdr,
+  formatUsd,
+  formatCny,
+  formatMyr,
+  formatUsdAsIdr,
+  formatPriceByLanguage,
+  getActiveExchangeRates,
+  syncExchangeRate,
+} from '../src/services/currencyService.js';
 
 async function runExchangeRateTests() {
   console.log('\n=============================================');

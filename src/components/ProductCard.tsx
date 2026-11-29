@@ -34,13 +34,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const baseIdr = product.priceIdr || convertUsdToIdr(product.priceUsd);
   const originalIdr = product.originalPriceIdr || (product.originalPriceUsd ? convertUsdToIdr(product.originalPriceUsd) : 0);
 
-  // Dynamic price display based on active language and currency mode
-  const displayPrice = currencyMode === 'IDR'
-    ? formatIdr(baseIdr)
-    : formatPriceByLanguage(baseIdr, language);
+  // Dynamic price display based on active language (Single Source of Truth)
+  const displayPrice = formatPriceByLanguage(baseIdr, language);
 
-  const originalDisplayPrice = originalIdr > 0
-    ? (currencyMode === 'IDR' ? formatIdr(originalIdr) : formatPriceByLanguage(originalIdr, language))
+  const originalDisplayPrice = originalIdr > baseIdr
+    ? formatPriceByLanguage(originalIdr, language)
     : null;
 
   const hasDiscount = !isSoldOut && (originalIdr > baseIdr || !!product.discountPercent);

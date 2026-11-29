@@ -76,11 +76,11 @@ export const Header: React.FC<HeaderProps> = ({
     setLangDropdownOpen(false);
   };
 
-  const headerLangMeta: Record<Language, { flag: string; short: string; label: string; sub: string }> = {
-    id: { flag: '🇮🇩', short: 'ID', label: 'Bahasa Indonesia', sub: 'IDR (Rp)' },
-    en: { flag: '🇺🇸', short: 'EN', label: 'English', sub: 'USD ($)' },
-    zh: { flag: '🇨🇳', short: '中文', label: '简体中文', sub: 'USD ($)' },
-    ms: { flag: '🇲🇾', short: 'MS', label: 'Bahasa Melayu', sub: 'USD ($)' },
+  const headerLangMeta: Record<Language, { flag: string; short: string; label: string; sub: string; symbol: string }> = {
+    id: { flag: '🇮🇩', short: 'ID', label: 'Bahasa Indonesia', sub: 'IDR (Rp)', symbol: 'Rp' },
+    en: { flag: '🇬🇧', short: 'EN', label: 'English', sub: 'USD ($)', symbol: '$' },
+    zh: { flag: '🇨🇳', short: '中文', label: '简体中文', sub: 'CNY (¥)', symbol: '¥' },
+    ms: { flag: '🇲🇾', short: 'MS', label: 'Bahasa Melayu', sub: 'MYR (RM)', symbol: 'RM' },
   };
 
   return (
@@ -191,7 +191,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Globe className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span className="flex items-center gap-1">
                   <span>{headerLangMeta[language].flag} {headerLangMeta[language].short}</span>
-                  <span className="text-neutral-500">({currencyMode === 'USD' ? '$' : 'Rp'})</span>
+                  <span className="text-neutral-500">({headerLangMeta[language].symbol})</span>
                 </span>
                 <ChevronDown className="w-3 h-3 text-neutral-600" />
               </button>

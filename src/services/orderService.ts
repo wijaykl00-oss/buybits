@@ -1,5 +1,5 @@
 import { Order, CartItem, DigitalCredential, InventoryItem } from '../types';
-import { ALL_PRODUCTS, convertUsdToIdr, getFlashSaleCycleInfo } from '../data/products';
+import { ALL_PRODUCTS, convertUsdToIdr, convertIdrToUsd, getFlashSaleCycleInfo } from '../data/products';
 import { getActiveExchangeRate } from './currencyService';
 import { generateDynamicQRIS } from './qrisEngine';
 
@@ -30,31 +30,30 @@ export function createCheckoutOrder(params: {
 }): { order: Order; qrisPayload: string; finalTotalIdr: number } {
   const { customerName, customerEmail, customerWhatsApp, items } = params;
 
-  // Calculate prices strictly from catalog for currently selected items
+  // Calculate prices strictly from catalog with IDR as single source of truth
   const cycle = getFlashSaleCycleInfo();
-  let calculatedTotalUsd = 0;
+  let baseTotalIdr = 0;
   const validatedItems: CartItem[] = [];
 
   for (const item of items) {
     const prod = ALL_PRODUCTS.find((p) => p.id === item.product.id) || item.product;
     const isFlashSale = prod.inFlashSaleBatch === cycle.currentBatch;
-    const finalPriceUsd =
-      prod.flashSalePriceUsd ??
-      (isFlashSale && !prod.discountPercent
-        ? Number((prod.priceUsd * 0.20).toFixed(2))
-        : prod.priceUsd);
+    const tierPrice = item.product.selectedTier?.price;
+    const finalPriceIdr = tierPrice ?? prod.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
+    const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
-    calculatedTotalUsd += finalPriceUsd * item.quantity;
+    baseTotalIdr += finalPriceIdr * item.quantity;
     validatedItems.push({
       product: prod,
       quantity: item.quantity,
       isFlashSale,
       finalPriceUsd,
+      finalPriceIdr,
     });
   }
 
   const currentRate = getActiveExchangeRate();
-  const baseTotalIdr = Math.round(calculatedTotalUsd * currentRate);
+  const calculatedTotalUsd = convertIdrToUsd(baseTotalIdr);
   const uniqueCode = Math.floor(100 + Math.random() * 899);
   const finalTotalIdr = baseTotalIdr + uniqueCode;
 

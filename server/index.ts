@@ -129,6 +129,8 @@ app.get('/api/exchange-rate', (req, res) => {
   res.json({
     success: true,
     rate: details.rate,
+    cnyRate: details.cnyRate,
+    myrRate: details.myrRate,
     formattedRate: `Rp ${Math.round(details.rate).toLocaleString('id-ID')}`,
     lastUpdated: details.lastUpdated,
     source: details.source,

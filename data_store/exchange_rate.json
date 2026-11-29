@@ -1,7 +1,9 @@
 {
   "rate": 18323.39,
+  "cnyRate": 6.675,
+  "myrRate": 4.1206,
   "lastUpdated": "Sun, 29 Nov 2026 00:02:31 +0000",
-  "timestamp": 1795942810864,
-  "expiresAt": 1796029210864,
+  "timestamp": 1795977286373,
+  "expiresAt": 1796063686373,
   "source": "open.er-api.com"
 }

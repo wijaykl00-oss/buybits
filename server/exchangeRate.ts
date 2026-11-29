@@ -9,9 +9,13 @@ const CACHE_FILE = path.join(DATA_DIR, 'exchange_rate.json');
 
 // Safe fallback exchange rate (used only if all APIs fail and no cache exists)
 export const SAFE_FALLBACK_RATE = 16600;
+export const SAFE_FALLBACK_CNY_RATE = 7.25;
+export const SAFE_FALLBACK_MYR_RATE = 4.45;
 
 export interface StoredExchangeRate {
   rate: number;
+  cnyRate?: number;
+  myrRate?: number;
   lastUpdated: string;
   timestamp: number;
   expiresAt: number;
@@ -21,6 +25,8 @@ export interface StoredExchangeRate {
 // In-memory active rate cache
 let activeRateData: StoredExchangeRate = {
   rate: SAFE_FALLBACK_RATE,
+  cnyRate: SAFE_FALLBACK_CNY_RATE,
+  myrRate: SAFE_FALLBACK_MYR_RATE,
   lastUpdated: new Date().toISOString(),
   timestamp: Date.now(),
   expiresAt: Date.now() + 24 * 60 * 60 * 1000,
@@ -75,9 +81,14 @@ export async function fetchLiveExchangeRate(): Promise<StoredExchangeRate> {
     if (res.ok) {
       const data = await res.json();
       const idrRate = Number(data?.rates?.IDR);
+      const cnyRate = Number(data?.rates?.CNY) || SAFE_FALLBACK_CNY_RATE;
+      const myrRate = Number(data?.rates?.MYR) || SAFE_FALLBACK_MYR_RATE;
+
       if (isValidRate(idrRate)) {
         const result: StoredExchangeRate = {
           rate: Math.round(idrRate * 100) / 100, // Round to 2 decimals for precision
+          cnyRate: Math.round(cnyRate * 10000) / 10000,
+          myrRate: Math.round(myrRate * 10000) / 10000,
           lastUpdated: data.time_last_update_utc || new Date().toISOString(),
           timestamp: now,
           expiresAt: now + ttlMs,

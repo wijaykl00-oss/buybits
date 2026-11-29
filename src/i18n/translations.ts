@@ -78,16 +78,16 @@ export const translations: Translations = {
     ms: 'USD (Dolar AS • $)',
   },
   'topbar.chinese_sub': {
-    id: 'USD / 简体中文',
-    en: 'USD / Simplified Chinese',
-    zh: 'USD / 简体中文',
-    ms: 'USD / Bahasa Cina',
+    id: 'CNY (Yuan • ¥)',
+    en: 'CNY (Yuan • ¥)',
+    zh: 'CNY (人民币 • ¥)',
+    ms: 'CNY (Yuan • ¥)',
   },
   'topbar.malay_sub': {
-    id: 'USD / Bahasa Melayu',
-    en: 'USD / Malay',
-    zh: 'USD / 马来语',
-    ms: 'USD / Bahasa Melayu',
+    id: 'MYR (Ringgit • RM)',
+    en: 'MYR (Ringgit • RM)',
+    zh: 'MYR (林吉特 • RM)',
+    ms: 'MYR (Ringgit • RM)',
   },
 
   // Header Navigation

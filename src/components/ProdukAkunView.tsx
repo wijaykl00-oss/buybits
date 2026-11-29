@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Product } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { formatIdr, formatUsd, convertUsdToIdr } from '../data/products';
+import { formatIdr, formatUsd, convertUsdToIdr, formatPriceByLanguage } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 import { localizeProduct } from '../i18n/productTranslations';
@@ -257,10 +257,8 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {group.items.map((product) => {
                     const isSoldOut = product.priceUsd < 2;
-                    const displayPrice =
-                      currencyMode === 'IDR'
-                        ? formatIdr(convertUsdToIdr(product.priceUsd))
-                        : formatUsd(product.priceUsd);
+                    const baseIdr = product.priceIdr || convertUsdToIdr(product.priceUsd);
+                    const displayPrice = formatPriceByLanguage(baseIdr, language);
 
                     const soldOutLabel = {
                       id: 'SOLD OUT',
@@ -343,9 +341,13 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                             >
                               {displayPrice}
                             </span>
-                            {currencyMode === 'IDR' && (
+                            {language === 'id' ? (
                               <span className="text-[11px] font-semibold text-neutral-400 font-space">
-                                (~{formatUsd(product.priceUsd)})
+                                (~{formatPriceByLanguage(baseIdr, 'en')})
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-neutral-400 font-space">
+                                (~{formatIdr(baseIdr)})
                               </span>
                             )}
                           </div>

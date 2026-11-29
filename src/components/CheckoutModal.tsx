@@ -21,7 +21,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { CartItem, Order, User } from '../types';
-import { convertUsdToIdr, formatIdr, formatUsd } from '../data/products';
+import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLanguage } from '../data/products';
 import { useExchangeRate } from '../services/currencyService';
 import { createCheckoutOrder, fulfillOrder, submitPaymentProof } from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
@@ -60,7 +60,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onOrderSuccess,
 }) => {
   const { language, t } = useLanguage();
-  const { rate: currentExchangeRate } = useExchangeRate();
+  const { rate: currentExchangeRate, rates } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   const [step, setStep] = useState<'form' | 'payment'>('form');
@@ -147,14 +147,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   if (!isOpen || items.length === 0) return null;
 
-  const totalUsd = items.reduce(
-    (sum, item) => sum + item.finalPriceUsd * item.quantity,
-    0
-  );
   const baseTotalIdr = items.reduce(
-    (sum, item) => sum + (item.product.priceIdr ? item.product.priceIdr * item.quantity : convertUsdToIdr(item.finalPriceUsd * item.quantity)),
+    (sum, item) => sum + ((item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd)) * item.quantity),
     0
   );
+  const totalUsd = convertIdrToUsd(baseTotalIdr);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -367,7 +364,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                       <div className="text-right">
                         <span className="font-black text-[#DC2626] font-space block">
-                          {formatIdr(item.product.priceIdr ? item.product.priceIdr * item.quantity : convertUsdToIdr(item.finalPriceUsd * item.quantity))}
+                          {formatPriceByLanguage(
+                            (item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd)) * item.quantity,
+                            language
+                          )}
                         </span>
                       </div>
                     </div>
@@ -453,18 +453,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: `Subjumlah (${items.length} item):`,
                     })}
                   </span>
-                  <span className="font-black text-[#090D16]">{formatUsd(totalUsd)}</span>
+                  <span className="font-black text-[#090D16]">{formatPriceByLanguage(baseTotalIdr, language)}</span>
                 </div>
                 <div className="flex justify-between text-neutral-600 font-bold">
                   <span>
                     {pick({
                       id: 'Kurs Dollar Hari Ini ($1):',
                       en: 'Exchange Rate Today ($1):',
-                      zh: '今日汇率折算 ($1):',
-                      ms: 'Kadar Dolar Hari Ini ($1):',
+                      zh: '汇率折算 (1 CNY ≈):',
+                      ms: 'Kadar Tukaran (1 MYR ≈):',
                     })}
                   </span>
-                  <span className="font-black text-[#090D16]">{formatIdr(currentExchangeRate)}</span>
+                  <span className="font-black text-[#090D16]">
+                    {language === 'zh'
+                      ? `¥1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_CNY || 6.67)))}`
+                      : language === 'ms'
+                      ? `RM 1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_MYR || 4.12)))}`
+                      : formatIdr(currentExchangeRate)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-neutral-600 font-bold">
                   <span>

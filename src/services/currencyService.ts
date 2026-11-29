@@ -1,8 +1,23 @@
 import { useState, useEffect } from 'react';
 
-const STORAGE_KEY_RATE = 'buybits_exchange_rate_v2';
-const EVENT_RATE_UPDATED = 'buybits-exchange-rate-updated';
+const STORAGE_KEY_RATES = 'buybits_multi_currency_rates_v1';
+const EVENT_RATES_UPDATED = 'buybits-exchange-rate-updated';
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
+export interface MultiCurrencyRates {
+  USD_IDR: number; // e.g. 18323 (1 USD = X IDR)
+  USD_CNY: number; // e.g. 6.67 (1 USD = X CNY)
+  USD_MYR: number; // e.g. 4.12 (1 USD = X MYR)
+  lastUpdated: string;
+  timestamp: number;
+  expiresAt: number;
+  source: string;
+}
+
+// Emergency baseline rates (used if no cache and no network available)
+export const SAFE_DEFAULT_RATE = 16600; // 1 USD = 16,600 IDR
+export const SAFE_DEFAULT_CNY_RATE = 7.25; // 1 USD = 7.25 CNY
+export const SAFE_DEFAULT_MYR_RATE = 4.45; // 1 USD = 4.45 MYR
 
 export interface ClientExchangeRateData {
   rate: number;
@@ -12,19 +27,27 @@ export interface ClientExchangeRateData {
   source: string;
 }
 
-// Emergency baseline rate (used if no cache and no network available)
-export const SAFE_DEFAULT_RATE = 16600;
-export const SAFE_DEFAULT_CNY_RATE = 7.25; // USD to CNY
+function isValidRate(rate: unknown, min = 1, max = 50000): rate is number {
+  return typeof rate === 'number' && !isNaN(rate) && rate >= min && rate <= max;
+}
 
-function isValidRate(rate: unknown): rate is number {
-  return typeof rate === 'number' && !isNaN(rate) && rate >= 10000 && rate <= 35000;
+function isValidRatesObject(rates: unknown): rates is MultiCurrencyRates {
+  if (!rates || typeof rates !== 'object') return false;
+  const r = rates as MultiCurrencyRates;
+  return (
+    isValidRate(r.USD_IDR, 10000, 35000) &&
+    isValidRate(r.USD_CNY, 3, 15) &&
+    isValidRate(r.USD_MYR, 2, 10)
+  );
 }
 
 // Read from localStorage synchronously on module evaluation
-function getInitialRate(): ClientExchangeRateData {
+function getInitialRates(): MultiCurrencyRates {
   if (typeof window === 'undefined') {
     return {
-      rate: SAFE_DEFAULT_RATE,
+      USD_IDR: SAFE_DEFAULT_RATE,
+      USD_CNY: SAFE_DEFAULT_CNY_RATE,
+      USD_MYR: SAFE_DEFAULT_MYR_RATE,
       lastUpdated: new Date().toISOString(),
       timestamp: Date.now(),
       expiresAt: Date.now() + TWENTY_FOUR_HOURS_MS,
@@ -33,10 +56,10 @@ function getInitialRate(): ClientExchangeRateData {
   }
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_RATE);
+    const raw = localStorage.getItem(STORAGE_KEY_RATES);
     if (raw) {
-      const parsed: ClientExchangeRateData = JSON.parse(raw);
-      if (isValidRate(parsed.rate)) {
+      const parsed = JSON.parse(raw);
+      if (isValidRatesObject(parsed)) {
         return parsed;
       }
     }
@@ -45,7 +68,9 @@ function getInitialRate(): ClientExchangeRateData {
   }
 
   return {
-    rate: SAFE_DEFAULT_RATE,
+    USD_IDR: SAFE_DEFAULT_RATE,
+    USD_CNY: SAFE_DEFAULT_CNY_RATE,
+    USD_MYR: SAFE_DEFAULT_MYR_RATE,
     lastUpdated: new Date().toISOString(),
     timestamp: Date.now(),
     expiresAt: 0, // Mark expired so it triggers sync on mount
@@ -53,14 +78,14 @@ function getInitialRate(): ClientExchangeRateData {
   };
 }
 
-let activeClientRate: ClientExchangeRateData = getInitialRate();
+let activeRates: MultiCurrencyRates = getInitialRates();
 
-function persistRate(data: ClientExchangeRateData) {
-  activeClientRate = data;
+function persistRates(data: MultiCurrencyRates) {
+  activeRates = data;
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(STORAGE_KEY_RATE, JSON.stringify(data));
-      window.dispatchEvent(new CustomEvent(EVENT_RATE_UPDATED, { detail: data }));
+      localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(data));
+      window.dispatchEvent(new CustomEvent(EVENT_RATES_UPDATED, { detail: data }));
     } catch {
       // Ignore storage errors
     }
@@ -68,37 +93,16 @@ function persistRate(data: ClientExchangeRateData) {
 }
 
 /**
- * Sync exchange rate from backend or fallback to Open ER API directly
+ * Sync exchange rates from free open API with 24-hour cache
  */
-export async function syncExchangeRate(force = false): Promise<ClientExchangeRateData> {
+export async function syncExchangeRate(force = false): Promise<MultiCurrencyRates> {
   const now = Date.now();
   // If not forced and existing rate is fresh (< 24 hours), return immediately
-  if (!force && activeClientRate.expiresAt > now && isValidRate(activeClientRate.rate)) {
-    return activeClientRate;
+  if (!force && activeRates.expiresAt > now && isValidRatesObject(activeRates)) {
+    return activeRates;
   }
 
-  // 1. Try internal backend API first
-  try {
-    const res = await fetch('/api/exchange-rate', { signal: AbortSignal.timeout(4000) });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && isValidRate(json.rate)) {
-        const newData: ClientExchangeRateData = {
-          rate: Number(json.rate),
-          lastUpdated: json.lastUpdated || new Date().toISOString(),
-          timestamp: now,
-          expiresAt: now + TWENTY_FOUR_HOURS_MS,
-          source: json.source || 'backend_api',
-        };
-        persistRate(newData);
-        return newData;
-      }
-    }
-  } catch {
-    // Backend API unreachable or static hosting
-  }
-
-  // 2. Direct Fallback: Open ER API (free, reliable, CORS enabled)
+  // 1. Primary: Open ER API (free, reliable, CORS enabled, no API key needed)
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/USD', {
       signal: AbortSignal.timeout(5000),
@@ -106,28 +110,77 @@ export async function syncExchangeRate(force = false): Promise<ClientExchangeRat
     if (res.ok) {
       const json = await res.json();
       const idrRate = Number(json?.rates?.IDR);
-      if (isValidRate(idrRate)) {
-        const roundedRate = Math.round(idrRate * 100) / 100;
-        const newData: ClientExchangeRateData = {
-          rate: roundedRate,
+      const cnyRate = Number(json?.rates?.CNY);
+      const myrRate = Number(json?.rates?.MYR);
+
+      if (
+        isValidRate(idrRate, 10000, 35000) &&
+        isValidRate(cnyRate, 3, 15) &&
+        isValidRate(myrRate, 2, 10)
+      ) {
+        const newData: MultiCurrencyRates = {
+          USD_IDR: Math.round(idrRate * 100) / 100,
+          USD_CNY: Math.round(cnyRate * 10000) / 10000,
+          USD_MYR: Math.round(myrRate * 10000) / 10000,
           lastUpdated: json.time_last_update_utc || new Date().toISOString(),
           timestamp: now,
           expiresAt: now + TWENTY_FOUR_HOURS_MS,
-          source: 'direct_open_er_api',
+          source: 'open_er_api',
         };
-        persistRate(newData);
+        persistRates(newData);
         return newData;
       }
     }
   } catch {
-    // Direct API failed
+    // Fallback to secondary API
   }
 
-  // 3. Fallback to existing valid rate or safe default
-  if (!isValidRate(activeClientRate.rate)) {
-    activeClientRate.rate = SAFE_DEFAULT_RATE;
+  // 2. Secondary Fallback: Frankfurter API (ECB rates, free, CORS enabled)
+  try {
+    const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=IDR,CNY,MYR', {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const idrRate = Number(json?.rates?.IDR);
+      const cnyRate = Number(json?.rates?.CNY);
+      const myrRate = Number(json?.rates?.MYR);
+
+      if (
+        isValidRate(idrRate, 10000, 35000) &&
+        isValidRate(cnyRate, 3, 15) &&
+        isValidRate(myrRate, 2, 10)
+      ) {
+        const newData: MultiCurrencyRates = {
+          USD_IDR: Math.round(idrRate * 100) / 100,
+          USD_CNY: Math.round(cnyRate * 10000) / 10000,
+          USD_MYR: Math.round(myrRate * 10000) / 10000,
+          lastUpdated: json.date || new Date().toISOString(),
+          timestamp: now,
+          expiresAt: now + TWENTY_FOUR_HOURS_MS,
+          source: 'frankfurter_api',
+        };
+        persistRates(newData);
+        return newData;
+      }
+    }
+  } catch {
+    // Secondary API failed
   }
-  return activeClientRate;
+
+  // 3. Fallback to existing valid rates or safe defaults
+  if (!isValidRatesObject(activeRates)) {
+    activeRates = {
+      USD_IDR: SAFE_DEFAULT_RATE,
+      USD_CNY: SAFE_DEFAULT_CNY_RATE,
+      USD_MYR: SAFE_DEFAULT_MYR_RATE,
+      lastUpdated: new Date().toISOString(),
+      timestamp: now,
+      expiresAt: now + TWENTY_FOUR_HOURS_MS,
+      source: 'safe_default_fallback',
+    };
+  }
+  return activeRates;
 }
 
 // Trigger background sync on client init
@@ -136,42 +189,69 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * Get current active exchange rate number
+ * Get current active exchange rates
  */
-export function getActiveExchangeRate(): number {
-  return activeClientRate.rate;
+export function getActiveExchangeRates(): MultiCurrencyRates {
+  return activeRates;
 }
 
 /**
- * Convert USD to IDR with consistent mathematical rounding
+ * Backward compatibility: get active USD to IDR rate
+ */
+export function getActiveExchangeRate(): number {
+  return activeRates.USD_IDR;
+}
+
+/* ========================================================
+   SINGLE SOURCE OF TRUTH CONVERSIONS (FROM IDR)
+   ======================================================== */
+
+/**
+ * Convert IDR to USD with consistent mathematical rounding
+ */
+export function convertIdrToUsd(amountIdr: number, customRates?: MultiCurrencyRates): number {
+  if (!amountIdr || isNaN(amountIdr)) return 0;
+  const rates = customRates || activeRates;
+  return Math.round((amountIdr / rates.USD_IDR) * 100) / 100;
+}
+
+/**
+ * Convert IDR to CNY (Chinese Yuan)
+ */
+export function convertIdrToCny(amountIdr: number, customRates?: MultiCurrencyRates): number {
+  if (!amountIdr || isNaN(amountIdr)) return 0;
+  const rates = customRates || activeRates;
+  return Math.round(((amountIdr / rates.USD_IDR) * rates.USD_CNY) * 100) / 100;
+}
+
+/**
+ * Convert IDR to MYR (Malaysian Ringgit)
+ */
+export function convertIdrToMyr(amountIdr: number, customRates?: MultiCurrencyRates): number {
+  if (!amountIdr || isNaN(amountIdr)) return 0;
+  const rates = customRates || activeRates;
+  return Math.round(((amountIdr / rates.USD_IDR) * rates.USD_MYR) * 100) / 100;
+}
+
+/**
+ * Convert USD to IDR (backward compatibility)
  */
 export function convertUsdToIdr(amountUsd: number, customRate?: number): number {
-  const rate = customRate && isValidRate(customRate) ? customRate : getActiveExchangeRate();
+  if (!amountUsd || isNaN(amountUsd)) return 0;
+  const rate = customRate && isValidRate(customRate, 10000, 35000) ? customRate : activeRates.USD_IDR;
   return Math.round(amountUsd * rate);
 }
 
-/**
- * Convert IDR to USD
- */
-export function convertIdrToUsd(amountIdr: number, customRate?: number): number {
-  const rate = customRate && isValidRate(customRate) ? customRate : getActiveExchangeRate();
-  return Math.round((amountIdr / rate) * 100) / 100;
-}
-
-/**
- * Convert IDR to CNY
- */
-export function convertIdrToCny(amountIdr: number, customUsdRate?: number, customCnyRate = SAFE_DEFAULT_CNY_RATE): number {
-  const usd = convertIdrToUsd(amountIdr, customUsdRate);
-  return Math.round(usd * customCnyRate * 100) / 100;
-}
+/* ========================================================
+   CURRENCY FORMATTERS
+   ======================================================== */
 
 /**
  * Format an IDR amount with Indonesian thousand separators (.) and no decimals
- * Example: 254644 -> "Rp 254.644"
+ * Example: 250000 -> "Rp 250.000"
  */
 export function formatIdr(amountIdr: number): string {
-  const rounded = Math.round(amountIdr);
+  const rounded = Math.round(amountIdr || 0);
   return `Rp ${rounded.toLocaleString('id-ID')}`;
 }
 
@@ -179,86 +259,139 @@ export function formatIdr(amountIdr: number): string {
  * Format a USD amount as "$15.34"
  */
 export function formatUsd(amountUsd: number): string {
-  return `$${amountUsd.toLocaleString('en-US', {
+  const val = Number(amountUsd || 0);
+  return `$${val.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
 /**
- * Format a CNY amount as "¥145.00"
+ * Format a CNY amount as "¥110.25"
  */
 export function formatCny(amountCny: number): string {
-  return `¥${amountCny.toLocaleString('zh-CN', {
+  const val = Number(amountCny || 0);
+  return `¥${val.toLocaleString('zh-CN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
 /**
- * Format any IDR base amount dynamically based on active language:
- * - 'id' / 'ms' => IDR (e.g. "Rp 326.000")
- * - 'en' => USD (e.g. "$19.64")
- * - 'zh' => CNY (e.g. "¥142.39")
+ * Format a MYR amount as "RM 68.50"
  */
-export function formatPriceByLanguage(amountIdr: number, language?: string, customRate?: number): string {
-  if (language === 'en') {
-    const usd = convertIdrToUsd(amountIdr, customRate);
+export function formatMyr(amountMyr: number): string {
+  const val = Number(amountMyr || 0);
+  return `RM ${val.toLocaleString('en-MY', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/**
+ * Universal Single Source of Truth Price Formatter:
+ * Takes amountIdr and language code (or currency code) and returns identical formatted string!
+ * - 'id' / 'idr' => "Rp 250.000"
+ * - 'en' / 'usd' => "$13.64"
+ * - 'zh' / 'cny' => "¥91.07"
+ * - 'ms' / 'myr' => "RM 56.22"
+ */
+export function formatPriceByLanguage(
+  amountIdr: number,
+  languageOrCurrency?: string,
+  customRates?: MultiCurrencyRates
+): string {
+  if (!amountIdr || isNaN(amountIdr)) return formatIdr(0);
+  const target = (languageOrCurrency || 'id').toLowerCase();
+
+  if (target === 'en' || target === 'usd') {
+    const usd = convertIdrToUsd(amountIdr, customRates);
     return formatUsd(usd);
   }
-  if (language === 'zh') {
-    const cny = convertIdrToCny(amountIdr, customRate);
+  if (target === 'zh' || target === 'cny') {
+    const cny = convertIdrToCny(amountIdr, customRates);
     return formatCny(cny);
   }
+  if (target === 'ms' || target === 'myr') {
+    const myr = convertIdrToMyr(amountIdr, customRates);
+    return formatMyr(myr);
+  }
+
+  // Default to IDR
   return formatIdr(amountIdr);
 }
 
 /**
- * Convert USD to IDR and format as Rupiah string
+ * Convert USD to IDR and format as Rupiah string (backward compatibility)
  */
 export function formatUsdAsIdr(amountUsd: number, customRate?: number): string {
   return formatIdr(convertUsdToIdr(amountUsd, customRate));
 }
 
 /**
+ * Helper to get Currency Code, Symbol, and Label for any Language
+ */
+export function getCurrencyForLanguage(lang: string): {
+  code: 'IDR' | 'USD' | 'CNY' | 'MYR';
+  symbol: string;
+  label: string;
+} {
+  switch (lang) {
+    case 'en':
+      return { code: 'USD', symbol: '$', label: 'USD ($)' };
+    case 'zh':
+      return { code: 'CNY', symbol: '¥', label: 'CNY (¥)' };
+    case 'ms':
+      return { code: 'MYR', symbol: 'RM', label: 'MYR (RM)' };
+    case 'id':
+    default:
+      return { code: 'IDR', symbol: 'Rp', label: 'IDR (Rp)' };
+  }
+}
+
+/**
  * React hook to subscribe to dynamic exchange rate updates across all components
  */
 export function useExchangeRate() {
-  const [rateData, setRateData] = useState<ClientExchangeRateData>(activeClientRate);
+  const [ratesData, setRatesData] = useState<MultiCurrencyRates>(activeRates);
 
   useEffect(() => {
-    // Handler for updates
     const handleUpdate = (e: Event) => {
-      const customEvent = e as CustomEvent<ClientExchangeRateData>;
+      const customEvent = e as CustomEvent<MultiCurrencyRates>;
       if (customEvent.detail) {
-        setRateData(customEvent.detail);
+        setRatesData(customEvent.detail);
       } else {
-        setRateData({ ...activeClientRate });
+        setRatesData({ ...activeRates });
       }
     };
 
-    window.addEventListener(EVENT_RATE_UPDATED, handleUpdate);
+    window.addEventListener(EVENT_RATES_UPDATED, handleUpdate);
 
     // If rate is currently expired or using fallback, trigger fresh sync
-    if (Date.now() > activeClientRate.expiresAt) {
-      syncExchangeRate().then((fresh) => setRateData(fresh));
+    if (Date.now() > activeRates.expiresAt) {
+      syncExchangeRate().then((fresh) => setRatesData(fresh));
     }
 
-    return () => window.removeEventListener(EVENT_RATE_UPDATED, handleUpdate);
+    return () => window.removeEventListener(EVENT_RATES_UPDATED, handleUpdate);
   }, []);
 
   return {
-    rate: rateData.rate,
-    formattedRate: formatIdr(rateData.rate),
-    lastUpdated: rateData.lastUpdated,
-    source: rateData.source,
-    convertUsdToIdr: (usd: number) => convertUsdToIdr(usd, rateData.rate),
-    convertIdrToUsd: (idr: number) => convertIdrToUsd(idr, rateData.rate),
-    convertIdrToCny: (idr: number) => convertIdrToCny(idr, rateData.rate),
+    rate: ratesData.USD_IDR,
+    rates: ratesData,
+    formattedRate: formatIdr(ratesData.USD_IDR),
+    lastUpdated: ratesData.lastUpdated,
+    source: ratesData.source,
+    convertUsdToIdr: (usd: number) => convertUsdToIdr(usd, ratesData.USD_IDR),
+    convertIdrToUsd: (idr: number) => convertIdrToUsd(idr, ratesData),
+    convertIdrToCny: (idr: number) => convertIdrToCny(idr, ratesData),
+    convertIdrToMyr: (idr: number) => convertIdrToMyr(idr, ratesData),
     formatIdr,
     formatUsd,
     formatCny,
-    formatUsdAsIdr: (usd: number) => formatUsdAsIdr(usd, rateData.rate),
-    formatPriceByLanguage: (idr: number, lang?: string) => formatPriceByLanguage(idr, lang, rateData.rate),
+    formatMyr,
+    formatUsdAsIdr: (usd: number) => formatUsdAsIdr(usd, ratesData.USD_IDR),
+    formatPriceByLanguage: (idr: number, lang?: string) =>
+      formatPriceByLanguage(idr, lang, ratesData),
+    getCurrencyForLanguage,
   };
 }
