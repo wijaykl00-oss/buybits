@@ -170,13 +170,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* Hero Cards Row */}
+        {/* Hero Cards Row — Pajangan Visual Animasi (Non-Clickable Showcase) */}
         <div className="mt-4 sm:mt-8 flex md:grid md:grid-cols-5 gap-2.5 sm:gap-4 overflow-x-auto md:overflow-visible pb-2 md:pb-0 no-scrollbar snap-x">
           {heroCards.map((card, idx) => (
             <ZeroGravityHeroCard
               key={idx}
               card={card}
-              onClick={() => card.product && onSelectProduct(card.product)}
             />
           ))}
         </div>

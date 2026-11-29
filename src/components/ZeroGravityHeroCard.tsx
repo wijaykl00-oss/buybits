@@ -1,5 +1,5 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
-import { motion, useSpring, useTransform } from 'motion/react';
+import React, { useState, useCallback, useMemo } from 'react';
+import { motion } from 'motion/react';
 import { Product } from '../types';
 
 export interface ZeroGravityHeroCardData {
@@ -14,7 +14,7 @@ export interface ZeroGravityHeroCardData {
 
 interface ZeroGravityHeroCardProps {
   card: ZeroGravityHeroCardData;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 interface BubbleConfig {
@@ -26,30 +26,8 @@ interface BubbleConfig {
   wobbleX: number[];
 }
 
-export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, onClick }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
+export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card }) => {
   const [isHovered, setIsHovered] = useState(false);
-
-  // Springs for silky smooth microgravity cursor physics
-  const springConfig = { stiffness: 220, damping: 18, mass: 0.8 };
-  const mouseX = useSpring(0, springConfig);
-  const mouseY = useSpring(0, springConfig);
-
-  // 3D tilt & agile maneuver transformations
-  const moveX = useTransform(mouseX, [-1, 1], [-22, 22]);
-  const moveY = useTransform(mouseY, [-1, 1], [-18, 18]);
-  const rotateX = useTransform(mouseY, [-1, 1], [14, -14]);
-  const rotateY = useTransform(mouseX, [-1, 1], [-16, 16]);
-  const tiltZ = useTransform(mouseX, [-1, 1], [-10, 10]);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    mouseX.set(Math.max(-1, Math.min(1, nx)));
-    mouseY.set(Math.max(-1, Math.min(1, ny)));
-  }, [mouseX, mouseY]);
 
   const handleMouseEnter = useCallback(() => {
     setIsHovered(true);
@@ -57,9 +35,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
 
   const handleMouseLeave = useCallback(() => {
     setIsHovered(false);
-    mouseX.set(0);
-    mouseY.set(0);
-  }, [mouseX, mouseY]);
+  }, []);
 
   // Unique procedural bubbles for each card (staggered & realistic)
   const bubbles: BubbleConfig[] = useMemo(() => {
@@ -102,18 +78,14 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
 
   // Alternating themes: Red vs Sleek Black with Neobrutalism borders and hard shadows
   const bgClasses = card.isRed
-    ? 'bg-[#DC2626] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:shadow-[5px_5px_0px_#090D16]'
-    : 'bg-[#090D16] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#DC2626] hover:shadow-[5px_5px_0px_#DC2626]';
+    ? 'bg-[#DC2626] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16]'
+    : 'bg-[#090D16] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#DC2626]';
 
   return (
     <div
-      ref={cardRef}
-      onClick={onClick}
-      onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`${bgClasses} min-w-[105px] xs:min-w-[125px] sm:min-w-[145px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-150 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none`}
-      style={{ perspective: 1000 }}
+      className={`${bgClasses} min-w-[105px] xs:min-w-[125px] sm:min-w-[145px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-default transition-all duration-150 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none`}
     >
       {/* Dynamic Animated Zero-Gravity Bubbles (Separate Bubble Asset) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
@@ -221,29 +193,15 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
       {/* Floating Pure 2D Cartoon Boy (Zero-Gravity Antigravity Layer) */}
       <div className="w-full flex-1 flex items-center justify-center relative z-20 pointer-events-none mt-0.5 sm:mt-1">
         <motion.div
-          animate={
-            isHovered
-              ? {
-                  scale: 1.15,
-                }
-              : {
-                  y: [-4, 5, -4],
-                  rotate: [-3, 3, -3],
-                  scale: [1, 1.02, 1],
-                  transition: {
-                    repeat: Infinity,
-                    duration: card.floatDuration,
-                    ease: 'easeInOut',
-                  },
-                }
-          }
-          style={{
-            x: isHovered ? moveX : undefined,
-            y: isHovered ? moveY : undefined,
-            rotateX: isHovered ? rotateX : 0,
-            rotateY: isHovered ? rotateY : 0,
-            rotate: isHovered ? tiltZ : undefined,
-            transformStyle: 'preserve-3d',
+          animate={{
+            y: [-4, 5, -4],
+            rotate: [-3, 3, -3],
+            scale: [1, 1.02, 1],
+          }}
+          transition={{
+            repeat: Infinity,
+            duration: card.floatDuration,
+            ease: 'easeInOut',
           }}
           className="w-full h-full flex items-center justify-center relative"
         >
