@@ -107,17 +107,17 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
     <section id="flash-sale-section" className="py-8 sm:py-12 bg-[#18191C] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================== */}
-        {/* 1. TOP MEGA FLASH SALE BANNER (100% MATCHING USER SCREENSHOT) */}
+        {/* 1. TOP MEGA FLASH SALE BANNER (NEO-BRUTALISM EDITION)          */}
         {/* ============================================================== */}
-        <div className="relative rounded-[28px] sm:rounded-[36px] bg-gradient-to-r from-[#D91B2B] via-[#E52332] to-[#B91C1C] p-6 sm:p-9 shadow-2xl overflow-hidden mb-8">
+        <div className="relative rounded-[28px] sm:rounded-[36px] bg-gradient-to-r from-[#D91B2B] via-[#E52332] to-[#B91C1C] p-6 sm:p-9 border-[3px] border-black shadow-[6px_6px_0px_#000000] overflow-hidden mb-8">
           {/* Decorative ambient subtle glow */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
             {/* Left Content: Badge, Heading, Batch Pills */}
             <div className="space-y-4 max-w-2xl">
-              {/* Flame Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/30 backdrop-blur-xs text-amber-300 text-[11px] sm:text-xs font-black tracking-wider uppercase font-space border border-white/10 shadow-xs">
+              {/* Flame Badge with Neo-Brutalist Border & Shadow */}
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0A0D14] text-amber-300 text-[11px] sm:text-xs font-black tracking-wider uppercase font-space border-2 border-black shadow-[2px_2px_0px_#000000]">
                 <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                 <span>ROTASI 12 JAM SEKALI • DISKON FLAT 80%</span>
               </div>
@@ -127,7 +127,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 MEGA FLASH SALE 80% OFF
               </h2>
 
-              {/* Batch Selector Pills */}
+              {/* Batch Selector Pills (Neo-Brutalism) */}
               <div className="flex flex-wrap items-center gap-3 pt-2 font-space">
                 {/* Batch 1 Button */}
                 <button
@@ -136,14 +136,14 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                     setSelectedBatch(1);
                     setSelectedCategory('Semua');
                   }}
-                  className={`px-4 py-2 rounded-full text-xs font-black uppercase transition-all duration-150 flex items-center gap-2 cursor-pointer shadow-sm ${
+                  className={`px-4 py-2 rounded-full text-xs font-black uppercase transition-all duration-150 flex items-center gap-2 cursor-pointer border-[2.5px] border-black shadow-[3px_3px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
                     selectedBatch === 1 && selectedCategory === 'Semua'
-                      ? 'bg-white text-black ring-2 ring-white/50'
-                      : 'bg-black/35 hover:bg-black/50 text-white/90 border border-white/15'
+                      ? 'bg-white text-black'
+                      : 'bg-[#0B0D13] hover:bg-black text-white/90'
                   }`}
                 >
                   <span>BATCH 1 ({products.filter(p => p.inFlashSaleBatch === 1).length || 6} PRODUK)</span>
-                  <span className="bg-neutral-800 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase">
+                  <span className="bg-neutral-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase border border-black">
                     NEXT
                   </span>
                 </button>
@@ -155,23 +155,23 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                     setSelectedBatch(2);
                     setSelectedCategory('Semua');
                   }}
-                  className={`px-4 py-2 rounded-full text-xs font-black uppercase transition-all duration-150 flex items-center gap-2 cursor-pointer shadow-sm ${
+                  className={`px-4 py-2 rounded-full text-xs font-black uppercase transition-all duration-150 flex items-center gap-2 cursor-pointer border-[2.5px] border-black shadow-[3px_3px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
                     selectedBatch === 2 && selectedCategory === 'Semua'
-                      ? 'bg-white text-black ring-2 ring-white/50'
-                      : 'bg-black/35 hover:bg-black/50 text-white/90 border border-white/15'
+                      ? 'bg-white text-black'
+                      : 'bg-[#0B0D13] hover:bg-black text-white/90'
                   }`}
                 >
                   <span>BATCH 2 ({products.filter(p => p.inFlashSaleBatch === 2).length || 14} PRODUK)</span>
-                  <span className="flex items-center gap-1 text-[9px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full uppercase">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="flex items-center gap-1 text-[9px] font-black text-black bg-emerald-400 px-2 py-0.5 rounded-full uppercase border border-black font-mono">
+                    <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
                     LIVE
                   </span>
                 </button>
               </div>
             </div>
 
-            {/* Right Content: Countdown Card */}
-            <div className="bg-black/30 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 self-start lg:self-center shadow-lg font-space min-w-[260px] sm:min-w-[280px]">
+            {/* Right Content: Countdown Card (Neo-Brutalism) */}
+            <div className="bg-[#0B0D13] rounded-[22px] p-4 sm:p-5 border-[2.5px] border-black self-start lg:self-center shadow-[4px_4px_0px_#000000] font-space min-w-[260px] sm:min-w-[280px]">
               {/* Header Label with Clock Icon */}
               <div className="flex items-center gap-1.5 text-xs font-black text-amber-300 uppercase tracking-wide mb-3">
                 <Clock className="w-4 h-4 text-amber-400" />
@@ -182,7 +182,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               <div className="flex items-center justify-between gap-1.5">
                 {/* Hours */}
                 <div className="flex flex-col items-center flex-1">
-                  <span className="w-full bg-black/70 text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border border-white/10 text-center shadow-inner">
+                  <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(hours)}
                   </span>
                   <span className="text-[9px] font-bold text-white/70 uppercase mt-1">JAM</span>
@@ -192,7 +192,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
                 {/* Minutes */}
                 <div className="flex flex-col items-center flex-1">
-                  <span className="w-full bg-black/70 text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border border-white/10 text-center shadow-inner">
+                  <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(minutes)}
                   </span>
                   <span className="text-[9px] font-bold text-white/70 uppercase mt-1">MENIT</span>
@@ -202,7 +202,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
                 {/* Seconds */}
                 <div className="flex flex-col items-center flex-1">
-                  <span className="w-full bg-black/70 text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border border-white/10 text-center shadow-inner">
+                  <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(seconds)}
                   </span>
                   <span className="text-[9px] font-bold text-white/70 uppercase mt-1">DETIK</span>
@@ -212,8 +212,8 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
           </div>
         </div>
 
-        {/* Quick Category Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 no-scrollbar font-space">
+        {/* Quick Category Filter Bar (Neo-Brutalism Pills) */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-3 mb-6 no-scrollbar font-space">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
             return (
@@ -221,10 +221,10 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border ${
+                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-[2.5px] border-black ${
                   isSelected
-                    ? 'bg-[#E52332] text-white border-[#E52332] shadow-sm'
-                    : 'bg-[#222428] text-neutral-300 border-neutral-700 hover:border-neutral-500 hover:text-white'
+                    ? 'bg-[#E52332] text-white shadow-[3px_3px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
+                    : 'bg-[#18191C] text-neutral-200 shadow-[3px_3px_0px_#000000] hover:bg-[#252830] hover:text-white hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
                 }`}
               >
                 {cat}
