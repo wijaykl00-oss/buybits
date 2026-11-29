@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
@@ -31,7 +32,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const { rate: currentExchangeRate } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const totalUsd = items.reduce(
     (sum, item) => sum + item.finalPriceUsd * item.quantity,
@@ -39,15 +65,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   );
   const totalIdr = convertUsdToIdr(totalUsd);
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] overflow-hidden animate-in fade-in duration-200">
       <div
         className="absolute inset-0 bg-black/60 transition-opacity"
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-screen max-w-md bg-[#F5F2EA] border-l-2 border-[#090D16] shadow-[-6px_0px_0px_#090D16] flex flex-col">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10 h-full">
+        <div className="w-screen max-w-md bg-[#F5F2EA] border-l-2 border-[#090D16] shadow-[-6px_0px_0px_#090D16] flex flex-col h-full">
           {/* Cart Header — Neobrutalist */}
           <div className="p-5 border-b-2 border-[#090D16] flex items-center justify-between bg-[#DC2626]">
             <div className="flex items-center gap-2">
@@ -236,6 +262,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

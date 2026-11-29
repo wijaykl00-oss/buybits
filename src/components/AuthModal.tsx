@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, ShieldCheck, Mail, Lock, User as UserIcon, Phone, Sparkles } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { ModalPortal } from './ModalPortal';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -64,8 +65,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
-      <div className="bg-[#FDFBF7] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
+      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -309,6 +310,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

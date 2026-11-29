@@ -20,6 +20,7 @@ import { formatUsd, formatIdr, convertUsdToIdr } from '../data/products';
 import { getReviewsForProduct } from '../data/reviews';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
+import { ModalPortal } from './ModalPortal';
 import { localizeProduct, translateCategoryLabel } from '../i18n/productTranslations';
 
 interface ProductDetailModalProps {
@@ -166,19 +167,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   });
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
-      aria-modal="true"
-      role="dialog"
-    >
-      {/* Dimmed Blurred Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity duration-300"
-        onClick={onClose}
-      />
-
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
       {/* Main Modal Card — Neobrutalism */}
-      <div className="relative w-full max-w-4xl bg-[#FDFBF7] rounded-2xl shadow-[8px_8px_0px_#090D16] overflow-hidden border-2 border-[#090D16] flex flex-col my-auto max-h-[92vh] animate-in fade-in duration-150 z-10">
+      <div className="modal-content relative w-full max-w-4xl bg-[#FDFBF7] rounded-2xl shadow-[8px_8px_0px_#090D16] overflow-hidden border-2 border-[#090D16] flex flex-col font-space z-10">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -811,6 +802,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

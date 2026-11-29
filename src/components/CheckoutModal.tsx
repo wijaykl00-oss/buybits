@@ -28,6 +28,7 @@ import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 import { localizeProduct } from '../i18n/productTranslations';
+import { ModalPortal } from './ModalPortal';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -295,8 +296,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative my-auto max-h-[92vh] overflow-y-auto">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
+      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -850,7 +851,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 

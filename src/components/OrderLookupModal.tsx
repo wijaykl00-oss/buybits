@@ -18,6 +18,7 @@ import { Order } from '../types';
 import { formatIdr } from '../data/products';
 import { lookupOrder } from '../services/orderService';
 import { useLanguage } from '../context/LanguageContext';
+import { ModalPortal } from './ModalPortal';
 
 interface OrderLookupModalProps {
   isOpen: boolean;
@@ -109,8 +110,8 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-[#FDFBF7] rounded-2xl max-w-2xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative my-auto max-h-[92vh] overflow-y-auto font-space">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
+      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-2xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -352,6 +353,6 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </ModalPortal>
   );
 };

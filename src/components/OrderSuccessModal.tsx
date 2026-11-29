@@ -7,6 +7,7 @@ import {
 import confetti from 'canvas-confetti';
 import { Order } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { ModalPortal } from './ModalPortal';
 
 interface OrderSuccessModalProps {
   order: Order | null;
@@ -47,8 +48,8 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
-      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#090D16] shadow-[8px_8px_0px_#090D16] relative my-auto">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
+      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#090D16] shadow-[8px_8px_0px_#090D16] relative">
         {/* Top Success Header */}
         <div className="text-center pb-4 border-b-2 border-[#090D16]">
           <div className="w-14 h-14 rounded-xl bg-emerald-100 border-2 border-[#090D16] text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#090D16]">
@@ -113,6 +114,6 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

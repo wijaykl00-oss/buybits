@@ -733,8 +733,9 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </div>
 
-      {/* POPUP MODALS */}
+      {/* POPUP MODALS (VIEWPORT FIXED CENTERING VIA PORTAL) */}
       {/* 1. Product Detail Modal */}
       <ProductDetailModal
         product={selectedQuickViewProduct}
@@ -819,7 +820,6 @@ export default function App() {
         onClose={() => setIsAuthModalOpen(false)}
         onLoginSuccess={(user) => setCurrentUser(user)}
       />
-      </div>
     </>
   );
 }

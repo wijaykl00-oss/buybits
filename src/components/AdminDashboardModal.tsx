@@ -24,6 +24,7 @@ import {
 import { Order, InventoryItem, Product } from '../types';
 import { ALL_PRODUCTS, formatIdr } from '../data/products';
 import { getAllOrders, fulfillOrder } from '../services/orderService';
+import { ModalPortal } from './ModalPortal';
 
 interface AdminDashboardModalProps {
   isOpen: boolean;
@@ -165,8 +166,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-7 shadow-2xl border border-neutral-200 relative my-auto max-h-[90vh] flex flex-col">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
+      <div className="modal-content bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-7 shadow-2xl border border-neutral-200 relative flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-neutral-200">
           <div className="flex items-center gap-3">
@@ -381,8 +382,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
             {/* Proof Modal Viewer */}
             {previewProof && (
-              <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
-                <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-neutral-200 relative my-auto space-y-4">
+              <ModalPortal
+                isOpen={!!previewProof}
+                onClose={() => setPreviewProof(null)}
+                overlayClassName="z-[100000]"
+              >
+                <div className="modal-content bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-neutral-200 relative space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                     <div>
                       <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -433,7 +438,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     Tutup
                   </button>
                 </div>
-              </div>
+              </ModalPortal>
             )}
           </div>
         )}
@@ -614,6 +619,6 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </ModalPortal>
   );
 };
