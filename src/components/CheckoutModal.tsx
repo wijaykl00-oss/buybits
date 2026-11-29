@@ -670,12 +670,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {proofImage ? (
                 /* Preview of Uploaded Proof */
-                <div className="p-3 bg-white rounded-xl border-2 border-emerald-600 shadow-[3px_3px_0px_#059669] flex items-center gap-3">
+                <div className="p-3 bg-white rounded-xl border-2 border-[#7F1D1D] shadow-[3px_3px_0px_#DC2626] flex items-center gap-3">
                   <div className="w-14 h-14 rounded-lg overflow-hidden bg-neutral-100 border-2 border-[#090D16] flex-shrink-0 flex items-center justify-center">
                     <img src={proofImage} alt="Bukti Transfer" className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1 text-emerald-700 text-xs font-black uppercase font-space">
+                    <div className="flex items-center gap-1 text-[#DC2626] text-xs font-black uppercase font-space">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
                         {pick({
@@ -779,7 +779,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 id="btn-confirm-payment"
                 onClick={handleConfirmPayment}
                 disabled={isVerifyingPayment}
-                className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 disabled:opacity-60"
+                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 disabled:opacity-60"
               >
                 {isVerifyingPayment ? (
                   <>

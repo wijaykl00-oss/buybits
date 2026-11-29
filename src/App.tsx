@@ -384,8 +384,8 @@ export default function App() {
             <section className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <div className="flex items-center gap-2 text-indigo-600 text-xs font-black uppercase tracking-wider mb-1 font-space">
-                    <Sparkles className="w-4 h-4 text-indigo-600" />
+                  <div className="flex items-center gap-2 text-[#DC2626] text-xs font-black uppercase tracking-wider mb-1 font-space">
+                    <Sparkles className="w-4 h-4 text-[#DC2626]" />
                     <span>PRODUK TERLARIS</span>
                   </div>
                   <h2 className="font-display text-2.5xl sm:text-4xl font-black text-[#090D16] uppercase tracking-tight">
@@ -401,7 +401,7 @@ export default function App() {
                     setActiveTab('MENU');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#090D16] hover:text-[#4f46e5] transition-all cursor-pointer font-space group"
+                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#090D16] hover:text-[#DC2626] transition-all cursor-pointer font-space group"
                 >
                   <span className="underline underline-offset-4">Lihat semua produk</span>
                   <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

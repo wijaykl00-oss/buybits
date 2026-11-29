@@ -139,8 +139,8 @@ export const MenuView: React.FC<MenuViewProps> = ({
         </p>
       </div>
 
-      {/* Filter and Control Bar — Neobrutalism */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] mb-8 space-y-4">
+      {/* Filter and Control Bar — Neobrutalism (Red, Black & Dark Red) */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] mb-8 space-y-4">
         {/* Category Buttons */}
         <div>
           <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block mb-2 font-space">
@@ -174,13 +174,13 @@ export const MenuView: React.FC<MenuViewProps> = ({
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer font-space flex items-center gap-1.5 border-2 ${
                     isSelected
-                      ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[3px_3px_0px_#090D16]'
-                      : 'bg-white hover:bg-neutral-50 text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                      ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[3px_3px_0px_#7F1D1D]'
+                      : 'bg-white hover:bg-red-50 text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#DC2626] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
                   }`}
                 >
                   <span>{displayLabel}</span>
                   <span className={`text-[10px] px-1.5 py-0.2 rounded font-black border ${
-                    isSelected ? 'bg-white text-[#DC2626] border-white' : 'bg-[#090D16] text-white border-[#090D16]'
+                    isSelected ? 'bg-[#7F1D1D] text-white border-white' : 'bg-[#090D16] text-white border-[#090D16]'
                   }`}>
                     {count}
                   </span>
@@ -200,8 +200,8 @@ export const MenuView: React.FC<MenuViewProps> = ({
                 onClick={() => setSelectedBrand(b.id)}
                 className={`px-3 py-1 rounded-md text-[11px] font-black whitespace-nowrap transition-all duration-150 cursor-pointer border-2 ${
                   selectedBrand === b.id
-                    ? 'bg-[#090D16] text-white border-[#090D16] shadow-[2px_2px_0px_#DC2626]'
-                    : 'bg-white text-neutral-800 border-neutral-300 hover:border-[#090D16]'
+                    ? 'bg-[#7F1D1D] text-white border-[#090D16] shadow-[2px_2px_0px_#DC2626]'
+                    : 'bg-white text-neutral-800 border-neutral-300 hover:border-[#DC2626]'
                 }`}
               >
                 {b.name}
@@ -211,11 +211,11 @@ export const MenuView: React.FC<MenuViewProps> = ({
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2 flex-shrink-0 font-space">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#090D16]" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#DC2626]" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-white border-2 border-[#090D16] rounded-lg px-3 py-1.5 font-black text-[#090D16] shadow-[2px_2px_0px_#090D16] focus:outline-hidden cursor-pointer"
+              className="text-xs bg-white border-2 border-[#090D16] rounded-lg px-3 py-1.5 font-black text-[#090D16] shadow-[2px_2px_0px_#7F1D1D] focus:outline-hidden cursor-pointer"
             >
               <option value="recommended">{t('store.sort_recommended')}</option>
               <option value="sold">{t('store.sort_sold')}</option>

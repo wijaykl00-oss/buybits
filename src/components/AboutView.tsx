@@ -125,8 +125,8 @@ export const AboutView: React.FC = () => {
 
       {/* Guarantees Matrix */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-emerald-100 border-2 border-[#090D16] text-emerald-700 flex items-center justify-center shadow-[2px_2px_0px_#090D16]">
+        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#DC2626] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-red-50 border-2 border-[#090D16] text-[#DC2626] flex items-center justify-center shadow-[2px_2px_0px_#7F1D1D]">
             <Award className="w-6 h-6" />
           </div>
           <h3 className="text-base font-black text-[#090D16] uppercase font-display">
@@ -137,8 +137,8 @@ export const AboutView: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-red-100 border-2 border-[#090D16] text-red-700 flex items-center justify-center shadow-[2px_2px_0px_#090D16]">
+        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#DC2626] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#DC2626] border-2 border-[#090D16] text-white flex items-center justify-center shadow-[2px_2px_0px_#7F1D1D]">
             <Zap className="w-6 h-6" />
           </div>
           <h3 className="text-base font-black text-[#090D16] uppercase font-display">
@@ -149,8 +149,8 @@ export const AboutView: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-purple-100 border-2 border-[#090D16] text-purple-700 flex items-center justify-center shadow-[2px_2px_0px_#090D16]">
+        <div className="bg-[#FDFBF7] rounded-2xl p-6 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#DC2626] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#090D16] border-2 border-[#090D16] text-white flex items-center justify-center shadow-[2px_2px_0px_#7F1D1D]">
             <Lock className="w-6 h-6" />
           </div>
           <h3 className="text-base font-black text-[#090D16] uppercase font-display">

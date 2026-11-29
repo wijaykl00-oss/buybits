@@ -139,7 +139,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-[#DC2626]" />
               <span>{t('footer.warranty_badge')}</span>
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">

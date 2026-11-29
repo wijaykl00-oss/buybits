@@ -186,7 +186,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       ms: `Kadar ($1 = ${formatIdr(currentExchangeRate)}):`,
                     }[language]}
                   </span>
-                  <span className="font-black text-emerald-700">
+                  <span className="font-black text-[#DC2626]">
                     {{
                       id: 'Otomatis QRIS',
                       en: 'Auto QRIS',
@@ -210,8 +210,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              <div className="bg-emerald-100 border-2 border-emerald-700 rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-emerald-900 font-bold shadow-[2px_2px_0px_#15803d]">
-                <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+              <div className="bg-red-50 border-2 border-[#7F1D1D] rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-[#991B1B] font-bold shadow-[2px_2px_0px_#7F1D1D]">
+                <ShieldCheck className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
                 <span>
                   {{
                     id: 'Instant Delivery ke Email & WhatsApp setelah bayar.',

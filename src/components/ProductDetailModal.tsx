@@ -147,14 +147,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     setTimeout(() => setAddedFeedback(false), 2000);
   };
 
-  // Avatar background colors for reviewer initials
+  // Avatar background colors for reviewer initials (Red, Black, Dark Red theme)
   const avatarColors = [
-    'bg-rose-500 text-white',
-    'bg-neutral-900 text-white',
-    'bg-blue-600 text-white',
-    'bg-emerald-600 text-white',
-    'bg-amber-600 text-white',
-    'bg-purple-600 text-white',
+    'bg-[#DC2626] text-white',
+    'bg-[#090D16] text-white',
+    'bg-[#7F1D1D] text-white',
+    'bg-[#991B1B] text-white',
+    'bg-[#450A0A] text-white',
+    'bg-[#B91C1C] text-white',
   ];
 
   const reviewCountLabel = product.soldCount > 0 ? String(product.soldCount) : '2.5k';
@@ -350,7 +350,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               {formatIdr(tier.price)}
                             </span>
                             {tier.note && (
-                              <span className="inline-block text-[9px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-300 mt-1">
+                              <span className="inline-block text-[9px] font-bold text-[#991B1B] bg-red-100 px-1.5 py-0.2 rounded border border-red-300 mt-1">
                                 {tier.note}
                               </span>
                             )}
@@ -373,8 +373,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       })}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-900 bg-emerald-100 px-3 py-1 rounded-md border-2 border-emerald-700 shadow-[2px_2px_0px_#15803d] font-space">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#991B1B] bg-red-50 px-3 py-1 rounded-md border-2 border-[#7F1D1D] shadow-[2px_2px_0px_#7F1D1D] font-space">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#DC2626]" />
                       {pick({
                         id: 'In Stock · Tersedia Sekarang',
                         en: 'In Stock · Available Now',
@@ -420,8 +420,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     >
                       {addedFeedback ? (
                         <>
-                          <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
-                          <span className="text-emerald-700 font-black">DITAMBAHKAN!</span>
+                          <Check className="w-4 h-4 text-[#DC2626] stroke-[3]" />
+                          <span className="text-[#DC2626] font-black">DITAMBAHKAN!</span>
                         </>
                       ) : (
                         <>
@@ -651,8 +651,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                     <h4 className="text-xs sm:text-sm font-black text-[#090D16] truncate font-space">
                                       {rev.userName}
                                     </h4>
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-600 px-1.5 py-0.2 rounded font-space">
-                                      <Check className="w-3 h-3 text-emerald-700 stroke-[3]" />
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#991B1B] bg-red-100 border border-red-300 px-1.5 py-0.2 rounded font-space">
+                                      <Check className="w-3 h-3 text-[#DC2626] stroke-[3]" />
                                       Verified Purchase
                                     </span>
                                     <span className="text-[10px] text-neutral-400 font-space">
