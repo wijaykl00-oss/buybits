@@ -14,6 +14,7 @@ export interface ClientExchangeRateData {
 
 // Emergency baseline rate (used if no cache and no network available)
 export const SAFE_DEFAULT_RATE = 16600;
+export const SAFE_DEFAULT_CNY_RATE = 7.25; // USD to CNY
 
 function isValidRate(rate: unknown): rate is number {
   return typeof rate === 'number' && !isNaN(rate) && rate >= 10000 && rate <= 35000;
@@ -150,6 +151,22 @@ export function convertUsdToIdr(amountUsd: number, customRate?: number): number 
 }
 
 /**
+ * Convert IDR to USD
+ */
+export function convertIdrToUsd(amountIdr: number, customRate?: number): number {
+  const rate = customRate && isValidRate(customRate) ? customRate : getActiveExchangeRate();
+  return Math.round((amountIdr / rate) * 100) / 100;
+}
+
+/**
+ * Convert IDR to CNY
+ */
+export function convertIdrToCny(amountIdr: number, customUsdRate?: number, customCnyRate = SAFE_DEFAULT_CNY_RATE): number {
+  const usd = convertIdrToUsd(amountIdr, customUsdRate);
+  return Math.round(usd * customCnyRate * 100) / 100;
+}
+
+/**
  * Format an IDR amount with Indonesian thousand separators (.) and no decimals
  * Example: 254644 -> "Rp 254.644"
  */
@@ -166,6 +183,34 @@ export function formatUsd(amountUsd: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
+}
+
+/**
+ * Format a CNY amount as "¥145.00"
+ */
+export function formatCny(amountCny: number): string {
+  return `¥${amountCny.toLocaleString('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/**
+ * Format any IDR base amount dynamically based on active language:
+ * - 'id' / 'ms' => IDR (e.g. "Rp 326.000")
+ * - 'en' => USD (e.g. "$19.64")
+ * - 'zh' => CNY (e.g. "¥142.39")
+ */
+export function formatPriceByLanguage(amountIdr: number, language?: string, customRate?: number): string {
+  if (language === 'en') {
+    const usd = convertIdrToUsd(amountIdr, customRate);
+    return formatUsd(usd);
+  }
+  if (language === 'zh') {
+    const cny = convertIdrToCny(amountIdr, customRate);
+    return formatCny(cny);
+  }
+  return formatIdr(amountIdr);
 }
 
 /**
@@ -208,8 +253,12 @@ export function useExchangeRate() {
     lastUpdated: rateData.lastUpdated,
     source: rateData.source,
     convertUsdToIdr: (usd: number) => convertUsdToIdr(usd, rateData.rate),
+    convertIdrToUsd: (idr: number) => convertIdrToUsd(idr, rateData.rate),
+    convertIdrToCny: (idr: number) => convertIdrToCny(idr, rateData.rate),
     formatIdr,
     formatUsd,
+    formatCny,
     formatUsdAsIdr: (usd: number) => formatUsdAsIdr(usd, rateData.rate),
+    formatPriceByLanguage: (idr: number, lang?: string) => formatPriceByLanguage(idr, lang, rateData.rate),
   };
 }

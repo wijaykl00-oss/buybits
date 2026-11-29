@@ -2,15 +2,15 @@ import { Product } from '../types';
 import { INDONESIAN_REVIEWS_POOL } from './reviews';
 
 export const ALL_PRODUCTS: Product[] = [
-  // [1/41] Claude Pro (AI Assistant)
+  // [1/41] Claude Pro (AI ASSISTANT)
   {
     id: "claude-pro",
     name: "Claude Pro",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Asisten AI paling cerdas untuk riset, koding, dan menulis.",
     description: "Akses ke semua model Claude termasuk Sonnet 4.6 dan Opus 4.7, jauh di atas batas tier gratis. Termasuk Claude Code, Cowork, Skills, dan MCP untuk workflow developer, ditambah mode Research, Projects tanpa batas, extended thinking, dan integrasi Microsoft 365.",
@@ -21,50 +21,49 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 19.64,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Semua model Claude (Sonnet 4.6 & Opus 4.7)",
-          "Claude Code, Cowork, Skills & MCP",
-          "Research, Projects tanpa batas, extended thinking",
-          "Integrasi Microsoft 365 & voice mode"
-    ],
+      "Semua model Claude (Sonnet 4.6 & Opus 4.7)",
+      "Claude Code, Cowork, Skills & MCP",
+      "Research, Projects tanpa batas, extended thinking",
+      "Integrasi Microsoft 365 & voice mode"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 16,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 326000,
-                "priceIntl": 1847,
-                "priceUsd": 19.64
-          },
-          {
-                "label": "1 Tahun",
-                "price": 3325200,
-                "note": "Hemat ~17%",
-                "priceIntl": 18840,
-                "priceUsd": 200.31
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 326000,
+            "priceIntl": 1847,
+            "priceUsd": 19.64
+      },
+      {
+            "label": "1 Tahun",
+            "price": 3325200,
+            "note": "Hemat ~17%",
+            "priceIntl": 18840,
+            "priceUsd": 200.31
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [2/41] Claude Max 5x (AI Assistant)
+  // [2/41] Claude Max 5x (AI ASSISTANT)
   {
     id: "claude-max-5x",
     name: "Claude Max 5x",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Kapasitas 5x lipat Claude Pro untuk pengguna intensif.",
     description: "Kapasitas pemakaian 5x lipat dibanding Claude Pro dengan prioritas akses saat traffic tinggi. Cocok untuk pengguna harian intensif yang sering kena limit di paket Pro, dengan akses penuh ke Opus 4.7 dan seluruh tooling termasuk Claude Code.",
@@ -75,50 +74,49 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 98.19,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Kapasitas pemakaian 5x lipat Claude Pro",
-          "Prioritas akses saat traffic tinggi",
-          "Cocok untuk pengguna harian intensif",
-          "Akses penuh Opus 4.7 + seluruh tooling"
-    ],
+      "Kapasitas pemakaian 5x lipat Claude Pro",
+      "Prioritas akses saat traffic tinggi",
+      "Cocok untuk pengguna harian intensif",
+      "Akses penuh Opus 4.7 + seluruh tooling"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 17,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 1630000,
-                "priceIntl": 9235,
-                "priceUsd": 98.19
-          },
-          {
-                "label": "1 Tahun",
-                "price": 17604000,
-                "note": "Hemat ~10%",
-                "priceIntl": 99739,
-                "priceUsd": 1060.48
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 1630000,
+            "priceIntl": 9235,
+            "priceUsd": 98.19
+      },
+      {
+            "label": "1 Tahun",
+            "price": 17604000,
+            "note": "Hemat ~10%",
+            "priceIntl": 99739,
+            "priceUsd": 1060.48
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [3/41] Claude Max 20x (AI Assistant)
+  // [3/41] Claude Max 20x (AI ASSISTANT)
   {
     id: "claude-max-20x",
     name: "Claude Max 20x",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Kelas power user — kapasitas 20x lipat Claude Pro.",
     description: "Kapasitas pemakaian 20x lipat dibanding Claude Pro — kelas power user. Ideal untuk menjalankan beberapa instance Claude Code paralel, dengan prioritas tertinggi dan akses penuh seluruh model dan fitur. Disebut deal terbaik di pasar untuk single power user.",
@@ -129,50 +127,49 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 196.39,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Kapasitas pemakaian 20x lipat Claude Pro",
-          "Jalankan beberapa instance Claude Code paralel",
-          "Prioritas tertinggi di antara semua tier",
-          "Akses penuh seluruh model & fitur"
-    ],
+      "Kapasitas pemakaian 20x lipat Claude Pro",
+      "Jalankan beberapa instance Claude Code paralel",
+      "Prioritas tertinggi di antara semua tier",
+      "Akses penuh seluruh model & fitur"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 16,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 3260000,
-                "priceIntl": 18470,
-                "priceUsd": 196.39
-          },
-          {
-                "label": "1 Tahun",
-                "price": 35208000,
-                "note": "Hemat ~10%",
-                "priceIntl": 199479,
-                "priceUsd": 2120.96
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 3260000,
+            "priceIntl": 18470,
+            "priceUsd": 196.39
+      },
+      {
+            "label": "1 Tahun",
+            "price": 35208000,
+            "note": "Hemat ~10%",
+            "priceIntl": 199479,
+            "priceUsd": 2120.96
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [4/41] Google AI Pro (AI Assistant)
+  // [4/41] Google AI Pro (AI ASSISTANT)
   {
     id: "google-ai-pro",
     name: "Google AI Pro",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "Google",
     subCategory: "GOOGLE",
     categoryBadgeText: "Google",
-    durationBadge: "12 BULAN",
+    durationBadge: "12BLN",
     badgeStyle: 'outline',
     tagline: "Gemini 3 Pro dengan integrasi penuh ekosistem Google.",
     description: "Akses penuh Gemini 3 Pro dengan fitur lanjutan seperti Deep Research dan Nano Banana Pro. Kuota lebih tinggi dari tier gratis, integrasi Gmail, Docs, dan Workspace, bonus YouTube Premium Lite, serta storage Google One yang besar. Tersedia dalam paket berlangganan 12 dan 18 bulan.",
@@ -183,99 +180,101 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 212.1,
     priceUnit: "/12 bln",
     brand: "google",
-    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Gemini 3 Pro + Deep Research & Nano Banana Pro",
-          "Integrasi Gmail, Docs & Workspace",
-          "Bonus YouTube Premium Lite",
-          "Storage Google One besar"
-    ],
+      "Gemini 3 Pro + Deep Research & Nano Banana Pro",
+      "Integrasi Gmail, Docs & Workspace",
+      "Bonus YouTube Premium Lite",
+      "Storage Google One besar"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "12 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "12 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "12 Bulan",
-                "price": 3520800,
-                "note": "Hemat ~10%",
-                "priceIntl": 19948,
-                "priceUsd": 212.1
-          },
-          {
-                "label": "18 Bulan",
-                "price": 5040000,
-                "note": "Paling hemat ~14%",
-                "priceIntl": 28555,
-                "priceUsd": 303.61
-          }
-    ],
+      {
+            "label": "12 Bulan",
+            "price": 3520800,
+            "note": "Hemat ~10%",
+            "priceIntl": 19948,
+            "priceUsd": 212.1
+      },
+      {
+            "label": "18 Bulan",
+            "price": 5040000,
+            "note": "Paling hemat ~14%",
+            "priceIntl": 28555,
+            "priceUsd": 303.61
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [5/41] Gemini Pro Private Head (AI Assistant)
+  // [5/41] Gemini Pro Private Head (PROMO)
   {
     id: "google-ai-pro-private-head-18",
     name: "Gemini Pro Private Head",
-    category: "AI Assistant",
+    category: "PROMO",
     vendor: "Google",
     subCategory: "GOOGLE",
-    categoryBadgeText: "Google",
-    durationBadge: "18 BULAN",
+    categoryBadgeText: "BEST SELLER",
+    durationBadge: "18BLN",
     badgeStyle: 'outline',
-    tagline: "Gemini Pro akun private Head dengan masa aktif 18 bulan.",
+    tagline: "Gemini Pro akun private head dengan masa aktif 18 bulan.",
     description: "Paket Gemini Pro untuk penggunaan private Head dengan masa aktif 18 bulan.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 30000,
     priceUsd: 1.81,
+    originalPriceIdr: 90000,
+    originalPriceUsd: 5.42,
+    discountPercent: 67,
     priceUnit: "/18 bln",
     brand: "google",
     inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Gemini Pro",
-          "Akun private Head",
-          "Masa aktif 18 bulan"
-    ],
+      "Gemini Pro",
+      "Akun private Head",
+      "Masa aktif 18 bulan"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "18 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "18 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 4,
     tiers: [
-          {
-                "label": "18 Bulan",
-                "price": 30000,
-                "priceIntl": 170,
-                "priceUsd": 1.81
-          }
-    ],
+      {
+            "label": "18 Bulan",
+            "price": 30000,
+            "priceIntl": 170,
+            "priceUsd": 1.81
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [6/41] Google AI Ultra (AI Assistant)
+  // [6/41] Google AI Ultra (AI ASSISTANT)
   {
     id: "google-ai-ultra",
     name: "Google AI Ultra",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "Google",
     subCategory: "GOOGLE",
     categoryBadgeText: "Google",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
-    tagline: "Limit tertinggi Gemini + Veo, Deep Think, dan agentic tools.",
+    tagline: "Limit tertinggi Gemini + Veo, Deep Think dan agentic tools.",
     description: "Limit pemakaian 5x lebih tinggi dari AI Pro (hingga 20x di tier teratas). Akses awal fitur canggih: Deep Think, Gemini Spark, Veo untuk video generation, dan Flow. Termasuk storage 20 TB, YouTube Premium Lite, dan agentic tools seperti Project Mariner.",
     isPrivate: true,
     rating: 4.9,
@@ -284,52 +283,51 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 98.13,
     priceUnit: "/bln",
     brand: "google",
-    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     features: [
-          "Limit 5x–20x lebih tinggi dari AI Pro",
-          "Deep Think, Gemini Spark, Veo & Flow",
-          "Storage 20 TB + YouTube Premium Lite",
-          "Agentic tools (Project Mariner / Agent Mode)"
-    ],
+      "Limit 5x–20x lebih tinggi dari AI Pro",
+      "Deep Think, Gemini Spark, Veo & Flow",
+      "Storage 20 TB + YouTube Premium Lite",
+      "Agentic tools (Project Mariner / Agent Mode)"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 13,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 1629000,
-                "priceIntl": 9229,
-                "priceUsd": 98.13
-          },
-          {
-                "label": "1 Tahun",
-                "price": 17593200,
-                "note": "Hemat ~10%",
-                "priceIntl": 99678,
-                "priceUsd": 1059.83
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 1629000,
+            "priceIntl": 9229,
+            "priceUsd": 98.13
+      },
+      {
+            "label": "1 Tahun",
+            "price": 17593200,
+            "note": "Hemat ~10%",
+            "priceIntl": 99678,
+            "priceUsd": 1059.83
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [7/41] ChatGPT Plus (AI Assistant)
+  // [7/41] ChatGPT Plus (AI ASSISTANT)
   {
     id: "chatgpt-plus",
     name: "ChatGPT Plus",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
-    tagline: "Akses GPT-5.5 dengan limit tinggi, Sora, dan Agent Mode.",
+    tagline: "Akses GPT-5.5 dengan limit tinggi Sora, dan Agent Mode.",
     description: "Akses GPT-5.5 (model flagship default) dengan limit mingguan tinggi dan bebas iklan. Termasuk Deep Research (10 run/bulan), Sora untuk video, Codex, Agent Mode, image generation 2.0, advanced voice mode, Custom GPTs, dan context window besar (~320 halaman teks).",
     isPrivate: true,
     rating: 4.8,
@@ -338,50 +336,49 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 19.64,
     priceUnit: "/bln",
     brand: "chatgpt",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "GPT-5.5 flagship, limit mingguan tinggi, bebas iklan",
-          "Deep Research, Sora (video), Codex & Agent Mode",
-          "Image generation 2.0 + advanced voice mode",
-          "Context window ~320 halaman per percakapan"
-    ],
+      "GPT-5.5 flagship, limit mingguan tinggi, bebas iklan",
+      "Deep Research, Sora (video), Codex & Agent Mode",
+      "Image generation 2.0 + advanced voice mode",
+      "Context window ~320 halaman per percakapan"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 4,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 326000,
-                "priceIntl": 1847,
-                "priceUsd": 19.64
-          },
-          {
-                "label": "1 Tahun",
-                "price": 3520800,
-                "note": "Hemat ~10%",
-                "priceIntl": 19948,
-                "priceUsd": 212.1
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 326000,
+            "priceIntl": 1847,
+            "priceUsd": 19.64
+      },
+      {
+            "label": "1 Tahun",
+            "price": 3520800,
+            "note": "Hemat ~10%",
+            "priceIntl": 19948,
+            "priceUsd": 212.1
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [8/41] ChatGPT Pro (AI Assistant)
+  // [8/41] ChatGPT Pro (AI ASSISTANT)
   {
     id: "chatgpt-pro",
     name: "ChatGPT Pro",
-    category: "AI Assistant",
+    category: "AI ASSISTANT",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "GPT-5.5 Pro untuk pekerjaan profesional paling kompleks.",
     description: "Akses penuh GPT-5.5 Pro — mode komputasi maksimal untuk jawaban paling andal pada tugas kompleks. Termasuk akses tanpa batas (sesuai kebijakan wajar) ke seluruh model reasoning, mode suara lanjutan, Deep Research, Sora untuk video, dan Operator/Agent Mode. Paket bulanan resmi $200/bln.",
@@ -392,39 +389,38 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 196.39,
     priceUnit: "/bln",
     brand: "chatgpt",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "GPT-5.5 Pro — mode komputasi maksimal",
-          "Akses tanpa batas seluruh model reasoning",
-          "Deep Research, Sora (video) & Agent Mode",
-          "Mode suara lanjutan tanpa batas"
-    ],
+      "GPT-5.5 Pro — mode komputasi maksimal",
+      "Akses tanpa batas seluruh model reasoning",
+      "Deep Research, Sora (video) & Agent Mode",
+      "Mode suara lanjutan tanpa batas"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 13,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 3260000,
-                "priceIntl": 18470,
-                "priceUsd": 196.39
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 3260000,
+            "priceIntl": 18470,
+            "priceUsd": 196.39
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [9/41] Kiro AI (Developer)
+  // [9/41] Kiro AI (DEVELOPER)
   {
     id: "kiro-ai",
     name: "Kiro AI",
-    category: "Developer",
+    category: "DEVELOPER",
     vendor: "Kiro",
     subCategory: "KIRO",
     categoryBadgeText: "Kiro",
@@ -439,52 +435,51 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 19.64,
     priceUnit: "/bln",
     brand: "kiro",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "Spec-driven workflow — rigor engineering untuk AI coding",
-          "Agent hooks: otomatisasi test, docs & scan",
-          "Pay-as-you-go $0.04/kredit, kerja tak berhenti",
-          "Akses penuh Opus 4.8"
-    ],
+      "Spec-driven workflow — rigor engineering untuk AI coding",
+      "Agent hooks: otomatisasi test, docs & scan",
+      "Pay-as-you-go $0.04/kredit, kerja tak berhenti",
+      "Akses penuh Opus 4.8"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "PRO — 1.000 KREDIT",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "PRO — 1.000 KREDIT",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 15,
     tiers: [
-          {
-                "label": "Pro — 1.000 kredit",
-                "price": 326000,
-                "priceIntl": 1847,
-                "priceUsd": 19.64
-          },
-          {
-                "label": "Pro+ — 2.000 kredit",
-                "price": 652000,
-                "priceIntl": 3694,
-                "priceUsd": 39.28
-          },
-          {
-                "label": "Power — 10.000 kredit",
-                "price": 3260000,
-                "note": "Power user",
-                "priceIntl": 18470,
-                "priceUsd": 196.39
-          }
-    ],
+      {
+            "label": "Pro — 1.000 kredit",
+            "price": 326000,
+            "priceIntl": 1847,
+            "priceUsd": 19.64
+      },
+      {
+            "label": "Pro+ — 2.000 kredit",
+            "price": 652000,
+            "priceIntl": 3694,
+            "priceUsd": 39.28
+      },
+      {
+            "label": "Power — 10.000 kredit",
+            "price": 3260000,
+            "note": "Power user",
+            "priceIntl": 18470,
+            "priceUsd": 196.39
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [10/41] Cursor (Developer)
+  // [10/41] Cursor (DEVELOPER)
   {
     id: "cursor",
     name: "Cursor",
-    category: "Developer",
+    category: "DEVELOPER",
     vendor: "Anysphere",
     subCategory: "ANYSPHERE",
     categoryBadgeText: "Anysphere",
@@ -499,53 +494,52 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 19.64,
     priceUnit: "/bln",
     brand: "cursor",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "Tab completion super cepat & Auto mode tanpa batas",
-          "Agent mode untuk tugas lintas-file otomatis",
-          "Akses model frontier (Claude, GPT, Gemini)",
-          "Kredit pemakaian model premium sesuai paket"
-    ],
+      "Tab completion super cepat & Auto mode tanpa batas",
+      "Agent mode untuk tugas lintas-file otomatis",
+      "Akses model frontier (Claude, GPT, Gemini)",
+      "Kredit pemakaian model premium sesuai paket"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "PRO",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "PRO",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 18,
     tiers: [
-          {
-                "label": "Pro",
-                "price": 326000,
-                "priceIntl": 1847,
-                "priceUsd": 19.64
-          },
-          {
-                "label": "Pro+",
-                "price": 978000,
-                "note": "Kredit 3x Pro",
-                "priceIntl": 5541,
-                "priceUsd": 58.92
-          },
-          {
-                "label": "Ultra",
-                "price": 3260000,
-                "note": "Multiplier 20x",
-                "priceIntl": 18470,
-                "priceUsd": 196.39
-          }
-    ],
+      {
+            "label": "Pro",
+            "price": 326000,
+            "priceIntl": 1847,
+            "priceUsd": 19.64
+      },
+      {
+            "label": "Pro+",
+            "price": 978000,
+            "note": "Kredit 3x Pro",
+            "priceIntl": 5541,
+            "priceUsd": 58.92
+      },
+      {
+            "label": "Ultra",
+            "price": 3260000,
+            "note": "Multiplier 20x",
+            "priceIntl": 18470,
+            "priceUsd": 196.39
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [11/41] Qoder (Developer)
+  // [11/41] Qoder (DEVELOPER)
   {
     id: "qoder",
     name: "Qoder",
-    category: "Developer",
+    category: "DEVELOPER",
     vendor: "Alibaba",
     subCategory: "ALIBABA",
     categoryBadgeText: "Alibaba",
@@ -560,60 +554,59 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 19.64,
     priceUnit: "/bln",
     brand: "qoder",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "Quest Mode — delegasi tugas otonom",
-          "Repo Wiki — dokumentasi otomatis",
-          "Completion & edit tanpa batas",
-          "Kredit chat & agent sesuai paket"
-    ],
+      "Quest Mode — delegasi tugas otonom",
+      "Repo Wiki — dokumentasi otomatis",
+      "Completion & edit tanpa batas",
+      "Kredit chat & agent sesuai paket"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "PRO",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "PRO",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "Pro",
-                "price": 326000,
-                "note": "2.000 kredit",
-                "priceIntl": 1847,
-                "priceUsd": 19.64
-          },
-          {
-                "label": "Pro+",
-                "price": 978000,
-                "note": "Kuota lebih besar",
-                "priceIntl": 5541,
-                "priceUsd": 58.92
-          },
-          {
-                "label": "Ultra",
-                "price": 3260000,
-                "note": "20.000 kredit",
-                "priceIntl": 18470,
-                "priceUsd": 196.39
-          }
-    ],
+      {
+            "label": "Pro",
+            "price": 326000,
+            "note": "2.000 kredit",
+            "priceIntl": 1847,
+            "priceUsd": 19.64
+      },
+      {
+            "label": "Pro+",
+            "price": 978000,
+            "note": "Kuota lebih besar",
+            "priceIntl": 5541,
+            "priceUsd": 58.92
+      },
+      {
+            "label": "Ultra",
+            "price": 3260000,
+            "note": "20.000 kredit",
+            "priceIntl": 18470,
+            "priceUsd": 196.39
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [12/41] API Key DeepSeek (API)
+  // [12/41] API Key DeepSeek (DEVELOPER)
   {
     id: "api-deepseek",
     name: "API Key DeepSeek",
-    category: "API",
+    category: "DEVELOPER",
     vendor: "DeepSeek",
     subCategory: "DEEPSEEK",
     categoryBadgeText: "DeepSeek",
-    durationBadge: "1.000 REQUEST",
+    durationBadge: "PAKET",
     badgeStyle: 'outline',
-    tagline: "Bayar per request — API termurah, ikut diskon off-peak DeepSeek.",
+    tagline: "API Key DeepSeek V3 & R1 dengan saldo resmi.",
     description: "API key DeepSeek dengan tarif per request, bukan langganan mahal. Salah satu API termurah di pasar dan otomatis mengikuti diskon off-peak DeepSeek (hemat 50–75% di jam tertentu). Context window 1M token, mode thinking & non-thinking, plus context caching otomatis yang menekan biaya tiap request.",
     isPrivate: true,
     rating: 4.7,
@@ -622,59 +615,58 @@ export const ALL_PRODUCTS: Product[] = [
     priceUsd: 1.51,
     priceUnit: "/paket",
     brand: "deepseek",
-    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     features: [
-          "Tarif per request — mulai puluhan ribu rupiah",
-          "Ikut diskon off-peak DeepSeek hemat 50–75%",
-          "Context caching otomatis tekan biaya",
-          "Context window 1M token, mode thinking & non-thinking"
-    ],
+      "Tarif per request — mulai puluhan ribu rupiah",
+      "Ikut diskon off-peak DeepSeek hemat 50–75%",
+      "Context caching otomatis tekan biaya",
+      "Context window 1M token, mode thinking & non-thinking"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1.000 REQUEST",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1.000 REQUEST",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1.000 request",
-                "price": 25000,
-                "priceIntl": 142,
-                "priceUsd": 1.51
-          },
-          {
-                "label": "5.000 request",
-                "price": 110000,
-                "note": "Populer",
-                "priceIntl": 623,
-                "priceUsd": 6.63
-          },
-          {
-                "label": "10.000 request",
-                "price": 200000,
-                "note": "Hemat",
-                "priceIntl": 1133,
-                "priceUsd": 12.05
-          }
-    ],
+      {
+            "label": "1.000 request",
+            "price": 25000,
+            "priceIntl": 142,
+            "priceUsd": 1.51
+      },
+      {
+            "label": "5.000 request",
+            "price": 110000,
+            "note": "Populer",
+            "priceIntl": 623,
+            "priceUsd": 6.63
+      },
+      {
+            "label": "10.000 request",
+            "price": 200000,
+            "note": "Hemat",
+            "priceIntl": 1133,
+            "priceUsd": 12.05
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [13/41] API Key OpenAI (API)
+  // [13/41] API Key OpenAI (DEVELOPER)
   {
     id: "api-openai",
     name: "API Key OpenAI",
-    category: "API",
+    category: "DEVELOPER",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "1.000 REQUEST",
+    durationBadge: "PAKET",
     badgeStyle: 'outline',
-    tagline: "Bayar per request — hemat dengan cached input & Batch API OpenAI.",
+    tagline: "API Key OpenAI untuk GPT-4o, o1, dan Sora.",
     description: "API key OpenAI dengan tarif per request, bukan langganan mahal. Otomatis mengikuti diskon platform OpenAI: cached input hemat hingga 90% dan Batch API hemat 50%. Ladder model lengkap dari GPT-5.4 Nano hingga GPT-5.5 Pro untuk fleksibel routing, dengan context window hingga 1.05M token.",
     isPrivate: true,
     rating: 4.8,
@@ -685,54 +677,54 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "chatgpt",
     flashSaleStockPercent: 88,
     features: [
-          "Tarif per request — bayar sesuai pemakaian",
-          "Cached input diskon hingga 90% (ikut platform)",
-          "Batch API hemat 50% input & output",
-          "Ladder model GPT-5.4 Nano → GPT-5.5 Pro"
-    ],
+      "Tarif per request — bayar sesuai pemakaian",
+      "Cached input diskon hingga 90% (ikut platform)",
+      "Batch API hemat 50% input & output",
+      "Ladder model GPT-5.4 Nano → GPT-5.5 Pro"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1.000 REQUEST",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1.000 REQUEST",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1.000 request",
-                "price": 45000,
-                "priceIntl": 255,
-                "priceUsd": 2.71
-          },
-          {
-                "label": "5.000 request",
-                "price": 200000,
-                "note": "Populer",
-                "priceIntl": 1133,
-                "priceUsd": 12.05
-          },
-          {
-                "label": "10.000 request",
-                "price": 380000,
-                "note": "Hemat",
-                "priceIntl": 2153,
-                "priceUsd": 22.89
-          }
-    ],
+      {
+            "label": "1.000 request",
+            "price": 45000,
+            "priceIntl": 255,
+            "priceUsd": 2.71
+      },
+      {
+            "label": "5.000 request",
+            "price": 200000,
+            "note": "Populer",
+            "priceIntl": 1133,
+            "priceUsd": 12.05
+      },
+      {
+            "label": "10.000 request",
+            "price": 380000,
+            "note": "Hemat",
+            "priceIntl": 2153,
+            "priceUsd": 22.89
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [14/41] Leonardo AI Pro (AI Image)
+  // [14/41] Leonardo AI Pro (AI IMAGE)
   {
     id: "leonardo-ai-pro",
     name: "Leonardo AI Pro",
-    category: "AI Image",
+    category: "AI IMAGE",
     vendor: "Leonardo",
     subCategory: "LEONARDO",
     categoryBadgeText: "Leonardo",
-    durationBadge: "ARTISAN — 1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Image generation kelas pro + akses Seedance 2.0.",
     description: "Tier Artisan Leonardo AI (umumnya disebut Pro) dengan 25.000 kredit. AI image generation kelas pro: Phoenix, PhotoReal v2, Alchemy Refiner tanpa biaya per-use, akses model video pihak ketiga termasuk Seedance, Veo 3, Sora 2, dan Kling, plus Consistent Character Engine, LoRA training, dan Unified Canvas.",
@@ -745,50 +737,50 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "leonardo",
     flashSaleStockPercent: 88,
     features: [
-          "Phoenix, PhotoReal v2 & Alchemy Refiner",
-          "Akses Seedance, Veo 3, Sora 2 & Kling",
-          "Consistent Character Engine + LoRA training",
-          "Unified Canvas: inpainting & outpainting"
-    ],
+      "Phoenix, PhotoReal v2 & Alchemy Refiner",
+      "Akses Seedance, Veo 3, Sora 2 & Kling",
+      "Consistent Character Engine + LoRA training",
+      "Unified Canvas: inpainting & outpainting"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "ARTISAN — 1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "ARTISAN — 1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 13,
     tiers: [
-          {
-                "label": "Artisan — 1 Bulan",
-                "price": 489000,
-                "priceIntl": 2771,
-                "priceUsd": 29.46
-          },
-          {
-                "label": "Artisan — Tahunan",
-                "price": 391000,
-                "note": "Per bln, hemat 20%",
-                "priceIntl": 2215,
-                "priceUsd": 23.55
-          },
-          {
-                "label": "Maestro — 1 Bulan",
-                "price": 978000,
-                "note": "60.000 kredit",
-                "priceIntl": 5541,
-                "priceUsd": 58.92
-          }
-    ],
+      {
+            "label": "Artisan — 1 Bulan",
+            "price": 489000,
+            "priceIntl": 2771,
+            "priceUsd": 29.46
+      },
+      {
+            "label": "Artisan — Tahunan",
+            "price": 391000,
+            "note": "Per bln, hemat 20%",
+            "priceIntl": 2215,
+            "priceUsd": 23.55
+      },
+      {
+            "label": "Maestro — 1 Bulan",
+            "price": 978000,
+            "note": "60.000 kredit",
+            "priceIntl": 5541,
+            "priceUsd": 58.92
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [15/41] CapCut Pro (Entertainment)
+  // [15/41] CapCut Pro (HIBURAN)
   {
     id: "capcut-pro",
     name: "CapCut Pro",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "ByteDance",
     subCategory: "BYTEDANCE",
     categoryBadgeText: "ByteDance",
@@ -797,7 +789,7 @@ export const ALL_PRODUCTS: Product[] = [
     tagline: "Edit video tanpa watermark dengan seluruh fitur Pro.",
     description: "CapCut Pro untuk editing video, template premium, efek, filter, dan ekspor tanpa watermark. Pilih paket 7 hari atau 30 hari sesuai kebutuhan.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 11000,
     priceUsd: 0.66,
@@ -805,50 +797,50 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "capcut",
     flashSaleStockPercent: 88,
     features: [
-          "Seluruh fitur CapCut Pro",
-          "Template dan efek premium",
-          "Ekspor tanpa watermark"
-    ],
+      "Seluruh fitur CapCut Pro",
+      "Template dan efek premium",
+      "Ekspor tanpa watermark"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "7 HARI",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "7 HARI",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "7 Hari",
-                "price": 11000,
-                "priceIntl": 62,
-                "priceUsd": 0.66
-          },
-          {
-                "label": "30 Hari",
-                "price": 351000,
-                "priceIntl": 1989,
-                "priceUsd": 21.14
-          }
-    ],
+      {
+            "label": "7 Hari",
+            "price": 11000,
+            "priceIntl": 62,
+            "priceUsd": 0.66
+      },
+      {
+            "label": "30 Hari",
+            "price": 351000,
+            "priceIntl": 1989,
+            "priceUsd": 21.14
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [16/41] Spotify Premium (Entertainment)
+  // [16/41] Spotify Premium (HIBURAN)
   {
     id: "spotify-premium",
     name: "Spotify Premium",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "Spotify",
     subCategory: "SPOTIFY",
     categoryBadgeText: "Spotify",
-    durationBadge: "3 BULAN",
+    durationBadge: "3BLN",
     badgeStyle: 'outline',
     tagline: "Dengarkan musik tanpa iklan dan bisa diputar offline.",
     description: "Spotify Premium dengan pemutaran tanpa iklan, kualitas audio tinggi, skip tanpa batas, dan download lagu untuk didengarkan offline.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 20000,
     priceUsd: 1.2,
@@ -856,41 +848,41 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "spotify",
     flashSaleStockPercent: 88,
     features: [
-          "Musik tanpa iklan",
-          "Download dan putar offline",
-          "Kualitas audio tinggi"
-    ],
+      "Musik tanpa iklan",
+      "Download dan putar offline",
+      "Kualitas audio tinggi"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "3 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "3 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "3 Bulan",
-                "price": 20000,
-                "priceIntl": 113,
-                "priceUsd": 1.2
-          },
-          {
-                "label": "1 Tahun",
-                "price": 123000,
-                "priceIntl": 697,
-                "priceUsd": 7.41
-          }
-    ],
+      {
+            "label": "3 Bulan",
+            "price": 20000,
+            "priceIntl": 113,
+            "priceUsd": 1.2
+      },
+      {
+            "label": "1 Tahun",
+            "price": 123000,
+            "priceIntl": 697,
+            "priceUsd": 7.41
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [17/41] Netflix Premium 4K (Entertainment)
+  // [17/41] Netflix Premium 4K (HIBURAN)
   {
     id: "netflix-premium-4k",
     name: "Netflix Premium 4K",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "Netflix",
     subCategory: "NETFLIX",
     categoryBadgeText: "Netflix",
@@ -899,7 +891,7 @@ export const ALL_PRODUCTS: Product[] = [
     tagline: "Streaming film dan serial Netflix hingga kualitas 4K.",
     description: "Netflix Premium 4K tersedia dalam pilihan profil private atau akses sharing. Pilih paket yang sesuai pada halaman produk.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 35000,
     priceUsd: 2.11,
@@ -907,50 +899,50 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "netflix",
     flashSaleStockPercent: 88,
     features: [
-          "Kualitas hingga Ultra HD 4K",
-          "Film dan serial Netflix",
-          "Pilihan private atau sharing"
-    ],
+      "Kualitas hingga Ultra HD 4K",
+      "Film dan serial Netflix",
+      "Pilihan private atau sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 PROFIL PRIVATE",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 PROFIL PRIVATE",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 4,
     tiers: [
-          {
-                "label": "1 Profil Private",
-                "price": 35000,
-                "priceIntl": 198,
-                "priceUsd": 2.11
-          },
-          {
-                "label": "Sharing",
-                "price": 8200,
-                "priceIntl": 46,
-                "priceUsd": 0.49
-          }
-    ],
+      {
+            "label": "1 Profil Private",
+            "price": 35000,
+            "priceIntl": 198,
+            "priceUsd": 2.11
+      },
+      {
+            "label": "Sharing",
+            "price": 8200,
+            "priceIntl": 46,
+            "priceUsd": 0.49
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [18/41] iCloud 1TB (Cloud)
+  // [18/41] iCloud 1TB (CLOUD STORAGE)
   {
     id: "icloud-1tb",
     name: "iCloud 1TB",
-    category: "Cloud",
+    category: "CLOUD STORAGE",
     vendor: "Apple",
     subCategory: "APPLE",
     categoryBadgeText: "Apple",
-    durationBadge: "1 TAHUN",
+    durationBadge: "1THN",
     badgeStyle: 'outline',
     tagline: "Penyimpanan cloud 1 TB untuk satu tahun.",
     description: "Kapasitas iCloud 1 TB selama satu tahun untuk menyimpan foto, video, dokumen, dan backup perangkat Apple.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 320000,
     priceUsd: 19.28,
@@ -958,44 +950,44 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "apple",
     flashSaleStockPercent: 88,
     features: [
-          "Kapasitas 1 TB",
-          "Masa aktif 1 tahun",
-          "Backup dan sinkronisasi perangkat"
-    ],
+      "Kapasitas 1 TB",
+      "Masa aktif 1 tahun",
+      "Backup dan sinkronisasi perangkat"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 TAHUN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 TAHUN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 18,
     tiers: [
-          {
-                "label": "1 Tahun",
-                "price": 320000,
-                "priceIntl": 1813,
-                "priceUsd": 19.28
-          }
-    ],
+      {
+            "label": "1 Tahun",
+            "price": 320000,
+            "priceIntl": 1813,
+            "priceUsd": 19.28
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [19/41] Viu Premium (Entertainment)
+  // [19/41] Viu Premium (HIBURAN)
   {
     id: "viu-premium",
     name: "Viu Premium",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "Viu",
     subCategory: "VIU",
     categoryBadgeText: "Viu",
-    durationBadge: "1 TAHUN",
+    durationBadge: "1THN",
     badgeStyle: 'outline',
     tagline: "Nonton drama Asia favorit tanpa gangguan iklan.",
     description: "Viu Premium satu tahun untuk menikmati drama Korea, anime, dan tayangan Asia dengan akses premium.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 25000,
     priceUsd: 1.51,
@@ -1003,35 +995,35 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "viu",
     flashSaleStockPercent: 88,
     features: [
-          "Masa aktif 1 tahun",
-          "Konten premium Viu",
-          "Tayangan drama dan hiburan Asia"
-    ],
+      "Masa aktif 1 tahun",
+      "Konten premium Viu",
+      "Tayangan drama dan hiburan Asia"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 TAHUN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 TAHUN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 2,
     tiers: [
-          {
-                "label": "1 Tahun",
-                "price": 25000,
-                "priceIntl": 142,
-                "priceUsd": 1.51
-          }
-    ],
+      {
+            "label": "1 Tahun",
+            "price": 25000,
+            "priceIntl": 142,
+            "priceUsd": 1.51
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [20/41] Prime Video (Entertainment)
+  // [20/41] Prime Video (HIBURAN)
   {
     id: "prime-video",
     name: "Prime Video",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "Amazon",
     subCategory: "AMAZON",
     categoryBadgeText: "Amazon",
@@ -1040,7 +1032,7 @@ export const ALL_PRODUCTS: Product[] = [
     tagline: "Streaming film dan serial Amazon Prime Video.",
     description: "Akses Prime Video untuk menikmati film, serial original Amazon, dan berbagai tayangan populer dalam pilihan 30 hari atau satu tahun.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 23000,
     priceUsd: 1.39,
@@ -1048,50 +1040,50 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "amazon",
     flashSaleStockPercent: 88,
     features: [
-          "Film dan serial Prime Video",
-          "Amazon Originals",
-          "Pilihan 30 hari atau 1 tahun"
-    ],
+      "Film dan serial Prime Video",
+      "Amazon Originals",
+      "Pilihan 30 hari atau 1 tahun"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "30 HARI",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "30 HARI",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "30 Hari",
-                "price": 23000,
-                "priceIntl": 130,
-                "priceUsd": 1.39
-          },
-          {
-                "label": "1 Tahun",
-                "price": 52000,
-                "priceIntl": 295,
-                "priceUsd": 3.13
-          }
-    ],
+      {
+            "label": "30 Hari",
+            "price": 23000,
+            "priceIntl": 130,
+            "priceUsd": 1.39
+      },
+      {
+            "label": "1 Tahun",
+            "price": 52000,
+            "priceIntl": 295,
+            "priceUsd": 3.13
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [21/41] Alight Motion Pro (Creative)
+  // [21/41] Alight Motion Pro (KREATIF)
   {
     id: "alight-motion-pro",
     name: "Alight Motion Pro",
-    category: "Creative",
+    category: "KREATIF",
     vendor: "Alight Creative",
     subCategory: "ALIGHT CREATIVE",
     categoryBadgeText: "Alight Creative",
-    durationBadge: "1 TAHUN",
+    durationBadge: "1THN",
     badgeStyle: 'outline',
     tagline: "Motion graphics dan video editing versi Pro.",
     description: "Alight Motion Pro satu tahun dengan fitur motion graphics, visual effects, keyframe animation, dan ekspor tanpa watermark.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 5000,
     priceUsd: 0.3,
@@ -1099,35 +1091,35 @@ export const ALL_PRODUCTS: Product[] = [
     brand: "alight",
     flashSaleStockPercent: 88,
     features: [
-          "Masa aktif 1 tahun",
-          "Fitur motion graphics Pro",
-          "Ekspor tanpa watermark"
-    ],
+      "Masa aktif 1 tahun",
+      "Fitur motion graphics Pro",
+      "Ekspor tanpa watermark"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 TAHUN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 TAHUN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "1 Tahun",
-                "price": 5000,
-                "priceIntl": 28,
-                "priceUsd": 0.3
-          }
-    ],
+      {
+            "label": "1 Tahun",
+            "price": 5000,
+            "priceIntl": 28,
+            "priceUsd": 0.3
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [22/41] YouTube Premium (Entertainment)
+  // [22/41] YouTube Premium (HIBURAN)
   {
     id: "youtube-premium",
     name: "YouTube Premium",
-    category: "Entertainment",
+    category: "HIBURAN",
     vendor: "Google",
     subCategory: "GOOGLE",
     categoryBadgeText: "Google",
@@ -1136,53 +1128,53 @@ export const ALL_PRODUCTS: Product[] = [
     tagline: "YouTube tanpa iklan, background play, dan download offline.",
     description: "YouTube Premium dengan video tanpa iklan, background play, download offline, dan akses YouTube Music Premium.",
     isPrivate: true,
-    rating: 4.9,
+    rating: 0,
     soldCount: 240,
     priceIdr: 10000,
     priceUsd: 0.6,
     priceUnit: "/30 hari",
-    brand: "google",
+    brand: "youtube",
     flashSaleStockPercent: 88,
     features: [
-          "YouTube tanpa iklan",
-          "Background play dan download offline",
-          "YouTube Music Premium"
-    ],
+      "YouTube tanpa iklan",
+      "Background play dan download offline",
+      "YouTube Music Premium"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "30 HARI",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "30 HARI",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
-    availableStock: 50,
+    availableStock: 5,
     tiers: [
-          {
-                "label": "30 Hari",
-                "price": 10000,
-                "priceIntl": 57,
-                "priceUsd": 0.6
-          },
-          {
-                "label": "1 Tahun",
-                "price": 58000,
-                "priceIntl": 329,
-                "priceUsd": 3.49
-          }
-    ],
+      {
+            "label": "30 Hari",
+            "price": 10000,
+            "priceIntl": 57,
+            "priceUsd": 0.6
+      },
+      {
+            "label": "1 Tahun",
+            "price": 58000,
+            "priceIntl": 329,
+            "priceUsd": 3.49
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [23/41] Gemini Pro (Promo)
+  // [23/41] Gemini Pro (PROMO)
   {
     id: "google-ai-pro-promo-18",
     name: "Gemini Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Google",
     subCategory: "GOOGLE",
     categoryBadgeText: "Google",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Gemini Pro private untuk pemakaian 1 bulan.",
     description: "Gemini Pro akun private dengan masa aktif 1 bulan.",
@@ -1196,143 +1188,143 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "google",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 4.82,
     features: [
-          "Gemini Pro penuh",
-          "Masa aktif 1 bulan",
-          "Akun private no sharing"
-    ],
+      "Gemini Pro penuh",
+      "Masa aktif 1 bulan",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 80000,
-                "priceIntl": 453,
-                "priceUsd": 4.82
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 80000,
+            "priceIntl": 453,
+            "priceUsd": 4.82
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [24/41] Gemini Ultra (Promo)
+  // [24/41] Gemini Ultra 6 Month (PROMO)
   {
     id: "google-ai-ultra-promo",
-    name: "Gemini Ultra",
-    category: "Promo",
+    name: "Gemini Ultra 6 Month",
+    category: "PROMO",
     vendor: "Google",
     subCategory: "GOOGLE",
     categoryBadgeText: "Google",
-    durationBadge: "1 BULAN",
+    durationBadge: "6BLN",
     badgeStyle: 'outline',
-    tagline: "Promo spesial Gemini Ultra — model tertinggi Google.",
+    tagline: "Promos spesial Gemini Ultra — model terunggul Google.",
     description: undefined,
     isPrivate: true,
     rating: 4.9,
     soldCount: 240,
     priceIdr: 250000,
     priceUsd: 15.06,
-    originalPriceIdr: 757576,
-    originalPriceUsd: 45.64,
-    discountPercent: 67,
+    originalPriceIdr: 9600100,
+    originalPriceUsd: 578.32,
+    discountPercent: 97,
     priceUnit: "/bln",
     brand: "google",
-    inFlashSaleBatch: 2,
+    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 15.06,
     features: [
-          "Gemini 3 Ultra + Deep Think",
-          "Veo & alat kreatif",
-          "Akun private no sharing"
-    ],
+      "Gemini 3 Ultra + Deep Think",
+      "Veo & alat kreatif",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 2,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [25/41] ChatGPT Plus (Promo)
+  // [25/41] ChatGPT Plus (PROMO)
   {
     id: "chatgpt-plus-promo",
     name: "ChatGPT Plus",
-    category: "Promo",
+    category: "PROMO",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
-    tagline: "Promo spesial ChatGPT Plus — termurah.",
+    tagline: "Promos spesial ChatGPT Plus — hemat hingga 89%.",
     description: undefined,
     isPrivate: true,
     rating: 4.9,
     soldCount: 240,
-    priceIdr: 30000,
-    priceUsd: 1.81,
-    originalPriceIdr: 90909,
-    originalPriceUsd: 5.48,
-    discountPercent: 67,
+    priceIdr: 35000,
+    priceUsd: 2.11,
+    originalPriceIdr: 326000,
+    originalPriceUsd: 19.64,
+    discountPercent: 89,
     priceUnit: "/bln",
     brand: "chatgpt",
     inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 1.81,
     features: [
-          "GPT-5.x + reasoning",
-          "Akses penuh fitur Plus",
-          "Akun private no sharing"
-    ],
+      "GPT-5.x + reasoning",
+      "Akses penuh fitur Plus",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 0,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 30000,
-                "priceIntl": 170,
-                "priceUsd": 1.81
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 30000,
+            "priceIntl": 170,
+            "priceUsd": 1.81
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [26/41] ChatGPT Pro (Promo)
+  // [26/41] ChatGPT Pro (PROMO)
   {
     id: "chatgpt-pro-promo",
     name: "ChatGPT Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial ChatGPT Pro — mode komputasi maksimal.",
     description: undefined,
@@ -1350,139 +1342,139 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 4.82,
     features: [
-          "GPT-5.5 Pro penuh",
-          "Akses tanpa batas wajar",
-          "Akun private no sharing"
-    ],
+      "GPT-5.5 Pro penuh",
+      "Akses tanpa batas wajar",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 80000,
-                "priceIntl": 453,
-                "priceUsd": 4.82
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 80000,
+            "priceIntl": 453,
+            "priceUsd": 4.82
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [27/41] Claude Pro (Promo)
+  // [27/41] Claude Pro (PROMO)
   {
     id: "claude-pro-promo",
     name: "Claude Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
-    tagline: "Promo spesial Claude Pro — hemat banyak.",
+    tagline: "Promos spesial Claude Pro — hemat banyak.",
     description: undefined,
     isPrivate: true,
     rating: 4.9,
     soldCount: 240,
     priceIdr: 80000,
     priceUsd: 4.82,
-    originalPriceIdr: 242424,
-    originalPriceUsd: 14.6,
-    discountPercent: 67,
+    originalPriceIdr: 326000,
+    originalPriceUsd: 19.64,
+    discountPercent: 75,
     priceUnit: "/bln",
     brand: "claude",
     inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 4.82,
     features: [
-          "Semua model Claude",
-          "Claude Code & Projects",
-          "Akun private no sharing"
-    ],
+      "Semua model Claude",
+      "Claude Code & Projects",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 3,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 80000,
-                "priceIntl": 453,
-                "priceUsd": 4.82
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 80000,
+            "priceIntl": 453,
+            "priceUsd": 4.82
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [28/41] Claude Max 5x (Promo)
+  // [28/41] Claude Max 5x (PROMO)
   {
     id: "claude-max-5x-promo",
     name: "Claude Max 5x",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
-    tagline: "Promo spesial Claude Max 5x — kapasitas 5×.",
+    tagline: "Promos spesial Claude Max 5x — kapasitas 5x.",
     description: undefined,
     isPrivate: true,
     rating: 4.9,
     soldCount: 240,
-    priceIdr: 250000,
-    priceUsd: 15.06,
-    originalPriceIdr: 757576,
-    originalPriceUsd: 45.64,
-    discountPercent: 67,
+    priceIdr: 251000,
+    priceUsd: 15.12,
+    originalPriceIdr: 1630000,
+    originalPriceUsd: 98.19,
+    discountPercent: 85,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 2,
+    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 15.06,
     features: [
-          "Limit 5× Claude Pro",
-          "Untuk pemakaian intensif",
-          "Akun private no sharing"
-    ],
+      "Limit 5× Claude Pro",
+      "Untuk pemakaian intensif",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 13,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [29/41] Claude Max 20x (Promo)
+  // [29/41] Claude Max 20x (PROMO)
   {
     id: "claude-max-20x-promo",
     name: "Claude Max 20x",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Claude Max 20x — limit tertinggi.",
     description: undefined,
@@ -1496,43 +1488,43 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 60.24,
     features: [
-          "Limit 20× Claude Pro",
-          "Power user kelas atas",
-          "Akun private no sharing"
-    ],
+      "Limit 20× Claude Pro",
+      "Power user kelas atas",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 1000000,
-                "priceIntl": 5666,
-                "priceUsd": 60.24
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 1000000,
+            "priceIntl": 5666,
+            "priceUsd": 60.24
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [30/41] Kiro IDE (Promo)
+  // [30/41] Kiro IDE (PROMO)
   {
     id: "kiro-ai-promo-8000",
     name: "Kiro IDE",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Kiro",
     subCategory: "KIRO",
     categoryBadgeText: "Kiro",
-    durationBadge: "8.000 KREDIT",
+    durationBadge: "PAKET",
     badgeStyle: 'outline',
     tagline: "Promo spesial Kiro IDE — 8.000 kredit.",
     description: undefined,
@@ -1550,39 +1542,39 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 3.01,
     features: [
-          "8.000 kredit agent",
-          "Spec-driven workflow",
-          "Akun private no sharing"
-    ],
+      "8.000 kredit agent",
+      "Spec-driven workflow",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "8.000 KREDIT",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "8.000 KREDIT",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "8.000 kredit",
-                "price": 50000,
-                "priceIntl": 283,
-                "priceUsd": 3.01
-          }
-    ],
+      {
+            "label": "8.000 kredit",
+            "price": 50000,
+            "priceIntl": 283,
+            "priceUsd": 3.01
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [31/41] Cursor Pro (Promo)
+  // [31/41] Cursor Pro (PROMO)
   {
     id: "cursor-promo-pro",
     name: "Cursor Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anysphere",
     subCategory: "ANYSPHERE",
     categoryBadgeText: "Anysphere",
-    durationBadge: "STANDARD",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Cursor Pro Standard.",
     description: undefined,
@@ -1596,43 +1588,43 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "cursor",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 3.01,
     features: [
-          "Tab completion super cepat",
-          "Agent mode lintas-file",
-          "Akun private no sharing"
-    ],
+      "Tab completion super cepat",
+      "Agent mode lintas-file",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "STANDARD",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "STANDARD",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "Standard",
-                "price": 50000,
-                "priceIntl": 283,
-                "priceUsd": 3.01
-          }
-    ],
+      {
+            "label": "Standard",
+            "price": 50000,
+            "priceIntl": 283,
+            "priceUsd": 3.01
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [32/41] Cursor Pro+ (Promo)
+  // [32/41] Cursor Pro+ (PROMO)
   {
     id: "cursor-promo-proplus",
     name: "Cursor Pro+",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anysphere",
     subCategory: "ANYSPHERE",
     categoryBadgeText: "Anysphere",
-    durationBadge: "PRO+",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Cursor Pro+ — kredit 3×.",
     description: undefined,
@@ -1650,39 +1642,39 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 6.02,
     features: [
-          "Kredit 3× Pro",
-          "Model frontier penuh",
-          "Akun private no sharing"
-    ],
+      "Kredit 3× Pro",
+      "Model frontier penuh",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "PRO+",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "PRO+",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "Pro+",
-                "price": 100000,
-                "priceIntl": 567,
-                "priceUsd": 6.02
-          }
-    ],
+      {
+            "label": "Pro+",
+            "price": 100000,
+            "priceIntl": 567,
+            "priceUsd": 6.02
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [33/41] Cursor Ultra (Promo)
+  // [33/41] Cursor Ultra (PROMO)
   {
     id: "cursor-promo-ultra",
     name: "Cursor Ultra",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anysphere",
     subCategory: "ANYSPHERE",
     categoryBadgeText: "Anysphere",
-    durationBadge: "ULTRA",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Cursor Ultra — multiplier 20×.",
     description: undefined,
@@ -1696,43 +1688,43 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "cursor",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 15.06,
     features: [
-          "Multiplier 20×",
-          "Prioritas fitur baru",
-          "Akun private no sharing"
-    ],
+      "Multiplier 20×",
+      "Prioritas fitur baru",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "ULTRA",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "ULTRA",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "Ultra",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          }
-    ],
+      {
+            "label": "Ultra",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [34/41] Claude Pro (Promo)
+  // [34/41] Claude Pro (PROMO)
   {
     id: "claude-pro-promo-multi",
     name: "Claude Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "3 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Claude Pro — pilih durasi, hemat banyak.",
     description: undefined,
@@ -1750,52 +1742,52 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 7.53,
     features: [
-          "Semua model Claude",
-          "Claude Code & Projects",
-          "Akun private no sharing"
-    ],
+      "Semua model Claude",
+      "Claude Code & Projects",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "3 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "3 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "3 Bulan",
-                "price": 125000,
-                "priceIntl": 708,
-                "priceUsd": 7.53
-          },
-          {
-                "label": "6 Bulan",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          },
-          {
-                "label": "1 Tahun",
-                "price": 500000,
-                "note": "Paling hemat",
-                "priceIntl": 2833,
-                "priceUsd": 30.12
-          }
-    ],
+      {
+            "label": "3 Bulan",
+            "price": 125000,
+            "priceIntl": 708,
+            "priceUsd": 7.53
+      },
+      {
+            "label": "6 Bulan",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      },
+      {
+            "label": "1 Tahun",
+            "price": 500000,
+            "note": "Paling hemat",
+            "priceIntl": 2833,
+            "priceUsd": 30.12
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [35/41] ChatGPT Plus (Promo)
+  // [35/41] ChatGPT Plus (PROMO)
   {
     id: "chatgpt-plus-promo-multi",
     name: "ChatGPT Plus",
-    category: "Promo",
+    category: "PROMO",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "3 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial ChatGPT Plus — pilih durasi, harga promo.",
     description: undefined,
@@ -1809,56 +1801,56 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "chatgpt",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 7.23,
     features: [
-          "GPT-5.x + reasoning",
-          "Akses penuh fitur Plus",
-          "Akun private no sharing"
-    ],
+      "GPT-5.x + reasoning",
+      "Akses penuh fitur Plus",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "3 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "3 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "3 Bulan",
-                "price": 120000,
-                "priceIntl": 680,
-                "priceUsd": 7.23
-          },
-          {
-                "label": "6 Bulan",
-                "price": 220000,
-                "priceIntl": 1246,
-                "priceUsd": 13.25
-          },
-          {
-                "label": "1 Tahun",
-                "price": 500000,
-                "note": "Paling hemat",
-                "priceIntl": 2833,
-                "priceUsd": 30.12
-          }
-    ],
+      {
+            "label": "3 Bulan",
+            "price": 120000,
+            "priceIntl": 680,
+            "priceUsd": 7.23
+      },
+      {
+            "label": "6 Bulan",
+            "price": 220000,
+            "priceIntl": 1246,
+            "priceUsd": 13.25
+      },
+      {
+            "label": "1 Tahun",
+            "price": 500000,
+            "note": "Paling hemat",
+            "priceIntl": 2833,
+            "priceUsd": 30.12
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [36/41] ChatGPT Pro (Promo)
+  // [36/41] ChatGPT Pro (PROMO)
   {
     id: "chatgpt-pro-promo-multi",
     name: "ChatGPT Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "3 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial ChatGPT Pro — komputasi maksimal, harga promo.",
     description: undefined,
@@ -1876,52 +1868,52 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 9.04,
     features: [
-          "GPT-5.5 Pro penuh",
-          "Akses tanpa batas wajar",
-          "Akun private no sharing"
-    ],
+      "GPT-5.5 Pro penuh",
+      "Akses tanpa batas wajar",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "3 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "3 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "3 Bulan",
-                "price": 150000,
-                "priceIntl": 850,
-                "priceUsd": 9.04
-          },
-          {
-                "label": "6 Bulan",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          },
-          {
-                "label": "1 Tahun",
-                "price": 550000,
-                "note": "Paling hemat",
-                "priceIntl": 3116,
-                "priceUsd": 33.13
-          }
-    ],
+      {
+            "label": "3 Bulan",
+            "price": 150000,
+            "priceIntl": 850,
+            "priceUsd": 9.04
+      },
+      {
+            "label": "6 Bulan",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      },
+      {
+            "label": "1 Tahun",
+            "price": 550000,
+            "note": "Paling hemat",
+            "priceIntl": 3116,
+            "priceUsd": 33.13
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [37/41] ChatGPT Pro (Promo)
+  // [37/41] ChatGPT Pro (PROMO)
   {
     id: "chatgpt-pro-promo-4bln",
     name: "ChatGPT Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "OpenAI",
     subCategory: "OPENAI",
     categoryBadgeText: "OpenAI",
-    durationBadge: "4 BULAN",
+    durationBadge: "4BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial ChatGPT Pro 4 Bulan — komputasi maksimal, lebih hemat.",
     description: undefined,
@@ -1935,106 +1927,106 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 67,
     priceUnit: "/bln",
     brand: "chatgpt",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 19.88,
     features: [
-          "GPT-5.5 Pro penuh",
-          "Akses tanpa batas wajar",
-          "Akun private no sharing"
-    ],
+      "GPT-5.5 Pro penuh",
+      "Akses tanpa batas wajar",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "4 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "4 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "4 Bulan",
-                "price": 330000,
-                "priceIntl": 1870,
-                "priceUsd": 19.88
-          }
-    ],
+      {
+            "label": "4 Bulan",
+            "price": 330000,
+            "priceIntl": 1870,
+            "priceUsd": 19.88
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [38/41] Claude Max 5x (Promo)
+  // [38/41] Claude Max 5x (PROMO)
   {
     id: "claude-max-5x-promo-multi",
     name: "Claude Max 5x",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Anthropic",
     subCategory: "ANTHROPIC",
     categoryBadgeText: "Anthropic",
-    durationBadge: "3 BULAN",
+    durationBadge: "3BLN",
     badgeStyle: 'outline',
-    tagline: "Promo spesial Claude Max 5x — kapasitas 5×, pilih durasi.",
+    tagline: "Promos spesial Claude Max 5x — kapasitas 5x, pilih durasi.",
     description: undefined,
     isPrivate: true,
     rating: 5,
     soldCount: 240,
-    priceIdr: 250000,
-    priceUsd: 15.06,
-    originalPriceIdr: 757576,
-    originalPriceUsd: 45.64,
-    discountPercent: 67,
+    priceIdr: 381000,
+    priceUsd: 22.95,
+    originalPriceIdr: 1630000,
+    originalPriceUsd: 98.19,
+    discountPercent: 77,
     priceUnit: "/bln",
     brand: "claude",
-    inFlashSaleBatch: 2,
+    inFlashSaleBatch: 1,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 15.06,
     features: [
-          "Limit 5× Claude Pro",
-          "Untuk pemakaian intensif",
-          "Akun private no sharing"
-    ],
+      "Limit 5× Claude Pro",
+      "Untuk pemakaian intensif",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "3 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "Instant 1-3 Menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "3 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "Instant 1-3 Menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "Instant 1-3 Menit",
-    availableStock: 50,
+    availableStock: 13,
     tiers: [
-          {
-                "label": "3 Bulan",
-                "price": 250000,
-                "priceIntl": 1416,
-                "priceUsd": 15.06
-          },
-          {
-                "label": "6 Bulan",
-                "price": 800000,
-                "priceIntl": 4533,
-                "priceUsd": 48.19
-          },
-          {
-                "label": "1 Tahun",
-                "price": 1000000,
-                "note": "Paling hemat",
-                "priceIntl": 5666,
-                "priceUsd": 60.24
-          }
-    ],
+      {
+            "label": "3 Bulan",
+            "price": 250000,
+            "priceIntl": 1416,
+            "priceUsd": 15.06
+      },
+      {
+            "label": "6 Bulan",
+            "price": 800000,
+            "priceIntl": 4533,
+            "priceUsd": 48.19
+      },
+      {
+            "label": "1 Tahun",
+            "price": 1000000,
+            "note": "Paling hemat",
+            "priceIntl": 5666,
+            "priceUsd": 60.24
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [39/41] Higgsfield Basic (Promo)
+  // [39/41] Higgsfield Basic (PROMO)
   {
     id: "higgsfield-ai-basic",
     name: "Higgsfield Basic",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Higgsfield",
     subCategory: "HIGGSFIELD",
     categoryBadgeText: "Higgsfield",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Higgsfield AI Basic — akun private, diskon 80%.",
     description: "Platform AI video & gambar generatif — bikin video sinematik, animasi karakter, dan iklan produk dengan kontrol penuh. Paket Basic: 120 kredit per bulan, unlimited free generation Nano Banana Pro & Nano Banana 2, parallel hingga 2 video & 2 image, akses Supercomputer, plus Seedance 2.0 Fast & 2.0 Mini. Akun private, tanpa sharing.",
@@ -2048,46 +2040,46 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 80,
     priceUnit: "/bln",
     brand: "higgsfield",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 9.57,
     features: [
-          "Higgsfield Basic penuh",
-          "120 kredit/bulan",
-          "Unlimited gen Nano Banana Pro & 2",
-          "Parallel hingga 2 video, 2 image",
-          "Akun private no sharing"
-    ],
+      "Higgsfield Basic penuh",
+      "120 kredit/bulan",
+      "Unlimited gen Nano Banana Pro & 2",
+      "Parallel hingga 2 video, 2 image",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 31770,
-                "note": "Diskon 80%",
-                "priceIntl": 180,
-                "priceUsd": 1.91
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 31770,
+            "note": "Diskon 80%",
+            "priceIntl": 180,
+            "priceUsd": 1.91
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   },
 
-  // [40/41] Higgsfield Pro (Promo)
+  // [40/41] Higgsfield Pro (PROMO)
   {
     id: "higgsfield-ai-pro",
     name: "Higgsfield Pro",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Higgsfield",
     subCategory: "HIGGSFIELD",
     categoryBadgeText: "Higgsfield",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Higgsfield AI Pro — akun private, diskon 80%.",
     description: "Platform AI video & gambar generatif — bikin video sinematik, animasi karakter, dan iklan produk dengan kontrol penuh. Paket Pro: 600 kredit per bulan, unlimited free generation Nano Banana Pro & Nano Banana 2 plus 7 model lain, full line-up Seedance (2.5 1080p & 2.0 4K), parallel hingga 3 video & 4 image, dan akses Supercomputer. Akun private, tanpa sharing.",
@@ -2105,42 +2097,42 @@ export const ALL_PRODUCTS: Product[] = [
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 30.83,
     features: [
-          "Higgsfield Pro penuh",
-          "600 kredit/bulan",
-          "Seedance 2.5 & 2.0 full access",
-          "Parallel hingga 3 video, 4 image",
-          "Akun private no sharing"
-    ],
+      "Higgsfield Pro penuh",
+      "600 kredit/bulan",
+      "Seedance 2.5 & 2.0 full access",
+      "Parallel hingga 3 video, 4 image",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 102370,
-                "note": "Diskon 80%",
-                "priceIntl": 580,
-                "priceUsd": 6.17
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 102370,
+            "note": "Diskon 80%",
+            "priceIntl": 580,
+            "priceUsd": 6.17
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[1]]
   },
 
-  // [41/41] Higgsfield Max (Promo)
+  // [41/41] Higgsfield Max (PROMO)
   {
     id: "higgsfield-ai-max",
     name: "Higgsfield Max",
-    category: "Promo",
+    category: "PROMO",
     vendor: "Higgsfield",
     subCategory: "HIGGSFIELD",
     categoryBadgeText: "Higgsfield",
-    durationBadge: "1 BULAN",
+    durationBadge: "1BLN",
     badgeStyle: 'outline',
     tagline: "Promo spesial Higgsfield AI Max — best value, akun private, diskon 80%.",
     description: "Platform AI video & gambar generatif — bikin video sinematik, animasi karakter, dan iklan produk dengan kontrol penuh. Paket Max — best value: 1.800 kredit per bulan, unlimited free generation Nano Banana Pro & Nano Banana 2 (2K, 7-day unlimited) plus 7 model lain, full line-up Seedance (2.5 1080p & 2.0 4K), parallel generations tanpa batas, dan akses Supercomputer. Akun private, tanpa sharing.",
@@ -2154,34 +2146,34 @@ export const ALL_PRODUCTS: Product[] = [
     discountPercent: 80,
     priceUnit: "/bln",
     brand: "higgsfield",
-    inFlashSaleBatch: 1,
+    inFlashSaleBatch: 2,
     flashSaleStockPercent: 88,
     flashSalePriceUsd: 84,
     features: [
-          "Higgsfield Max penuh",
-          "1.800 kredit/bulan",
-          "Parallel generations tanpa batas",
-          "Seedance 2.5 & 2.0 full access",
-          "Akun private no sharing"
-    ],
+      "Higgsfield Max penuh",
+      "1.800 kredit/bulan",
+      "Parallel generations tanpa batas",
+      "Seedance 2.5 & 2.0 full access",
+      "Akun private no sharing"
+],
     specs: {
-          "Tipe Akun": "Akun Private Resmi",
-          "Durasi": "1 BULAN",
-          "Garansi": "Garansi Penuh 100%",
-          "Pengiriman": "10–20 menit"
-    },
+      "Tipe Akun": "Akun Private Resmi",
+      "Durasi": "1 BULAN",
+      "Garansi": "Garansi Penuh 100%",
+      "Pengiriman": "10–20 menit"
+},
     warrantyText: "Garansi Penuh 100% ganti akun baru jika terjadi kendala login atau masa aktif.",
     deliveryTime: "10–20 menit",
     availableStock: 50,
     tiers: [
-          {
-                "label": "1 Bulan",
-                "price": 278870,
-                "note": "Diskon 80%",
-                "priceIntl": 1580,
-                "priceUsd": 16.8
-          }
-    ],
+      {
+            "label": "1 Bulan",
+            "price": 278870,
+            "note": "Diskon 80%",
+            "priceIntl": 1580,
+            "priceUsd": 16.8
+      }
+],
     reviews: [INDONESIAN_REVIEWS_POOL[0]]
   }
 
@@ -2193,6 +2185,7 @@ import {
   formatIdr as formatIdrUnified,
   formatUsd as formatUsdUnified,
   formatUsdAsIdr as formatUsdAsIdrUnified,
+  formatPriceByLanguage as formatPriceByLanguageUnified,
   SAFE_DEFAULT_RATE,
 } from '../services/currencyService';
 
@@ -2217,19 +2210,27 @@ export function formatUsdAsIdr(amountUsd: number, customRate?: number): string {
   return formatUsdAsIdrUnified(amountUsd, customRate);
 }
 
+export function formatPriceByLanguage(amountIdr: number, lang?: string, customRate?: number): string {
+  return formatPriceByLanguageUnified(amountIdr, lang, customRate);
+}
+
 export function getFlashSaleCycleInfo() {
   const CYCLE_DURATION_HOURS = 12;
-  const CYCLE_DURATION_MS = CYCLE_DURATION_HOURS * 60 * 60 * 1000;
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const elapsedMs = now.getTime() - startOfDay;
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
 
-  const now = Date.now();
-  const currentBatch: 1 | 2 = Math.floor(now / CYCLE_DURATION_MS) % 2 === 0 ? 1 : 2;
-
-  const msIntoCurrentCycle = now % CYCLE_DURATION_MS;
-  const msRemaining = CYCLE_DURATION_MS - msIntoCurrentCycle;
-  const secondsRemaining = Math.floor(msRemaining / 1000);
+  const cycleDurationSeconds = CYCLE_DURATION_HOURS * 3600;
+  const currentBatch: 1 | 2 = elapsedSeconds < cycleDurationSeconds ? 1 : 2;
+  const secondsRemaining =
+    currentBatch === 1
+      ? cycleDurationSeconds - elapsedSeconds
+      : cycleDurationSeconds * 2 - elapsedSeconds;
 
   return {
     currentBatch,
-    secondsRemaining,
+    secondsRemaining: Math.max(0, secondsRemaining),
+    batchDurationSeconds: cycleDurationSeconds,
   };
 }

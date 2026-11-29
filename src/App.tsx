@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Lock,
   ArrowRight,
+  ArrowUpRight,
   TrendingUp,
   MessageSquare,
   Star,
@@ -281,8 +282,10 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Top trending products for home showcase
-  const topTrendingProducts = products.slice(0, 8);
+  // Top trending products for home showcase (Pilihan Favorit Pelanggan Kami)
+  const topTrendingProducts = products.filter((p) => p.inFlashSaleBatch === 1).slice(0, 6).length === 6
+    ? products.filter((p) => p.inFlashSaleBatch === 1).slice(0, 6)
+    : products.slice(0, 6);
 
   return (
     <>
@@ -379,19 +382,19 @@ export default function App() {
               compactMode={true}
             />
 
-            {/* Popular Catalog Grid on Home */}
+            {/* PILIHAN FAVORIT PELANGGAN KAMI — Matching Screenshot 2 */}
             <section className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <div className="flex items-center gap-2 text-red-600 text-xs font-black uppercase tracking-wider mb-1 font-space">
-                    <TrendingUp className="w-4 h-4" />
-                    <span>{t('home.bestseller_badge')}</span>
+                  <div className="flex items-center gap-2 text-indigo-600 text-xs font-black uppercase tracking-wider mb-1 font-space">
+                    <Sparkles className="w-4 h-4 text-indigo-600" />
+                    <span>PRODUK TERLARIS</span>
                   </div>
                   <h2 className="font-display text-2.5xl sm:text-4xl font-black text-[#090D16] uppercase tracking-tight">
-                    {t('home.bestseller_title')}
+                    PILIHAN FAVORIT PELANGGAN KAMI
                   </h2>
                   <p className="text-xs sm:text-sm text-neutral-600 mt-1 font-medium">
-                    {t('home.bestseller_subtitle')}
+                    Koleksi akun AI dan tools digital paling banyak dipilih dan dipercaya pelanggan setia BuyBits.
                   </p>
                 </div>
 
@@ -400,22 +403,20 @@ export default function App() {
                     setActiveTab('MENU');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-neutral-50 border-2 border-[#090D16] text-[#090D16] font-black text-xs uppercase tracking-wider shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer w-fit font-space"
+                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#090D16] hover:text-[#4f46e5] transition-all cursor-pointer font-space group"
                 >
-                  <span>{t('home.view_all_products')}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="underline underline-offset-4">Lihat semua produk</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
               </div>
 
-              {/* 8 Featured Matching Product Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {/* 6 Customer Favorite Product Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {topTrendingProducts.map((product) => (
                   <ProductCard
                     key={`home-${product.id}`}
                     product={product}
-                    isFlashSaleActive={
-                      product.inFlashSaleBatch === cycleInfo.currentBatch
-                    }
+                    isFlashSaleActive={true}
                     onQuickView={openProductDetail}
                     onBuyNow={handleBuyNow}
                     onAddToCart={handleAddToCart}

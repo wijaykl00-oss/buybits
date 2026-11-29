@@ -36,14 +36,13 @@ export const MenuView: React.FC<MenuViewProps> = ({
 
   const categories: CategoryType[] = [
     'ALL',
-    'AI Assistant',
-    'Developer',
-    'API',
-    'AI Image',
-    'Entertainment',
-    'Cloud',
-    'Creative',
-    'Promo',
+    'AI ASSISTANT',
+    'PROMO',
+    'DEVELOPER',
+    'AI IMAGE',
+    'HIBURAN',
+    'CLOUD STORAGE',
+    'KREATIF',
   ];
 
   const brands: { id: BrandType | 'ALL'; name: string }[] = [
@@ -57,22 +56,33 @@ export const MenuView: React.FC<MenuViewProps> = ({
     { id: 'leonardo', name: 'Leonardo AI' },
     { id: 'deepseek', name: 'DeepSeek' },
     { id: 'openai', name: 'OpenAI API' },
-    { id: 'capcut', name: 'CapCut' },
     { id: 'spotify', name: 'Spotify' },
+    { id: 'capcut', name: 'CapCut' },
     { id: 'netflix', name: 'Netflix' },
     { id: 'apple', name: 'Apple iCloud' },
     { id: 'viu', name: 'Viu' },
     { id: 'amazon', name: 'Prime Video' },
     { id: 'alight', name: 'Alight Motion' },
+    { id: 'youtube', name: 'YouTube' },
     { id: 'higgsfield', name: 'Higgsfield' },
   ];
 
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
-        // Category filter (case-insensitive)
-        if (selectedCategory !== 'ALL' && p.category.toLowerCase() !== selectedCategory.toLowerCase()) {
-          return false;
+        // Category filter (case-insensitive & synonym mapping)
+        if (selectedCategory !== 'ALL') {
+          const sel = selectedCategory.toLowerCase();
+          const cat = p.category.toLowerCase();
+          const matchCat =
+            cat === sel ||
+            (sel === 'hiburan' && cat === 'entertainment') ||
+            (sel === 'cloud storage' && (cat === 'cloud' || cat === 'cloud storage')) ||
+            (sel === 'kreatif' && cat === 'creative') ||
+            (sel === 'ai assistant' && cat === 'ai assistant') ||
+            (sel === 'ai image' && cat === 'ai image') ||
+            (sel === 'developer' && (cat === 'developer' || cat === 'api'));
+          if (!matchCat) return false;
         }
         // Brand filter
         if (selectedBrand !== 'ALL' && p.brand !== selectedBrand) {
@@ -149,7 +159,19 @@ export const MenuView: React.FC<MenuViewProps> = ({
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
               const displayLabel = translateCategoryLabel(cat, language);
-              const count = cat === 'ALL' ? products.length : products.filter(p => p.category.toLowerCase() === cat.toLowerCase()).length;
+              const count = cat === 'ALL'
+                ? products.length
+                : products.filter(p => {
+                    const sel = cat.toLowerCase();
+                    const c = p.category.toLowerCase();
+                    return c === sel ||
+                      (sel === 'hiburan' && c === 'entertainment') ||
+                      (sel === 'cloud storage' && (c === 'cloud' || c === 'cloud storage')) ||
+                      (sel === 'kreatif' && c === 'creative') ||
+                      (sel === 'ai assistant' && c === 'ai assistant') ||
+                      (sel === 'ai image' && c === 'ai image') ||
+                      (sel === 'developer' && (c === 'developer' || c === 'api'));
+                  }).length;
               return (
                 <button
                   key={cat}

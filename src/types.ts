@@ -49,6 +49,10 @@ export type CategoryType =
   | 'AI ASSISTANT'
   | 'DEVELOPER'
   | 'AI IMAGE'
+  | 'HIBURAN'
+  | 'CLOUD STORAGE'
+  | 'KREATIF'
+  | 'PROMO'
   | string;
 
 export interface ProductTier {
