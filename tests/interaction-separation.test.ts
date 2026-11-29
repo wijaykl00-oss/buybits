@@ -50,7 +50,7 @@ function runInteractionSeparationTest() {
   };
 
   // Find products to test
-  const geminiProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('gemini'))!;
+  const geminiProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('gemini') || p.name.toLowerCase().includes('google'))!;
   const chatGptProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('chatgpt'))!;
   const claudeProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('claude'))!;
   const soldOutProduct: Product = {

@@ -6,11 +6,11 @@ function runUniversalProductsTest() {
   console.log('=== STARTING UNIVERSAL PRODUCTS & REVIEWS TEST ===\n');
 
   console.log(`1. Total products in catalog: ${ALL_PRODUCTS.length}`);
-  if (ALL_PRODUCTS.length !== 41) {
-    throw new Error(`Expected exactly 41 products matching PStore, got ${ALL_PRODUCTS.length}`);
+  if (ALL_PRODUCTS.length !== 19) {
+    throw new Error(`Expected exactly 19 products matching Photo 1 and Photo 2, got ${ALL_PRODUCTS.length}`);
   }
 
-  // Verify all 41 products have valid data
+  // Verify all 19 products have valid data
   const languages = ['id', 'en', 'zh', 'ms'] as const;
   for (const product of ALL_PRODUCTS) {
     if (!product.id || !product.name || !product.brand || product.priceUsd === undefined) {
@@ -30,11 +30,11 @@ function runUniversalProductsTest() {
       }
     }
   }
-  console.log('✓ All 41 products verified with valid IDs, brands, prices, and 4-language localizations.');
+  console.log('✓ All 19 products verified with valid IDs, brands, prices, and 4-language localizations.');
 
   // Verify In Stock / Available Logic
   const availableProducts = ALL_PRODUCTS.filter((p) => (p.availableStock ?? 1) > 0);
-  console.log(`✓ Available products: ${availableProducts.length}/41`);
+  console.log(`✓ Available products: ${availableProducts.length}/19`);
 
   // 2. Test Review Isolation for Major Brands
   console.log('\n2. Testing strict review isolation:');

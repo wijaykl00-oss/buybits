@@ -37,7 +37,6 @@ export const MenuView: React.FC<MenuViewProps> = ({
   const categories: CategoryType[] = [
     'ALL',
     'AI ASSISTANT',
-    'PROMO',
     'DEVELOPER',
     'AI IMAGE',
     'HIBURAN',
@@ -54,8 +53,6 @@ export const MenuView: React.FC<MenuViewProps> = ({
     { id: 'kiro', name: 'Kiro AI' },
     { id: 'qoder', name: 'Qoder' },
     { id: 'leonardo', name: 'Leonardo AI' },
-    { id: 'deepseek', name: 'DeepSeek' },
-    { id: 'openai', name: 'OpenAI API' },
     { id: 'spotify', name: 'Spotify' },
     { id: 'capcut', name: 'CapCut' },
     { id: 'netflix', name: 'Netflix' },
@@ -64,7 +61,6 @@ export const MenuView: React.FC<MenuViewProps> = ({
     { id: 'amazon', name: 'Prime Video' },
     { id: 'alight', name: 'Alight Motion' },
     { id: 'youtube', name: 'YouTube' },
-    { id: 'higgsfield', name: 'Higgsfield' },
   ];
 
   const filteredProducts = useMemo(() => {
@@ -170,7 +166,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                       (sel === 'kreatif' && c === 'creative') ||
                       (sel === 'ai assistant' && c === 'ai assistant') ||
                       (sel === 'ai image' && c === 'ai image') ||
-                      (sel === 'developer' && (c === 'developer' || c === 'api'));
+                      (sel === 'developer' && c === 'developer');
                   }).length;
               return (
                 <button

@@ -14,7 +14,7 @@ import {
   Send,
 } from 'lucide-react';
 import { Product, CartItem, User, Order, Review } from './types';
-import { ALL_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
+import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { AnnouncementBar } from './components/AnnouncementBar';
@@ -41,11 +41,11 @@ import { ImageShield } from './components/ImageShield';
 export default function App() {
   const { language, t } = useLanguage();
   const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem('aistore_products_v9');
+    const saved = localStorage.getItem('aistore_products_v10');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length >= ALL_PRODUCTS.length) {
+        if (Array.isArray(parsed) && parsed.length === ALL_PRODUCTS.length) {
           return parsed;
         }
       } catch {
@@ -128,7 +128,7 @@ export default function App() {
 
   // Save products when reviews are added
   useEffect(() => {
-    localStorage.setItem('aistore_products_v7', JSON.stringify(products));
+    localStorage.setItem('aistore_products_v10', JSON.stringify(products));
   }, [products]);
 
   // Periodically check 12h flash sale rotation
@@ -283,9 +283,7 @@ export default function App() {
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   // Top trending products for home showcase (Pilihan Favorit Pelanggan Kami)
-  const topTrendingProducts = products.filter((p) => p.inFlashSaleBatch === 1).slice(0, 6).length === 6
-    ? products.filter((p) => p.inFlashSaleBatch === 1).slice(0, 6)
-    : products.slice(0, 6);
+  const topTrendingProducts = FLASH_SALE_PRODUCTS;
 
   return (
     <>
@@ -370,7 +368,7 @@ export default function App() {
 
             {/* FLASH SALE ROTATING SECTION */}
             <FlashSaleSection
-              products={products}
+              products={FLASH_SALE_PRODUCTS}
               onQuickView={openProductDetail}
               onBuyNow={handleBuyNow}
               onAddToCart={handleAddToCart}
@@ -577,7 +575,7 @@ export default function App() {
         {/* 4. FLASH SALE FULL VIEW */}
         {activeTab === 'FLASH SALE' && (
           <FlashSaleSection
-            products={products}
+            products={FLASH_SALE_PRODUCTS}
             onQuickView={openProductDetail}
             onBuyNow={handleBuyNow}
             onAddToCart={handleAddToCart}
