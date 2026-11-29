@@ -165,14 +165,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           }}
           className="text-xs text-neutral-600 line-clamp-2 mt-1 leading-relaxed min-h-[36px]"
         >
-          {product.tagline || product.description}
+          {localized.tagline || localized.description}
         </p>
 
         {/* Trust Badge: Soft Crimson Wine / Dark Red */}
         <div className="mt-2.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[11px] font-bold">
             <ShieldCheck className="w-3.5 h-3.5 text-[#DC2626]" />
-            <span>Private • No Sharing</span>
+            <span>{t('product.private_no_sharing')}</span>
           </div>
         </div>
 
@@ -183,7 +183,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="text-[#090D16] font-black">{product.rating ? product.rating : 0}</span>
           </div>
           <div>
-            <span className="text-neutral-500 font-medium">Sisa </span>
+            <span className="text-neutral-500 font-medium">{t('product.remaining')} </span>
             <span className={`font-black ${isSoldOut ? 'text-red-600' : 'text-[#991B1B]'}`}>
               {product.availableStock ?? 5}
             </span>

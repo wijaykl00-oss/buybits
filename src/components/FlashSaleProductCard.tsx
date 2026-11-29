@@ -4,6 +4,7 @@ import { Product } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
 import { formatPriceByLanguage } from '../services/currencyService';
+import { localizeProduct } from '../i18n/productTranslations';
 
 interface FlashSaleProductCardProps {
   product: Product;
@@ -14,13 +15,14 @@ interface FlashSaleProductCardProps {
 }
 
 export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
-  product,
+  product: rawProduct,
   onQuickView,
   onBuyNow,
   onAddToCart,
   currencyMode,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const product = localizeProduct(rawProduct, language);
   const isSoldOut = (product.availableStock ?? 0) <= 0;
   const baseIdr = product.priceIdr || 0;
   const originalIdr = product.originalPriceIdr || baseIdr;
@@ -61,7 +63,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
           onQuickView(product);
         }}
         className="absolute top-8 right-3.5 w-9 h-9 rounded-full bg-[#E52332] hover:bg-[#d01c2b] border-[2px] border-black shadow-[2px_2px_0px_#000000] flex items-center justify-center text-white cursor-pointer hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all z-10"
-        title="Lihat Detail Produk"
+        title={t('product.view_details')}
       >
         <ArrowUpRight className="w-4 h-4 stroke-[3]" />
       </button>
@@ -82,7 +84,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 mb-2 font-mono pr-12">
           {/* White Pill: BEST SELLER or PROMO */}
           <span className="bg-white text-black border-[2px] border-black rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-            BEST SELLER
+            {t('product.best_seller')}
           </span>
 
           {/* Dark Maroon Pill: Duration (e.g. 1BLN / 6BLN) */}
@@ -99,7 +101,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
             </span>
           ) : (
             <span className="bg-[#8B1A1E] text-white border-[2px] border-black rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase shadow-[1px_1px_0px_#000]">
-              BEST SELLER
+              {t('product.best_seller')}
             </span>
           )}
         </div>
@@ -108,7 +110,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
         <div className="mb-2">
           <span className="bg-[#0F1014] text-[#E52332] border-[2px] border-black rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase inline-flex items-center gap-1 font-mono shadow-[1px_1px_0px_#000]">
             <Zap className="w-3 h-3 fill-[#E52332] text-[#E52332]" />
-            <span>FLASH SALE</span>
+            <span>{t('product.flash_sale')}</span>
           </span>
         </div>
 
@@ -138,7 +140,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
         <div className="mt-2.5">
           <span className="inline-flex items-center gap-1.5 bg-[#FFF1F2] border border-[#FFA4A8] text-[#991B1B] px-3 py-1 rounded-full text-[11px] font-bold shadow-xs">
             <ShieldCheck className="w-3.5 h-3.5 text-[#E52332]" />
-            <span>Private • No Sharing</span>
+            <span>{t('product.private_no_sharing')}</span>
           </span>
         </div>
 
@@ -151,10 +153,10 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
 
           <div className="text-neutral-500 font-medium">
             {isSoldOut ? (
-              <span className="font-black text-rose-600">Stok Habis</span>
+              <span className="font-black text-rose-600">{t('product.sold_out')}</span>
             ) : (
               <span>
-                Sisa <strong className="font-black text-[#991B1B]">{product.availableStock ?? 4}</strong>
+                {t('product.remaining')} <strong className="font-black text-[#991B1B]">{product.availableStock ?? 4}</strong>
               </span>
             )}
           </div>
@@ -173,7 +175,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
           </span>
 
           <span className="text-xs text-neutral-500 font-bold font-space">
-            /{product.durationBadge?.toLowerCase() || '1 bln'}
+            /{product.durationBadge?.toLowerCase() || (language === 'zh' ? '月' : 'bln')}
           </span>
 
           {originalIdr > baseIdr && (
@@ -198,7 +200,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
                 onClick={(e) => e.stopPropagation()}
                 className="flex-1 py-2.5 px-4 rounded-full bg-neutral-200 text-neutral-500 text-xs font-black uppercase tracking-wider border-2 border-neutral-400 cursor-not-allowed flex items-center justify-center font-space"
               >
-                <span>STOK HABIS</span>
+                <span>{t('product.sold_out')}</span>
               </button>
 
               <button
@@ -206,7 +208,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
                 disabled
                 onClick={(e) => e.stopPropagation()}
                 className="w-11 h-11 rounded-full bg-neutral-200 text-neutral-400 border-2 border-neutral-300 flex items-center justify-center flex-shrink-0 cursor-not-allowed"
-                title="Stok Habis"
+                title={t('product.sold_out')}
               >
                 <ShoppingCart className="w-5 h-5 text-neutral-400" />
               </button>
@@ -223,7 +225,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
                 className="flex-1 py-2.5 px-4 rounded-full bg-[#0B0D13] hover:bg-black text-white text-xs sm:text-[13px] font-black uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#E52332] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#E52332] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer font-space flex items-center justify-center gap-1.5"
               >
                 <Zap className="w-3.5 h-3.5 fill-[#E52332] text-[#E52332]" />
-                <span>BELI DISKON</span>
+                <span>{t('product.buy_discount')}</span>
               </button>
 
               {/* Red Circular Cart Button with Black Neo-Brutalist Shadow */}
@@ -234,7 +236,7 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = ({
                   onAddToCart(product);
                 }}
                 className="w-11 h-11 rounded-full bg-[#E52332] hover:bg-[#d01c2b] text-white border-2 border-black shadow-[3px_3px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all flex items-center justify-center flex-shrink-0 cursor-pointer"
-                title="Tambah ke Keranjang"
+                title={t('product.add_cart')}
               >
                 <ShoppingCart className="w-5 h-5 text-white" />
               </button>

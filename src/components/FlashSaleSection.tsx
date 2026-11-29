@@ -6,6 +6,7 @@ import { FlashSaleProductCard } from './FlashSaleProductCard';
 import { getFlashSaleCycleInfo } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { formatPriceByLanguage } from '../services/currencyService';
+import { translateCategoryLabel } from '../i18n/productTranslations';
 
 interface FlashSaleSectionProps {
   products: Product[];
@@ -27,7 +28,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   currencyMode,
   compactMode = false,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [selectedBatch, setSelectedBatch] = useState<1 | 2>(2); // Batch 2 is LIVE in reference
   const [selectedCategory, setSelectedCategory] = useState<FlashSaleCategory>('Semua');
   const [cycleInfo, setCycleInfo] = useState(getFlashSaleCycleInfo());
@@ -119,12 +120,12 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               {/* Flame Badge with Neo-Brutalist Border & Shadow */}
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0A0D14] text-amber-300 text-[11px] sm:text-xs font-black tracking-wider uppercase font-space border-2 border-black shadow-[2px_2px_0px_#000000]">
                 <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span>ROTASI 12 JAM SEKALI • DISKON FLAT 80%</span>
+                <span>{t('flash.badge')}</span>
               </div>
 
               {/* Main Heading */}
               <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-display leading-tight drop-shadow-sm">
-                MEGA FLASH SALE 80% OFF
+                {t('flash.title')}
               </h2>
 
               {/* Batch Selector Pills (Neo-Brutalism) */}
@@ -142,9 +143,9 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                       : 'bg-[#0B0D13] hover:bg-black text-white/90'
                   }`}
                 >
-                  <span>BATCH 1 ({products.filter(p => p.inFlashSaleBatch === 1).length || 6} PRODUK)</span>
+                  <span>{t('flash.batch1', { count: products.filter(p => p.inFlashSaleBatch === 1).length || 6 })}</span>
                   <span className="bg-neutral-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase border border-black">
-                    NEXT
+                    {t('flash.next')}
                   </span>
                 </button>
 
@@ -161,10 +162,10 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                       : 'bg-[#0B0D13] hover:bg-black text-white/90'
                   }`}
                 >
-                  <span>BATCH 2 ({products.filter(p => p.inFlashSaleBatch === 2).length || 14} PRODUK)</span>
+                  <span>{t('flash.batch2', { count: products.filter(p => p.inFlashSaleBatch === 2).length || 14 })}</span>
                   <span className="flex items-center gap-1 text-[9px] font-black text-black bg-emerald-400 px-2 py-0.5 rounded-full uppercase border border-black font-mono">
                     <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
-                    LIVE
+                    {t('flash.live')}
                   </span>
                 </button>
               </div>
@@ -175,7 +176,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               {/* Header Label with Clock Icon */}
               <div className="flex items-center gap-1.5 text-xs font-black text-amber-300 uppercase tracking-wide mb-3">
                 <Clock className="w-4 h-4 text-amber-400" />
-                <span>SISA WAKTU BATCH SAAT INI:</span>
+                <span>{t('flash.time_remaining')}</span>
               </div>
 
               {/* Digits Display */}
@@ -185,7 +186,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                   <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(hours)}
                   </span>
-                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">JAM</span>
+                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.hours')}</span>
                 </div>
 
                 <span className="text-xl font-black text-white/60 -mt-4">:</span>
@@ -195,7 +196,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                   <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(minutes)}
                   </span>
-                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">MENIT</span>
+                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.minutes')}</span>
                 </div>
 
                 <span className="text-xl font-black text-white/60 -mt-4">:</span>
@@ -205,7 +206,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                   <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
                     {format2Digit(seconds)}
                   </span>
-                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">DETIK</span>
+                  <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.seconds')}</span>
                 </div>
               </div>
             </div>
@@ -227,7 +228,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                     : 'bg-[#18191C] text-neutral-200 shadow-[3px_3px_0px_#000000] hover:bg-[#252830] hover:text-white hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
                 }`}
               >
-                {cat}
+                {translateCategoryLabel(cat, language)}
               </button>
             );
           })}
@@ -253,14 +254,14 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
         {filteredProducts.length === 0 && (
           <div className="bg-[#222428] rounded-2xl p-8 text-center mt-8 border border-neutral-700">
             <p className="text-sm font-bold text-neutral-300 uppercase font-space">
-              Tidak ada produk ditemukan untuk kategori {selectedCategory}.
+              {t('flash.empty', { category: translateCategoryLabel(selectedCategory, language) })}
             </p>
             <button
               type="button"
               onClick={() => setSelectedCategory('Semua')}
               className="mt-3 px-4 py-2 bg-[#E52332] text-white text-xs font-black rounded-full uppercase cursor-pointer"
             >
-              Lihat Semua Produk
+              {t('home.view_all_products')}
             </button>
           </div>
         )}

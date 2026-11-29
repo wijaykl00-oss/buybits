@@ -277,6 +277,36 @@ export const translations: Translations = {
     zh: '秒',
     ms: 'Saat',
   },
+  'flash.batch1': {
+    id: 'BATCH 1 ({count} PRODUK)',
+    en: 'BATCH 1 ({count} PRODUCTS)',
+    zh: '第一批 ({count} 款商品)',
+    ms: 'KUMPULAN 1 ({count} PRODUK)',
+  },
+  'flash.batch2': {
+    id: 'BATCH 2 ({count} PRODUK)',
+    en: 'BATCH 2 ({count} PRODUCTS)',
+    zh: '第二批 ({count} 款商品)',
+    ms: 'KUMPULAN 2 ({count} PRODUK)',
+  },
+  'flash.next': {
+    id: 'NEXT',
+    en: 'NEXT',
+    zh: '即将开始',
+    ms: 'SETERUSNYA',
+  },
+  'flash.live': {
+    id: 'LIVE',
+    en: 'LIVE',
+    zh: '热抢中',
+    ms: 'LANGSUNG',
+  },
+  'flash.empty': {
+    id: 'Tidak ada produk ditemukan untuk kategori {category}.',
+    en: 'No products found for {category} category.',
+    zh: '分类 {category} 下暂无商品。',
+    ms: 'Tiada produk ditemui untuk kategori {category}.',
+  },
   'flash.batch1_title': {
     id: 'Batch 1 (26 Produk)',
     en: 'Batch 1 (26 Products)',
@@ -309,6 +339,24 @@ export const translations: Translations = {
   },
 
   // Best Seller & Home Showcase
+  'home.customer_favorites_badge': {
+    id: 'PRODUK TERLARIS',
+    en: 'BESTSELLER COLLECTION',
+    zh: '最受欢迎热销爆款',
+    ms: 'PRODUK TERLARIS',
+  },
+  'home.customer_favorites_title': {
+    id: 'PILIHAN FAVORIT PELANGGAN KAMI',
+    en: 'OUR CUSTOMER FAVORITES',
+    zh: '顾客精选与热销挚爱',
+    ms: 'PILIHAN KEGEMARAN PELANGGAN KAMI',
+  },
+  'home.customer_favorites_subtitle': {
+    id: 'Koleksi akun AI dan tools digital paling banyak dipilih dan dipercaya pelanggan setia BuyBits.',
+    en: 'Curated collection of top AI accounts & digital tools most trusted by BuyBits customers.',
+    zh: '精选 BuyBits 忠实用户最信赖、好评度最高的顶级 AI 账号与开发工具。',
+    ms: 'Koleksi pilihan akaun AI & alat digital paling dipercayai pelanggan setia BuyBits.',
+  },
   'home.bestseller_badge': {
     id: 'Produk Terlaris di Indonesia',
     en: 'Best Seller in Indonesia',
@@ -347,6 +395,42 @@ export const translations: Translations = {
   },
 
   // Product Card
+  'product.best_seller': {
+    id: 'BEST SELLER',
+    en: 'BEST SELLER',
+    zh: '热销推荐',
+    ms: 'TERLARIS',
+  },
+  'product.flash_sale': {
+    id: 'FLASH SALE',
+    en: 'FLASH SALE',
+    zh: '限时秒杀',
+    ms: 'JUALAN KILAT',
+  },
+  'product.private_no_sharing': {
+    id: 'Private • No Sharing',
+    en: 'Private • Dedicated Account',
+    zh: '独享账号 • 绝无混用',
+    ms: 'Peribadi • Tanpa Perkongsian',
+  },
+  'product.sold_out': {
+    id: 'Stok Habis',
+    en: 'Sold Out',
+    zh: '已售罄',
+    ms: 'Stok Habis',
+  },
+  'product.remaining': {
+    id: 'Sisa',
+    en: 'Left',
+    zh: '仅剩',
+    ms: 'Baki',
+  },
+  'product.buy_discount': {
+    id: 'BELI DISKON',
+    en: 'BUY DISCOUNT',
+    zh: '立即抢购',
+    ms: 'BELI DISKAUN',
+  },
   'product.buy': {
     id: 'Beli',
     en: 'Buy Now',

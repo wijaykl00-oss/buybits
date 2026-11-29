@@ -388,13 +388,13 @@ export default function App() {
                   <div>
                     <div className="flex items-center gap-2 text-[#E52332] text-xs font-black uppercase tracking-wider mb-1 font-space">
                       <Sparkles className="w-4 h-4 text-[#E52332]" />
-                      <span>PRODUK TERLARIS</span>
+                      <span>{t('home.customer_favorites_badge')}</span>
                     </div>
                     <h2 className="font-display text-2.5xl sm:text-4xl font-black text-white uppercase tracking-tight">
-                      PILIHAN FAVORIT PELANGGAN KAMI
+                      {t('home.customer_favorites_title')}
                     </h2>
                     <p className="text-xs sm:text-sm text-neutral-400 mt-1 font-medium">
-                      Koleksi akun AI dan tools digital paling banyak dipilih dan dipercaya pelanggan setia BuyBits.
+                      {t('home.customer_favorites_subtitle')}
                     </p>
                   </div>
 
@@ -405,7 +405,7 @@ export default function App() {
                     }}
                     className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-300 hover:text-white transition-all cursor-pointer font-space group"
                   >
-                    <span className="underline underline-offset-4">Lihat semua produk</span>
+                    <span className="underline underline-offset-4">{t('home.view_all_products')}</span>
                     <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </button>
                 </div>

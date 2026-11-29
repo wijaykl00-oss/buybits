@@ -9,6 +9,12 @@ type LocalizedEntry = {
 };
 
 const CATEGORY_LABELS: Record<string, Record<Language, string>> = {
+  'ChatGPT': { id: 'ChatGPT', en: 'ChatGPT', zh: 'ChatGPT', ms: 'ChatGPT' },
+  'Claude': { id: 'Claude', en: 'Claude', zh: 'Claude', ms: 'Claude' },
+  'Gemini': { id: 'Gemini', en: 'Gemini', zh: 'Gemini', ms: 'Gemini' },
+  'Cursor': { id: 'Cursor', en: 'Cursor', zh: 'Cursor', ms: 'Cursor' },
+  'Higgsfield': { id: 'Higgsfield', en: 'Higgsfield', zh: 'Higgsfield', ms: 'Higgsfield' },
+  'Kiro': { id: 'Kiro', en: 'Kiro', zh: 'Kiro', ms: 'Kiro' },
   ALL: { id: 'SEMUA', en: 'ALL', zh: '全部', ms: 'SEMUA' },
   'PRODUK AKUN': { id: 'PRODUK AKUN', en: 'ACCOUNT', zh: '账号商品', ms: 'PRODUK AKAUN' },
   'AI Assistant': { id: 'AI ASSISTANT', en: 'AI ASSISTANT', zh: 'AI 助手', ms: 'PEMBANTU AI' },
@@ -72,6 +78,14 @@ const PRODUCT_NAMES: Record<string, LocalizedEntry> = {
 };
 
 const DURATION_BADGES: Record<string, LocalizedEntry> = {
+  '1BLN': { id: '1BLN', en: '1 MO', zh: '1个月', ms: '1 BULAN' },
+  '3BLN': { id: '3BLN', en: '3 MO', zh: '3个月', ms: '3 BULAN' },
+  '4BLN': { id: '4BLN', en: '4 MO', zh: '4个月', ms: '4 BULAN' },
+  '6BLN': { id: '6BLN', en: '6 MO', zh: '6个月', ms: '6 BULAN' },
+  '12BLN': { id: '12BLN', en: '12 MO', zh: '12个月', ms: '12 BULAN' },
+  '1THN': { id: '1THN', en: '1 YR', zh: '1年', ms: '1 TAHUN' },
+  '30 HARI': { id: '30 HARI', en: '30 DAYS', zh: '30天', ms: '30 HARI' },
+  '1 PROFIL PRIVATE': { id: '1 PROFIL PRIVATE', en: '1 PRIVATE PROFILE', zh: '1个独享车位', ms: '1 PROFIL PERIBADI' },
   '1 BULAN': { en: '1 MONTH', zh: '1个月', ms: '1 BULAN' },
   '7 HARI': { en: '7 DAYS', zh: '7天', ms: '7 HARI' },
   '35 HARI': { en: '35 DAYS', zh: '35天', ms: '35 HARI' },
@@ -1097,7 +1111,799 @@ export function translateCategoryLabel(category: string, language: Language): st
   return entry[language] ?? category;
 }
 
+
+export const PRODUCT_CATALOG_LOCALIZATION: Record<
+  string,
+  {
+    name: Record<Language, string>;
+    description: Record<Language, string>;
+    durationBadge?: Record<Language, string>;
+  }
+> = {
+  "chatgpt-pro": {
+    "name": {
+      "id": "ChatGPT Pro",
+      "en": "ChatGPT Pro",
+      "zh": "ChatGPT Pro 专业版",
+      "ms": "ChatGPT Pro"
+    },
+    "description": {
+      "id": "Akses penuh GPT-5.5 Pro — mode komputasi maksimal untuk jawaban paling andal pada tugas kompleks. Termasuk akses tanpa batas (sesuai kebijakan wajar) ke seluruh model reasoning, mode suara lanjutan, Deep Research, Sora untuk video, dan Operator/Agent Mode. Paket bulanan resmi $200/bln.",
+      "en": "Full access to GPT-5.5 Pro — maximum compute mode for the most reliable answers on complex tasks. Includes unlimited access (fair use) to all reasoning models, advanced voice mode, Deep Research, Sora for video, and Operator/Agent Mode. Official $200/mo monthly plan.",
+      "zh": "完整访问 GPT-5.5 Pro — 最高算力模式，针对复杂任务提供最可靠解答。包含无限制（合理使用）推理大模型、高级语音、Deep Research 深度研究、Sora 视频生成及 Operator 智能体模式。官方原价 $200/月套餐。",
+      "ms": "Akses penuh GPT-5.5 Pro — mod pengkomputeran maksimum untuk jawapan paling dipercayai pada tugasan kompleks. Termasuk akses tanpa had (dasar penggunaan wajar) ke semua model penaakulan, mod suara lanjutan, Deep Research, Sora untuk video, dan Mod Ejen. Pelan bulanan rasmi $200/bln."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "claude-pro": {
+    "name": {
+      "id": "Claude Pro",
+      "en": "Claude Pro",
+      "zh": "Claude Pro 专业版",
+      "ms": "Claude Pro"
+    },
+    "description": {
+      "id": "Akses ke semua model Claude termasuk Sonnet 4.6 dan Opus 4.7, jauh di atas batas tier gratis. Termasuk Claude Code, Cowork, Skills, dan MCP untuk workflow developer, ditambah mode Research, Projects tanpa batas, extended thinking, dan integrasi Microsoft 365.",
+      "en": "Access to all Claude models including Sonnet 4.6 and Opus 4.7, far beyond free tier limits. Includes Claude Code, Cowork, Skills, and MCP for developer workflows, plus Research mode, unlimited Projects, extended thinking, and Microsoft 365 integration.",
+      "zh": "访问所有 Claude 模型（含 Sonnet 4.6 与 Opus 4.7），配额远超免费版。包含 Claude Code、Cowork 协同、Skills 与 MCP 开发者工作流，外加 Research 模式、无限量 Projects 项目、扩展深度思考及 Microsoft 365 集成。",
+      "ms": "Akses ke semua model Claude termasuk Sonnet 4.6 dan Opus 4.7, jauh melebihi had peringkat percuma. Termasuk Claude Code, Cowork, Skills, dan MCP untuk aliran kerja pembangun, ditambah mod Penyelidikan, Projek tanpa had, pemikiran lanjutan dan integrasi Microsoft 365."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "claude-max-5x": {
+    "name": {
+      "id": "Claude Max 5x",
+      "en": "Claude Max 5x",
+      "zh": "Claude Max 5x (5倍算力)",
+      "ms": "Claude Max 5x"
+    },
+    "description": {
+      "id": "Kapasitas pemakaian 5x lipat dibanding Claude Pro dengan prioritas akses saat traffic tinggi. Cocok untuk pengguna harian intensif yang sering kena limit di paket Pro, dengan akses penuh ke Opus 4.7 dan seluruh tooling termasuk Claude Code.",
+      "en": "5x usage capacity compared to Claude Pro with priority access during peak traffic. Ideal for heavy daily users who frequently hit limits on Pro, with full access to Opus 4.7 and complete tooling including Claude Code.",
+      "zh": "使用配额是 Claude Pro 的 5 倍，高峰时段尊享优先算力通道。专为频繁触发 Pro 配额上限的深度用户设计，拥有 Opus 4.7 完整算力及包括 Claude Code 在内的全套工具链。",
+      "ms": "Kapasiti penggunaan 5x ganda berbanding Claude Pro dengan akses keutamaan semasa trafik tinggi. Sesuai untuk pengguna harian intensif yang sering mencapai had pelan Pro, dengan akses penuh ke Opus 4.7 dan semua peralatan termasuk Claude Code."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "claude-max-20x": {
+    "name": {
+      "id": "Claude Max 20x",
+      "en": "Claude Max 20x",
+      "zh": "Claude Max 20x (20倍顶级算力)",
+      "ms": "Claude Max 20x"
+    },
+    "description": {
+      "id": "Kapasitas pemakaian 20x lipat dibanding Claude Pro — kelas power user. Ideal untuk menjalankan beberapa instance Claude Code paralel, dengan prioritas tertinggi dan akses penuh seluruh model dan fitur. Disebut deal terbaik di pasar untuk single power user.",
+      "en": "20x usage capacity compared to Claude Pro — true power-user class. Ideal for running multiple parallel Claude Code instances, with highest priority and unrestricted access to all models and features. The best deal on the market for single power users.",
+      "zh": "使用配额是 Claude Pro 的 20 倍 — 顶级极客/工程师专属。适合并行运行多个 Claude Code 实例，享有最高调度优先级以及所有最新前沿模型与功能，堪称单人超级生产力的最划算方案。",
+      "ms": "Kapasiti penggunaan 20x ganda berbanding Claude Pro — kelas pengguna tegar. Sesuai untuk menjalankan beberapa contoh Claude Code secara serentak, dengan keutamaan tertinggi dan akses penuh ke semua model dan ciri. Pilihan terbaik di pasaran untuk pengguna tegar."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "google-ai-pro": {
+    "name": {
+      "id": "Google AI Pro",
+      "en": "Google AI Pro",
+      "zh": "Google AI Pro 高级版",
+      "ms": "Google AI Pro"
+    },
+    "description": {
+      "id": "Akses penuh Gemini 3 Pro dengan fitur lanjutan seperti Deep Research dan Nano Banana Pro. Kuota lebih tinggi dari tier gratis, integrasi Gmail, Docs, dan Workspace, bonus YouTube Premium Lite, serta storage Google One yang besar. Tersedia dalam paket berlangganan 12 dan 18 bulan.",
+      "en": "Full access to Gemini 3 Pro with advanced features including Deep Research and Nano Banana Pro. High quota, Gmail, Docs, and Workspace integration, bundled YouTube Premium Lite, and massive Google One cloud storage. Available in 12 and 18-month plans.",
+      "zh": "完整访问 Gemini 3 Pro，支持 Deep Research 与 Nano Banana Pro 高级功能。高使用配额，深度集成 Gmail、Docs 与 Google Workspace，附赠 YouTube Premium Lite 与海量 Google One 云存储，提供 12 个月与 18 个月套餐。",
+      "ms": "Akses penuh Gemini 3 Pro dengan ciri lanjutan seperti Deep Research dan Nano Banana Pro. Kuota lebih tinggi daripada peringkat percuma, integrasi Gmail, Docs, dan Workspace, bonus YouTube Premium Lite, serta storan Google One yang besar. Tersedia dalam pakej 12 dan 18 bulan."
+    },
+    "durationBadge": {
+      "id": "12BLN",
+      "en": "12 MO",
+      "zh": "12个月",
+      "ms": "12 BULAN"
+    }
+  },
+  "google-ai-ultra": {
+    "name": {
+      "id": "Google AI Ultra",
+      "en": "Google AI Ultra",
+      "zh": "Google AI Ultra 至尊旗舰版",
+      "ms": "Google AI Ultra"
+    },
+    "description": {
+      "id": "Limit pemakaian 5x lebih tinggi dari AI Pro (hingga 20x di tier teratas). Akses awal fitur canggih: Deep Think, Gemini Spark, Veo untuk video generation, dan Flow. Termasuk storage 20 TB, YouTube Premium Lite, dan agentic tools seperti Project Mariner.",
+      "en": "5x higher limits than AI Pro (up to 20x on top tier). Early access to bleeding-edge features: Deep Think, Gemini Spark, Veo video generation, and Flow. Includes 20 TB storage, YouTube Premium Lite, and agentic tools like Project Mariner.",
+      "zh": "配额比 AI Pro 高出 5 倍（最高档达 20 倍）。抢先体验前沿黑科技：Deep Think 深度推理、Gemini Spark、Veo 视频生成及 Flow。附赠 20 TB 云存储、YouTube Premium Lite 及 Project Mariner 智能体工具。",
+      "ms": "Had penggunaan 5x lebih tinggi daripada AI Pro (sehingga 20x pada peringkat teratas). Akses awal ciri canggih: Deep Think, Gemini Spark, penjanaan video Veo dan Flow. Termasuk storan 20 TB, YouTube Premium Lite, dan alat agentik seperti Project Mariner."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "chatgpt-plus": {
+    "name": {
+      "id": "ChatGPT Plus",
+      "en": "ChatGPT Plus",
+      "zh": "ChatGPT Plus 会员",
+      "ms": "ChatGPT Plus"
+    },
+    "description": {
+      "id": "Akses GPT-5.5 (model flagship default) dengan limit mingguan tinggi dan bebas iklan. Termasuk Deep Research (10 run/bulan), Sora untuk video, Codex, Agent Mode, image generation 2.0, advanced voice mode, Custom GPTs, dan context window besar (~320 halaman teks).",
+      "en": "Access to GPT-5.5 flagship model with high weekly limits and ad-free experience. Includes Deep Research (10 runs/month), Sora for video, Codex, Agent Mode, image generation 2.0, advanced voice mode, Custom GPTs, and huge context window (~320 text pages).",
+      "zh": "旗舰级 GPT-5.5 访问权限，超高使用限额且纯净无广告。包含 Deep Research 深度搜索（每月 10 次）、Sora 视频生成、Codex 编程助手、Agent 智能体模式、高级语音、自定义 GPTs 及超大上下文窗口（约 320 页文本）。",
+      "ms": "Akses GPT-5.5 (model perdana lalai) dengan had mingguan tinggi dan tanpa iklan. Termasuk Deep Research (10 kali/bulan), Sora untuk video, Codex, Mod Ejen, penjanaan imej 2.0, mod suara lanjutan, Custom GPTs, dan tetingkap konteks yang besar (~320 halaman teks)."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "kiro-ai": {
+    "name": {
+      "id": "Kiro AI",
+      "en": "Kiro AI",
+      "zh": "Kiro AI 规范驱动开发 IDE",
+      "ms": "Kiro AI"
+    },
+    "description": {
+      "id": "AI IDE berbasis spec-driven workflow yang membawa rigor engineering ke AI coding. Dilengkapi agent hooks untuk otomatisasi test, dokumentasi, dan scan saat event terjadi, sistem pay-as-you-go ($0.04/kredit) agar kerja tak berhenti mendadak, dan akses penuh Opus 4.8.",
+      "en": "Spec-driven AI IDE bringing engineering rigor to AI coding. Equipped with agent hooks for automated testing, documentation, and scanning on events, pay-as-you-go credits ($0.04/credit), and full Opus 4.8 model access.",
+      "zh": "基于 Spec 规范驱动的 AI IDE，为 AI 编程注入专业工程规范。配备 Agent Hooks 自动化测试、自动生成文档及事件扫描，采用按需额度机制保障开发不中断，支持 Opus 4.8 顶级模型。",
+      "ms": "AI IDE berasaskan aliran kerja spec-driven yang membawakan ketelitian kejuruteraan ke pengekodan AI. Dilengkapi cangkuk ejen untuk ujian automatik, dokumentasi dan imbasan semasa peristiwa, kredit bayar mengikut gunaan ($0.04/kredit), dan akses penuh Opus 4.8."
+    },
+    "durationBadge": {
+      "id": "PRO — 1.000 KREDIT",
+      "en": "PRO — 1,000 CREDITS",
+      "zh": "PRO — 1,000 积分",
+      "ms": "PRO — 1,000 KREDIT"
+    }
+  },
+  "cursor": {
+    "name": {
+      "id": "Cursor",
+      "en": "Cursor",
+      "zh": "Cursor 代码编辑器",
+      "ms": "Cursor"
+    },
+    "description": {
+      "id": "Cursor adalah AI code editor (berbasis VS Code) dengan tab completion super cepat, Agent mode untuk menyelesaikan tugas lintas-file secara otomatis, dan akses ke model frontier (Claude, GPT, Gemini). Tiap paket berbayar menyertakan kuota kredit pemakaian model premium senilai harga paketnya.",
+      "en": "Cursor is the leading AI code editor (VS Code-based) with ultra-fast tab completion, multi-file Agent mode, and frontier models (Claude, GPT, Gemini). Includes premium model credits matching the plan value.",
+      "zh": "Cursor 是当前顶尖的 AI 代码编辑器（基于 VS Code），具备极速 Tab 补全、跨文件自动化 Agent 模式，并接入前沿大模型（Claude、GPT、Gemini）。包含相应套餐额度的优质模型算力积分。",
+      "ms": "Cursor ialah editor kod AI (berasaskan VS Code) dengan penyiapan tab sangat pantas, mod Ejen untuk menyelesaikan tugasan rentas fail secara automatik, dan akses kepada model frontier (Claude, GPT, Gemini). Termasuk kuota kredit model premium mengikut nilai pelan."
+    },
+    "durationBadge": {
+      "id": "PRO",
+      "en": "PRO",
+      "zh": "PRO 专业版",
+      "ms": "PRO"
+    }
+  },
+  "qoder": {
+    "name": {
+      "id": "Qoder",
+      "en": "Qoder",
+      "zh": "Qoder 阿里智能体编程平台",
+      "ms": "Qoder"
+    },
+    "description": {
+      "id": "Qoder adalah platform coding agentik dari Alibaba untuk pengembangan software nyata. Dilengkapi Quest Mode untuk delegasi tugas otonom, Repo Wiki yang membuat dokumentasi otomatis, completion & edit tanpa batas, serta sistem kredit untuk chat dan permintaan agent sesuai paket.",
+      "en": "Qoder is Alibaba's agentic coding platform for real-world software engineering. Features Quest Mode for autonomous task delegation, Repo Wiki for automatic documentation, unlimited completions & edits, and credits for agent requests.",
+      "zh": "Qoder 是阿里巴巴面向真实软件开发的智能体编程平台。搭载 Quest Mode 任务自主委托、Repo Wiki 自动代码库文档生成、无限制补全与编辑，以及丰富的智能体调用积分额度。",
+      "ms": "Qoder ialah platform pengekodan agentik daripada Alibaba untuk pembangunan perisian sebenar. Dilengkapi Mod Quest untuk delegasi tugas autonomi, Repo Wiki yang mencipta dokumentasi automatik, penyiapan & suntingan tanpa had, serta sistem kredit mengikut pakej."
+    },
+    "durationBadge": {
+      "id": "PRO",
+      "en": "PRO",
+      "zh": "PRO 专业版",
+      "ms": "PRO"
+    }
+  },
+  "leonardo-ai-pro": {
+    "name": {
+      "id": "Leonardo AI Pro",
+      "en": "Leonardo AI Pro",
+      "zh": "Leonardo AI Pro 图像专家版",
+      "ms": "Leonardo AI Pro"
+    },
+    "description": {
+      "id": "Tier Artisan Leonardo AI (umumnya disebut Pro) dengan 25.000 kredit. AI image generation kelas pro: Phoenix, PhotoReal v2, Alchemy Refiner tanpa biaya per-use, akses model video pihak ketiga termasuk Seedance, Veo 3, Sora 2, dan Kling, plus Consistent Character Engine, LoRA training, dan Unified Canvas.",
+      "en": "Leonardo AI Artisan tier (Pro) with 25,000 monthly credits. Pro image generation: Phoenix, PhotoReal v2, Alchemy Refiner with zero per-use cost, third-party video models (Seedance, Veo 3, Sora 2, Kling), Consistent Character Engine, LoRA training, and Unified Canvas.",
+      "zh": "Leonardo AI Artisan 专家版（通常称为 Pro），含 25,000 积分。专业级图像生成：Phoenix、PhotoReal v2、免单次费用的 Alchemy 精修、第三方视频大模型（Seedance、Veo 3、Sora 2、Kling），并支持统一画布、角色一致性引擎与 LoRA 训练。",
+      "ms": "Peringkat Artisan Leonardo AI (biasanya dipanggil Pro) dengan 25,000 kredit. Penjanaan imej AI kelas pro: Phoenix, PhotoReal v2, Alchemy Refiner tanpa kos setiap penggunaan, model video (Seedance, Veo 3, Sora 2, Kling), Enjin Watak Konsisten, latihan LoRA dan Kanvas Bersepadu."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "spotify-premium": {
+    "name": {
+      "id": "Spotify Premium",
+      "en": "Spotify Premium",
+      "zh": "Spotify Premium 会员",
+      "ms": "Spotify Premium"
+    },
+    "description": {
+      "id": "Spotify Premium dengan pemutaran tanpa iklan, kualitas audio tinggi, skip tanpa batas, dan download lagu untuk didengarkan offline.",
+      "en": "Spotify Premium with ad-free playback, high-quality audio, unlimited skips, and offline song downloads.",
+      "zh": "Spotify Premium 会员，享有纯净无广告畅听、高保真无损音质、无限切歌与离线音乐下载功能。",
+      "ms": "Spotify Premium dengan main balik tanpa iklan, kualiti audio tinggi, langkau tanpa had dan muat turun lagu untuk didengari di luar talian."
+    },
+    "durationBadge": {
+      "id": "3BLN",
+      "en": "3 MO",
+      "zh": "3个月",
+      "ms": "3 BULAN"
+    }
+  },
+  "capcut-pro": {
+    "name": {
+      "id": "CapCut Pro",
+      "en": "CapCut Pro",
+      "zh": "CapCut Pro 剪映国际专业版",
+      "ms": "CapCut Pro"
+    },
+    "description": {
+      "id": "CapCut Pro untuk editing video, template premium, efek, filter AI, penghapus background cerdas, dan ekspor kualitas tinggi tanpa watermark.",
+      "en": "CapCut Pro for video editing, premium templates, effects, AI filters, smart background removal, and high-quality watermark-free exports.",
+      "zh": "CapCut Pro 剪映国际专业版，畅享海量高级模板、全套特效与 AI 滤镜、智能抠图背景擦除及无水印超清视频导出。",
+      "ms": "CapCut Pro untuk penyuntingan video, templat premium, kesan, penapis AI, pemadam latar belakang pintar dan eksport berkualiti tinggi tanpa tera air."
+    },
+    "durationBadge": {
+      "id": "7 HARI",
+      "en": "7 DAYS",
+      "zh": "7天",
+      "ms": "7 HARI"
+    }
+  },
+  "netflix-premium-4k": {
+    "name": {
+      "id": "Netflix Premium 4K",
+      "en": "Netflix Premium 4K",
+      "zh": "Netflix 4K 超清独享车位",
+      "ms": "Netflix Premium 4K"
+    },
+    "description": {
+      "id": "Netflix Premium 4K UHD akun private profile, mendukung streaming kualitas Ultra HD, audio spatial, dan garansi penuh selama durasi langganan.",
+      "en": "Netflix Premium 4K UHD private profile account, supporting Ultra HD streaming, spatial audio, and full warranty coverage.",
+      "zh": "Netflix Premium 4K UHD 独享个人车位，支持 4K 超高清画质、空间音频与全周期质保服务。",
+      "ms": "Netflix Premium 4K UHD akaun profil peribadi, menyokong penstriman kualiti Ultra HD, audio spatial dan liputan waranti penuh."
+    },
+    "durationBadge": {
+      "id": "1 PROFIL PRIVATE",
+      "en": "1 PRIVATE PROFILE",
+      "zh": "1个独享车位",
+      "ms": "1 PROFIL PERIBADI"
+    }
+  },
+  "icloud-1tb": {
+    "name": {
+      "id": "iCloud 1TB",
+      "en": "iCloud 1TB",
+      "zh": "Apple iCloud 1TB 云存储",
+      "ms": "iCloud 1TB"
+    },
+    "description": {
+      "id": "Penyimpanan Apple iCloud 1TB untuk backup foto, dokumen, sinkronisasi antar perangkat Apple, dan perlindungan data keluarga.",
+      "en": "Apple iCloud 1TB cloud storage for backing up photos, documents, syncing Apple devices, and secure cloud storage.",
+      "zh": "Apple 官方 iCloud 1TB 云存储空间，轻松备份原图、文件、多设备同步并保护您的数据安全。",
+      "ms": "Storan Apple iCloud 1TB untuk sandaran foto, dokumen, penyegerakan antara peranti Apple dan perlindungan data selamat."
+    },
+    "durationBadge": {
+      "id": "1THN",
+      "en": "1 YR",
+      "zh": "1年",
+      "ms": "1 TAHUN"
+    }
+  },
+  "viu-premium": {
+    "name": {
+      "id": "Viu Premium",
+      "en": "Viu Premium",
+      "zh": "Viu Premium 亚洲剧场会员",
+      "ms": "Viu Premium"
+    },
+    "description": {
+      "id": "Viu Premium untuk menonton drama Korea, anime, dan serial Asia terbaru tanpa jeda iklan, kualitas full HD, dan download offline.",
+      "en": "Viu Premium to watch the latest Korean dramas, anime, and Asian series ad-free in full HD with offline downloads.",
+      "zh": "Viu Premium 会员，畅看最新韩剧、动漫与亚洲独播剧集，全高清无广告并支持离线缓存。",
+      "ms": "Viu Premium untuk menonton drama Korea, anime dan siri Asia terkini tanpa iklan, kualiti HD penuh dan muat turun luar talian."
+    },
+    "durationBadge": {
+      "id": "1THN",
+      "en": "1 YR",
+      "zh": "1年",
+      "ms": "1 TAHUN"
+    }
+  },
+  "prime-video": {
+    "name": {
+      "id": "Prime Video",
+      "en": "Prime Video",
+      "zh": "Amazon Prime Video 会员",
+      "ms": "Prime Video"
+    },
+    "description": {
+      "id": "Akses Prime Video untuk menikmati film, serial original Amazon, dan berbagai tayangan populer dalam pilihan 30 hari atau satu tahun.",
+      "en": "Prime Video access to enjoy popular movies, Amazon Originals, and hit TV shows in 30-day or 1-year duration.",
+      "zh": "Amazon Prime Video 会员，畅享海量热门电影、亚马逊原创独播美剧与纪录片，支持多设备超清播放。",
+      "ms": "Akses Prime Video untuk menikmati filem, siri asli Amazon dan rancangan popular dalam pilihan 30 hari atau satu tahun."
+    },
+    "durationBadge": {
+      "id": "30 HARI",
+      "en": "30 DAYS",
+      "zh": "30天",
+      "ms": "30 HARI"
+    }
+  },
+  "alight-motion-pro": {
+    "name": {
+      "id": "Alight Motion Pro",
+      "en": "Alight Motion Pro",
+      "zh": "Alight Motion Pro 动效设计专业版",
+      "ms": "Alight Motion Pro"
+    },
+    "description": {
+      "id": "Alight Motion Pro satu tahun dengan fitur motion graphics, visual effects, keyframe animation, dan ekspor tanpa watermark.",
+      "en": "Alight Motion Pro 1-year access with professional motion graphics, visual effects, keyframe animations, and watermark-free export.",
+      "zh": "Alight Motion Pro 1 年专业版，具备专业动态图形设计、视觉特效、关键帧动画与无水印高清导出。",
+      "ms": "Alight Motion Pro satu tahun dengan grafik gerakan profesional, kesan visual, animasi bingkai kunci dan eksport tanpa tera air."
+    },
+    "durationBadge": {
+      "id": "1THN",
+      "en": "1 YR",
+      "zh": "1年",
+      "ms": "1 TAHUN"
+    }
+  },
+  "youtube-premium": {
+    "name": {
+      "id": "YouTube Premium",
+      "en": "YouTube Premium",
+      "zh": "YouTube Premium 尊享会员",
+      "ms": "YouTube Premium"
+    },
+    "description": {
+      "id": "YouTube Premium dengan video tanpa iklan, background play, download offline, dan akses YouTube Music Premium.",
+      "en": "YouTube Premium with ad-free videos, background play, offline downloads, and full access to YouTube Music Premium.",
+      "zh": "YouTube Premium 尊享会员，视频免广告、后台画中画播放、离线下载，并附带 YouTube Music Premium 高音质音乐畅听。",
+      "ms": "YouTube Premium dengan video tanpa iklan, mainan latar belakang, muat turun luar talian dan akses YouTube Music Premium."
+    },
+    "durationBadge": {
+      "id": "30 HARI",
+      "en": "30 DAYS",
+      "zh": "30天",
+      "ms": "30 HARI"
+    }
+  },
+  "gemini-pro-private-head-1bln": {
+    "name": {
+      "id": "Gemini Pro Private Head",
+      "en": "Gemini Pro Private Head",
+      "zh": "Gemini Pro 独享 Private Head",
+      "ms": "Gemini Pro Private Head"
+    },
+    "description": {
+      "id": "Akun Gemini Pro Private Head masa aktif 1 bulan langsung aktif.",
+      "en": "Gemini Pro Private Head account with 1-month active duration and instant delivery.",
+      "zh": "Gemini Pro 独享 Private Head 账号，1 个月有效期，秒级开通即用。",
+      "ms": "Akaun Gemini Pro Private Head tempoh aktif 1 bulan terus aktif."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "gemini-pro-promo-1bln": {
+    "name": {
+      "id": "Gemini Pro",
+      "en": "Gemini Pro",
+      "zh": "Gemini Pro 独享专有账号",
+      "ms": "Gemini Pro"
+    },
+    "description": {
+      "id": "Gemini Pro akun private dengan masa aktif 1 bulan.",
+      "en": "Gemini Pro private dedicated account with 1-month active duration.",
+      "zh": "Gemini Pro 独享专有账号，含 1 个月完整有效期与全周期质保。",
+      "ms": "Gemini Pro akaun peribadi dengan tempoh aktif 1 bulan."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "gemini-ultra-6m-flash": {
+    "name": {
+      "id": "Gemini Ultra",
+      "en": "Gemini Ultra",
+      "zh": "Gemini Ultra 旗舰大模型",
+      "ms": "Gemini Ultra"
+    },
+    "description": {
+      "id": "Model terunggul Google dengan limit tertinggi, Veo, Deep Think dan agentic tools.",
+      "en": "Google's flagship model with top limits, Veo video generation, Deep Think, and agentic tools.",
+      "zh": "Google 旗舰级模型，拥有最高算力限额，支持 Veo 视频生成、Deep Think 与智能体工具。",
+      "ms": "Model perdana Google dengan had tertinggi, Veo, Deep Think dan alat agentik."
+    },
+    "durationBadge": {
+      "id": "6BLN",
+      "en": "6 MO",
+      "zh": "6个月",
+      "ms": "6 BULAN"
+    }
+  },
+  "claude-pro-flash": {
+    "name": {
+      "id": "Claude Pro",
+      "en": "Claude Pro",
+      "zh": "Claude Pro 专业版",
+      "ms": "Claude Pro"
+    },
+    "description": {
+      "id": "Akses ke Opus 4.7 dan Sonnet 4.6 dengan Claude Code dan Projects.",
+      "en": "Access to Opus 4.7 and Sonnet 4.6 with Claude Code and unlimited Projects.",
+      "zh": "畅享 Opus 4.7 与 Sonnet 4.6 模型，包含 Claude Code 编程环境与 Projects 项目库。",
+      "ms": "Akses ke Opus 4.7 dan Sonnet 4.6 dengan Claude Code dan Projek tanpa had."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "claude-pro-promo-3bln": {
+    "name": {
+      "id": "Claude Pro",
+      "en": "Claude Pro",
+      "zh": "Claude Pro 3个月专有套餐",
+      "ms": "Claude Pro"
+    },
+    "description": {
+      "id": "Semua model Claude, Claude Code & Projects akun private.",
+      "en": "All Claude models, Claude Code & Projects in a private dedicated account.",
+      "zh": "全套 Claude 模型、Claude Code 与 Projects 独享专有账号，3 个月安心使用。",
+      "ms": "Semua model Claude, Claude Code & Projek dalam akaun peribadi khusus."
+    },
+    "durationBadge": {
+      "id": "3BLN",
+      "en": "3 MO",
+      "zh": "3个月",
+      "ms": "3 BULAN"
+    }
+  },
+  "claude-max-5x-1bln-flash": {
+    "name": {
+      "id": "Claude Max 5X",
+      "en": "Claude Max 5X",
+      "zh": "Claude Max 5X (5倍配额)",
+      "ms": "Claude Max 5X"
+    },
+    "description": {
+      "id": "Kapasitas pemakaian 5x lipat dibanding Claude Pro durasi 1 bulan.",
+      "en": "5x usage capacity compared to Claude Pro for 1 month.",
+      "zh": "使用配额是 Claude Pro 的 5 倍，1 个月有效期，优先算力无惧高峰。",
+      "ms": "Kapasiti penggunaan 5x ganda berbanding Claude Pro untuk 1 bulan."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "claude-max-5x-3bln-flash": {
+    "name": {
+      "id": "Claude Max 5X",
+      "en": "Claude Max 5X",
+      "zh": "Claude Max 5X 3个月特惠",
+      "ms": "Claude Max 5X"
+    },
+    "description": {
+      "id": "Kapasitas pemakaian 5x lipat dibanding Claude Pro durasi 3 bulan.",
+      "en": "5x usage capacity compared to Claude Pro for 3 months.",
+      "zh": "使用配额是 Claude Pro 的 5 倍，3 个月长期优惠包，省心高产出。",
+      "ms": "Kapasiti penggunaan 5x ganda berbanding Claude Pro untuk 3 bulan."
+    },
+    "durationBadge": {
+      "id": "3BLN",
+      "en": "3 MO",
+      "zh": "3个月",
+      "ms": "3 BULAN"
+    }
+  },
+  "claude-max-20x-promo-1bln": {
+    "name": {
+      "id": "Claude Max 20X",
+      "en": "Claude Max 20X",
+      "zh": "Claude Max 20X (20倍顶级算力)",
+      "ms": "Claude Max 20X"
+    },
+    "description": {
+      "id": "Limit 20× Claude Pro untuk power user dan coding berskala besar.",
+      "en": "20x Claude Pro limits for power users and large-scale coding.",
+      "zh": "高达 20 倍 Claude Pro 配额，专为顶尖工程师与高强度代码开发打造。",
+      "ms": "Had 20x Claude Pro untuk pengguna tegar dan pengekodan berskala besar."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "cursor-promo-pro": {
+    "name": {
+      "id": "Cursor Pro",
+      "en": "Cursor Pro",
+      "zh": "Cursor Pro 专业版",
+      "ms": "Cursor Pro"
+    },
+    "description": {
+      "id": "Tab completion super cepat dan agent mode multi-file.",
+      "en": "Ultra-fast tab completion and multi-file agent mode.",
+      "zh": "极速 Tab 代码预测补全，跨文件多智能体协同编程。",
+      "ms": "Penyiapan tab sangat pantas dan mod ejen berbilang fail."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "cursor-promo-proplus": {
+    "name": {
+      "id": "Cursor Pro+",
+      "en": "Cursor Pro+",
+      "zh": "Cursor Pro+ 增强版",
+      "ms": "Cursor Pro+"
+    },
+    "description": {
+      "id": "Kredit 3× Pro dengan model frontier penuh.",
+      "en": "3x Pro credits with full frontier models access.",
+      "zh": "3 倍 Pro 积分额度，无缝调用前沿顶级大模型。",
+      "ms": "Kredit 3x Pro dengan akses model frontier penuh."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "cursor-promo-ultra": {
+    "name": {
+      "id": "Cursor Ultra",
+      "en": "Cursor Ultra",
+      "zh": "Cursor Ultra 至尊旗舰版",
+      "ms": "Cursor Ultra"
+    },
+    "description": {
+      "id": "Multiplier 20× dan prioritas fitur baru terdepan.",
+      "en": "20x multiplier and highest priority for bleeding-edge features.",
+      "zh": "20 倍超大算力乘数，尊享新特性优先推送与超快响应。",
+      "ms": "Pengganda 20x dan keutamaan tertinggi untuk ciri terkini."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "higgsfield-ai-basic": {
+    "name": {
+      "id": "Higgsfield Basic",
+      "en": "Higgsfield Basic",
+      "zh": "Higgsfield Basic 基础版",
+      "ms": "Higgsfield Basic"
+    },
+    "description": {
+      "id": "Platform AI video & gambar generatif dengan kontrol penuh. 120 kredit/bulan, Seedance 2.0 Fast & Mini.",
+      "en": "Generative AI video & image platform with full control. 120 credits/mo, Seedance 2.0 Fast & Mini.",
+      "zh": "高可控性生成式 AI 视频与图像创作平台。每月 120 积分，支持 Seedance 2.0 Fast 与 Mini。",
+      "ms": "Platform video & imej generatif AI dengan kawalan penuh. 120 kredit/bulan, Seedance 2.0 Fast & Mini."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "higgsfield-ai-max": {
+    "name": {
+      "id": "Higgsfield Max",
+      "en": "Higgsfield Max",
+      "zh": "Higgsfield Max 旗舰至尊版",
+      "ms": "Higgsfield Max"
+    },
+    "description": {
+      "id": "Paket Max best value: 1.800 kredit per bulan, parallel generation tanpa batas, full line-up Seedance 2.5 1080p & 2.0 4K.",
+      "en": "Best value Max plan: 1,800 credits/mo, unlimited parallel generation, Seedance 2.5 1080p & 2.0 4K.",
+      "zh": "最高性价比 Max 套餐：每月 1,800 积分，无限并行任务生成，全线支持 Seedance 2.5 1080p 与 2.0 4K 超清。",
+      "ms": "Pelan Max nilai terbaik: 1,800 kredit/bulan, penjanaan selari tanpa had, Seedance 2.5 1080p & 2.0 4K."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "higgsfield-ai-pro": {
+    "name": {
+      "id": "Higgsfield Pro",
+      "en": "Higgsfield Pro",
+      "zh": "Higgsfield Pro 专业版",
+      "ms": "Higgsfield Pro"
+    },
+    "description": {
+      "id": "Paket Pro: 600 kredit/bulan, full line-up Seedance 2.5 1080p & 2.0 4K, parallel 3 video & 4 image.",
+      "en": "Pro plan: 600 credits/mo, Seedance 2.5 1080p & 2.0 4K, parallel 3 videos & 4 images.",
+      "zh": "Pro 专业套餐：每月 600 积分，支持 Seedance 2.5 1080p 与 2.0 4K，可并行生成 3 支视频与 4 张图像。",
+      "ms": "Pelan Pro: 600 kredit/bulan, Seedance 2.5 1080p & 2.0 4K, 3 video & 4 imej selari."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "kiro-ai-promo-8000": {
+    "name": {
+      "id": "Kiro IDE",
+      "en": "Kiro IDE",
+      "zh": "Kiro IDE (8,000 积分)",
+      "ms": "Kiro IDE"
+    },
+    "description": {
+      "id": "8.000 kredit agent AI IDE spec-driven bertenaga Opus 4.8 dari AWS.",
+      "en": "8,000 agent credits for spec-driven AI IDE powered by Opus 4.8 from AWS.",
+      "zh": "8,000 智能体积分，AWS 算力支持与 Opus 4.8 驱动的规范工程 AI IDE。",
+      "ms": "8,000 kredit ejen untuk AI IDE berasaskan spesifikasi berkuasa Opus 4.8 dari AWS."
+    },
+    "durationBadge": {
+      "id": "8.000 KREDIT",
+      "en": "8,000 CREDITS",
+      "zh": "8,000 积分",
+      "ms": "8,000 KREDIT"
+    }
+  },
+  "chatgpt-plus-flash": {
+    "name": {
+      "id": "ChatGPT Plus",
+      "en": "ChatGPT Plus",
+      "zh": "ChatGPT Plus 会员",
+      "ms": "ChatGPT Plus"
+    },
+    "description": {
+      "id": "Akses GPT-5.5 dengan prioritas traffic tinggi dan fitur multimodal terlengkap.",
+      "en": "GPT-5.5 access with high-traffic priority and complete multimodal capabilities.",
+      "zh": "访问 GPT-5.5 旗舰模型，高峰时段优先接入，具备最全面的多模态创作功能。",
+      "ms": "Akses GPT-5.5 dengan keutamaan trafik tinggi dan keupayaan multimodal lengkap."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "chatgpt-plus-promo-3bln": {
+    "name": {
+      "id": "ChatGPT Plus",
+      "en": "ChatGPT Plus",
+      "zh": "ChatGPT Plus (3个月包)",
+      "ms": "ChatGPT Plus"
+    },
+    "description": {
+      "id": "Akses GPT-5.5 durasi 3 bulan tanpa repot perpanjang tiap bulan.",
+      "en": "GPT-5.5 access for 3 months without the hassle of monthly renewals.",
+      "zh": "GPT-5.5 访问权限，连续 3 个月有效，免去按月续费繁琐手续。",
+      "ms": "Akses GPT-5.5 untuk tempoh 3 bulan tanpa perlu memperbaharui setiap bulan."
+    },
+    "durationBadge": {
+      "id": "3BLN",
+      "en": "3 MO",
+      "zh": "3个月",
+      "ms": "3 BULAN"
+    }
+  },
+  "chatgpt-pro-promo-1bln": {
+    "name": {
+      "id": "ChatGPT Pro",
+      "en": "ChatGPT Pro",
+      "zh": "ChatGPT Pro 专业版",
+      "ms": "ChatGPT Pro"
+    },
+    "description": {
+      "id": "GPT-5.5 Pro penuh dengan akses komputasi tanpa batas wajar.",
+      "en": "Full GPT-5.5 Pro with compute access under fair-use policy.",
+      "zh": "完整 GPT-5.5 Pro 算力，合理使用政策下畅享无限制深度推理与 Agent 模式。",
+      "ms": "GPT-5.5 Pro penuh dengan akses pengkomputeran di bawah dasar penggunaan wajar."
+    },
+    "durationBadge": {
+      "id": "1BLN",
+      "en": "1 MO",
+      "zh": "1个月",
+      "ms": "1 BULAN"
+    }
+  },
+  "chatgpt-pro-promo-3bln": {
+    "name": {
+      "id": "ChatGPT Pro",
+      "en": "ChatGPT Pro",
+      "zh": "ChatGPT Pro (3个月专有包)",
+      "ms": "ChatGPT Pro"
+    },
+    "description": {
+      "id": "GPT-5.5 Pro penuh durasi 3 bulan akun dedicated private.",
+      "en": "Full GPT-5.5 Pro for 3 months in a dedicated private account.",
+      "zh": "完整 GPT-5.5 Pro 专属独立账号，长达 3 个月稳定服务保障。",
+      "ms": "GPT-5.5 Pro penuh untuk tempoh 3 bulan dalam akaun peribadi khusus."
+    },
+    "durationBadge": {
+      "id": "3BLN",
+      "en": "3 MO",
+      "zh": "3个月",
+      "ms": "3 BULAN"
+    }
+  },
+  "chatgpt-pro-promo-4bln": {
+    "name": {
+      "id": "ChatGPT Pro",
+      "en": "ChatGPT Pro",
+      "zh": "ChatGPT Pro (4个月特惠包)",
+      "ms": "ChatGPT Pro"
+    },
+    "description": {
+      "id": "GPT-5.5 Pro penuh durasi 4 bulan komputasi maksimal paling hemat.",
+      "en": "Full GPT-5.5 Pro for 4 months — maximum compute at the best value.",
+      "zh": "完整 GPT-5.5 Pro 专有账号，长达 4 个月最高算力支持，最划算的专家级选择。",
+      "ms": "GPT-5.5 Pro penuh untuk tempoh 4 bulan — pengkomputeran maksimum pada nilai terbaik."
+    },
+    "durationBadge": {
+      "id": "4BLN",
+      "en": "4 MO",
+      "zh": "4个月",
+      "ms": "4 BULAN"
+    }
+  }
+};
+
 export function localizeProduct(product: Product, language: Language): Product {
+  const direct = PRODUCT_CATALOG_LOCALIZATION[product.id];
   const localizedSpecs: { [key: string]: string } = {};
   if (product.specs) {
     for (const [k, v] of Object.entries(product.specs)) {
@@ -1107,11 +1913,15 @@ export function localizeProduct(product: Product, language: Language): Product {
     }
   }
 
+  const name = direct?.name?.[language] || translateEntry(PRODUCT_NAMES, product.name, language);
+  const description = direct?.description?.[language] || translateEntry(PRODUCT_DESCRIPTIONS, product.description, language);
+  const durationBadge = direct?.durationBadge?.[language] || translateEntry(DURATION_BADGES, product.durationBadge, language);
+
   return {
     ...product,
-    name: translateEntry(PRODUCT_NAMES, product.name, language),
-    durationBadge: translateEntry(DURATION_BADGES, product.durationBadge, language),
-    description: translateEntry(PRODUCT_DESCRIPTIONS, product.description, language),
+    name,
+    durationBadge,
+    description,
     warrantyText: translateEntry(WARRANTY_TEXTS, product.warrantyText, language),
     deliveryTime: translateEntry(DELIVERY_TIMES, product.deliveryTime, language),
     features: (product.features || []).map((f) => translateEntry(FEATURES_MAP, f, language)),
