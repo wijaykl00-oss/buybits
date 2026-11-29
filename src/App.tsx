@@ -14,11 +14,12 @@ import {
   Send,
 } from 'lucide-react';
 import { Product, CartItem, User, Order, Review } from './types';
-import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
+import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, CUSTOMER_FAVORITE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { FlashSaleSection } from './components/FlashSaleSection';
+import { FlashSaleProductCard } from './components/FlashSaleProductCard';
 import { MenuView } from './components/MenuView';
 import { ProdukAkunView } from './components/ProdukAkunView';
 import { AboutView } from './components/AboutView';
@@ -282,8 +283,8 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Top trending products for home showcase (Pilihan Favorit Pelanggan Kami)
-  const topTrendingProducts = FLASH_SALE_PRODUCTS;
+  // Top trending products for home showcase (Exactly 6 products matching user photo)
+  const topTrendingProducts = CUSTOMER_FAVORITE_PRODUCTS;
 
   return (
     <>
@@ -380,47 +381,48 @@ export default function App() {
               compactMode={true}
             />
 
-            {/* PILIHAN FAVORIT PELANGGAN KAMI — Matching Screenshot 2 */}
-            <section className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                <div>
-                  <div className="flex items-center gap-2 text-[#DC2626] text-xs font-black uppercase tracking-wider mb-1 font-space">
-                    <Sparkles className="w-4 h-4 text-[#DC2626]" />
-                    <span>PRODUK TERLARIS</span>
+            {/* PILIHAN FAVORIT PELANGGAN KAMI — Exactly 6 Products Matching User Reference Photo */}
+            <section className="py-10 sm:py-16 bg-[#18191C] text-white border-t border-neutral-800">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <div className="flex items-center gap-2 text-[#E52332] text-xs font-black uppercase tracking-wider mb-1 font-space">
+                      <Sparkles className="w-4 h-4 text-[#E52332]" />
+                      <span>PRODUK TERLARIS</span>
+                    </div>
+                    <h2 className="font-display text-2.5xl sm:text-4xl font-black text-white uppercase tracking-tight">
+                      PILIHAN FAVORIT PELANGGAN KAMI
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-400 mt-1 font-medium">
+                      Koleksi akun AI dan tools digital paling banyak dipilih dan dipercaya pelanggan setia BuyBits.
+                    </p>
                   </div>
-                  <h2 className="font-display text-2.5xl sm:text-4xl font-black text-[#090D16] uppercase tracking-tight">
-                    PILIHAN FAVORIT PELANGGAN KAMI
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-600 mt-1 font-medium">
-                    Koleksi akun AI dan tools digital paling banyak dipilih dan dipercaya pelanggan setia BuyBits.
-                  </p>
+
+                  <button
+                    onClick={() => {
+                      setActiveTab('FLASH SALE');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-300 hover:text-white transition-all cursor-pointer font-space group"
+                  >
+                    <span className="underline underline-offset-4">Lihat semua produk</span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => {
-                    setActiveTab('MENU');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#090D16] hover:text-[#DC2626] transition-all cursor-pointer font-space group"
-                >
-                  <span className="underline underline-offset-4">Lihat semua produk</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
-              </div>
-
-              {/* 6 Customer Favorite Product Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {topTrendingProducts.map((product) => (
-                  <ProductCard
-                    key={`home-${product.id}`}
-                    product={product}
-                    isFlashSaleActive={true}
-                    onQuickView={openProductDetail}
-                    onBuyNow={handleBuyNow}
-                    onAddToCart={handleAddToCart}
-                    currencyMode={currencyMode}
-                  />
-                ))}
+                {/* Exact 6 Customer Favorite Product Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {topTrendingProducts.map((product) => (
+                    <FlashSaleProductCard
+                      key={`favorite-${product.id}`}
+                      product={product}
+                      onQuickView={openProductDetail}
+                      onBuyNow={handleBuyNow}
+                      onAddToCart={handleAddToCart}
+                      currencyMode={currencyMode}
+                    />
+                  ))}
+                </div>
               </div>
             </section>
 

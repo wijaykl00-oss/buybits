@@ -1692,6 +1692,24 @@ export const FLASH_SALE_PRODUCTS: Product[] = [
   }
 ];
 
+/**
+ * Exactly 6 Customer Favorite Products matching user's photo reference:
+ * 1. Gemini Pro Private Head (1BLN) - Rp 30.000 / Rp 90.000, -67%, Terjual: 380, Ready Stock
+ * 2. Gemini Ultra (6BLN) - Rp 250.000 / Rp 9.600.100, -97%, Terjual: 190, Ready Stock
+ * 3. Claude Pro (1BLN) - Rp 80.000 / Rp 326.000, -75%, Terjual: 520, Ready Stock
+ * 4. Claude Max 5X (1BLN) - Rp 251.000 / Rp 1.630.000, -85%, Terjual: 410, Ready Stock
+ * 5. Claude Max 5X (3BLN) - Rp 381.000 / Rp 1.630.000, -77%, Terjual: 290, Ready Stock
+ * 6. ChatGPT Plus (1BLN) - Rp 35.000 / Rp 326.000, -89%, Terjual: 420, Stok Habis
+ */
+export const CUSTOMER_FAVORITE_PRODUCTS: Product[] = [
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'gemini-pro-private-head-1bln') || FLASH_SALE_PRODUCTS[0],
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'gemini-ultra-6m-flash') || FLASH_SALE_PRODUCTS[2],
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'claude-pro-flash') || FLASH_SALE_PRODUCTS[3],
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'claude-max-5x-1bln-flash') || FLASH_SALE_PRODUCTS[5],
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'claude-max-5x-3bln-flash') || FLASH_SALE_PRODUCTS[6],
+  FLASH_SALE_PRODUCTS.find(p => p.id === 'chatgpt-plus-flash') || FLASH_SALE_PRODUCTS[15],
+];
+
 import {
   getActiveExchangeRate,
   convertUsdToIdr as convertUsdToIdrUnified,
