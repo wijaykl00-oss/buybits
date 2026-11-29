@@ -1198,7 +1198,7 @@ export function getReviewsForProduct(product: Product, language: Language): Revi
   if (!product) return [];
 
   // 1. Any user-submitted reviews saved on the product object
-  const userReviews = (product.reviews || []).filter((r) => !r.id.startsWith('rev-'));
+  const userReviews = (product.reviews || []).filter((r) => r && r.id && !r.id.startsWith('rev-'));
 
   // 2. Filter matching reviews by product ID or brand/name matcher
   const pId = (product.id || '').toLowerCase();

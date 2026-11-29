@@ -51,6 +51,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'reviews' | 'description' | 'info'>('reviews');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [selectedTierIndex, setSelectedTierIndex] = useState(0);
 
   // Close on ESC key and prevent body scroll
   useEffect(() => {
@@ -76,6 +77,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       setActiveTab('reviews');
       setActiveImageIndex(0);
       setAddedFeedback(false);
+      setSelectedTierIndex(0);
     }
   }, [isOpen, product?.id]);
 
@@ -84,26 +86,38 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const localized = localizeProduct(product, language);
   const displayedReviews = getReviewsForProduct(localized, language);
 
-  const isSoldOut = product.priceUsd < 2;
+  const activeTier = product.tiers?.[selectedTierIndex] || product.tiers?.[0];
+  const activePriceIdr = activeTier?.price ?? product.priceIdr;
+  const activePriceUsd = activeTier?.priceUsd ?? (activePriceIdr ? Number((activePriceIdr / 16600).toFixed(2)) : product.priceUsd);
+
+  const activeProductWithTier: Product = {
+    ...product,
+    priceIdr: activePriceIdr,
+    priceUsd: activePriceUsd,
+    durationBadge: activeTier?.label ? activeTier.label.toUpperCase() : product.durationBadge,
+    selectedTier: activeTier,
+  };
+
+  const isSoldOut = activeProductWithTier.priceUsd < 0.1 || product.availableStock === 0;
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
   const effectivePriceUsd =
     product.flashSalePriceUsd ??
     (isFlashSaleEligible && !product.discountPercent
-      ? Number((product.priceUsd * 0.20).toFixed(2))
-      : product.priceUsd);
+      ? Number((activePriceUsd * 0.20).toFixed(2))
+      : activePriceUsd);
 
   const displayPrice =
     currencyMode === 'IDR'
-      ? formatIdr(convertUsdToIdr(effectivePriceUsd))
+      ? (activePriceIdr ? formatIdr(activePriceIdr) : formatIdr(convertUsdToIdr(effectivePriceUsd)))
       : formatUsd(effectivePriceUsd);
 
   const rawOriginalPrice =
     product.originalPriceUsd ||
-    (isFlashSaleEligible ? product.priceUsd : 0);
+    (isFlashSaleEligible ? activePriceUsd : 0);
 
   const originalDisplayPrice =
     currencyMode === 'IDR'
-      ? formatIdr(convertUsdToIdr(rawOriginalPrice))
+      ? (product.originalPriceIdr ? formatIdr(product.originalPriceIdr) : formatIdr(convertUsdToIdr(rawOriginalPrice)))
       : formatUsd(rawOriginalPrice);
 
   const discountPercent =
@@ -128,7 +142,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const handleAddToCartClick = () => {
     if (isSoldOut) return;
-    onAddToCart(product);
+    onAddToCart(activeProductWithTier);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 2000);
   };
@@ -306,8 +320,49 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   )}
                 </div>
 
+                {/* Tiers / Package Selection (if product has tiers) */}
+                {product.tiers && product.tiers.length > 0 && (
+                  <div className="mb-4">
+                    <label className="block text-[11px] font-black uppercase text-[#090D16] mb-1.5 font-space tracking-wide">
+                      {pick({
+                        id: 'Pilihan Paket & Durasi:',
+                        en: 'Package & Duration Options:',
+                        zh: '套餐与时长选择：',
+                        ms: 'Pilihan Pakej & Tempoh:',
+                      })}
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {product.tiers.map((tier, idx) => {
+                        const isSelected = selectedTierIndex === idx;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setSelectedTierIndex(idx)}
+                            className={`p-2 sm:p-2.5 rounded-xl border-2 text-left font-space transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-[#090D16] bg-red-50 text-[#090D16] shadow-[3px_3px_0px_#DC2626] -translate-x-0.5 -translate-y-0.5'
+                                : 'border-neutral-300 bg-white text-neutral-700 hover:border-[#090D16] hover:bg-neutral-50 shadow-[1px_1px_0px_#090D16]'
+                            }`}
+                          >
+                            <span className="block text-xs font-black truncate">{tier.label}</span>
+                            <span className="block text-[11px] font-bold text-[#DC2626] mt-0.5">
+                              {formatIdr(tier.price)}
+                            </span>
+                            {tier.note && (
+                              <span className="inline-block text-[9px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-300 mt-1">
+                                {tier.note}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Stock Indicator */}
-                <div className="mb-6">
+                <div className="mb-4">
                   {isSoldOut ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-black text-neutral-600 bg-neutral-200 border-2 border-neutral-400 px-3 py-1 rounded-md font-space">
                       {pick({
@@ -332,7 +387,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </div>
 
               {/* Action Buttons & Trust Indicators */}
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4 pt-1">
                 {/* Purchase Buttons Row */}
                 {isSoldOut ? (
                   <button
@@ -348,7 +403,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        onBuyNow(product);
+                        onBuyNow(activeProductWithTier);
                         onClose();
                       }}
                       className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space"

@@ -26,7 +26,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { language, t } = useLanguage();
   const localized = localizeProduct(product, language);
 
-  const isSoldOut = product.priceUsd < 2;
+  const isSoldOut = product.availableStock === 0 || product.priceUsd < 0.1;
 
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
   const effectivePriceUsd =
@@ -37,7 +37,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const displayPrice =
     currencyMode === 'IDR'
-      ? formatIdr(convertUsdToIdr(effectivePriceUsd))
+      ? (product.priceIdr && !isFlashSaleEligible
+          ? formatIdr(product.priceIdr)
+          : formatIdr(convertUsdToIdr(effectivePriceUsd)))
       : formatUsd(effectivePriceUsd);
 
   const rawOriginalPrice =
@@ -46,7 +48,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const originalDisplayPrice =
     currencyMode === 'IDR'
-      ? formatIdr(convertUsdToIdr(rawOriginalPrice))
+      ? (product.originalPriceIdr && !isFlashSaleEligible
+          ? formatIdr(product.originalPriceIdr)
+          : formatIdr(convertUsdToIdr(rawOriginalPrice)))
       : formatUsd(rawOriginalPrice);
 
   const hasDiscount =

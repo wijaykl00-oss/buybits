@@ -24,25 +24,49 @@ export type BrandType =
   | 'netflix'
   | 'capcut'
   | 'spotify'
+  | 'apple'
+  | 'viu'
+  | 'amazon'
+  | 'alight'
+  | 'higgsfield'
   | 'wetv'
   | 'instagram'
   | 'tiktok'
-  | 'gmail';
+  | 'gmail'
+  | string;
 
 export type CategoryType =
   | 'ALL'
+  | 'AI Assistant'
+  | 'Developer'
+  | 'API'
+  | 'AI Image'
+  | 'Entertainment'
+  | 'Cloud'
+  | 'Creative'
+  | 'Promo'
   | 'PRODUK AKUN'
   | 'AI ASSISTANT'
   | 'DEVELOPER'
   | 'AI IMAGE'
-  | 'API'
-  | 'PROMO';
+  | string;
+
+export interface ProductTier {
+  label: string;
+  price: number; // in IDR
+  note?: string;
+  priceIntl?: number;
+  priceUsd?: number;
+}
 
 export interface Product {
   id: string;
   name: string;
-  category: 'PRODUK AKUN' | 'AI ASSISTANT' | 'DEVELOPER' | 'AI IMAGE' | 'API' | 'PROMO';
+  category: CategoryType;
   subCategory?: string;
+  vendor?: string;
+  tagline?: string;
+  period?: string;
   categoryBadgeText?: string;
   durationBadge: string;
   badgeStyle?: 'outline' | 'purple-solid' | 'cyan-glow';
@@ -70,6 +94,8 @@ export interface Product {
   deliveryTime: string;
   reviews: Review[];
   availableStock?: number;
+  tiers?: ProductTier[];
+  selectedTier?: ProductTier;
 }
 
 export interface CartItem {
@@ -77,6 +103,8 @@ export interface CartItem {
   quantity: number;
   isFlashSale: boolean;
   finalPriceUsd: number;
+  finalPriceIdr?: number;
+  selectedTier?: ProductTier;
 }
 
 export interface User {

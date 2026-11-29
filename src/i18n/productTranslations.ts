@@ -11,10 +11,17 @@ type LocalizedEntry = {
 const CATEGORY_LABELS: Record<string, Record<Language, string>> = {
   ALL: { id: 'SEMUA', en: 'ALL', zh: '全部', ms: 'SEMUA' },
   'PRODUK AKUN': { id: 'PRODUK AKUN', en: 'ACCOUNT', zh: '账号商品', ms: 'PRODUK AKAUN' },
+  'AI Assistant': { id: 'AI ASSISTANT', en: 'AI ASSISTANT', zh: 'AI 助手', ms: 'PEMBANTU AI' },
   'AI ASSISTANT': { id: 'AI ASSISTANT', en: 'AI ASSISTANT', zh: 'AI 助手', ms: 'PEMBANTU AI' },
+  Developer: { id: 'DEVELOPER', en: 'DEVELOPER', zh: '开发者工具', ms: 'PEMBANGUN' },
   DEVELOPER: { id: 'DEVELOPER', en: 'DEVELOPER', zh: '开发者工具', ms: 'PEMBANGUN' },
+  'AI Image': { id: 'AI IMAGE', en: 'AI IMAGE', zh: 'AI 图像/视频', ms: 'IMEJ AI' },
   'AI IMAGE': { id: 'AI IMAGE', en: 'AI IMAGE', zh: 'AI 图像/视频', ms: 'IMEJ AI' },
   API: { id: 'API', en: 'API', zh: 'API 密钥', ms: 'API' },
+  Entertainment: { id: 'ENTERTAINMENT', en: 'ENTERTAINMENT', zh: '流媒体娱乐', ms: 'HIBURAN' },
+  Cloud: { id: 'CLOUD', en: 'CLOUD', zh: '云存储', ms: 'AWAN' },
+  Creative: { id: 'CREATIVE', en: 'CREATIVE', zh: '创意设计', ms: 'KREATIF' },
+  Promo: { id: 'PROMO', en: 'PROMO', zh: '特惠促销', ms: 'PROMOSI' },
   PROMO: { id: 'PROMO', en: 'PROMO', zh: '特惠促销', ms: 'PROMOSI' },
 };
 

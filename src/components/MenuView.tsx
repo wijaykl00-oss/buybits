@@ -36,22 +36,18 @@ export const MenuView: React.FC<MenuViewProps> = ({
 
   const categories: CategoryType[] = [
     'ALL',
-    'PRODUK AKUN',
-    'AI ASSISTANT',
-    'DEVELOPER',
-    'AI IMAGE',
+    'AI Assistant',
+    'Developer',
     'API',
-    'PROMO',
+    'AI Image',
+    'Entertainment',
+    'Cloud',
+    'Creative',
+    'Promo',
   ];
 
   const brands: { id: BrandType | 'ALL'; name: string }[] = [
     { id: 'ALL', name: t('store.all_brands') },
-    { id: 'netflix', name: 'Netflix' },
-    { id: 'capcut', name: 'CapCut' },
-    { id: 'spotify', name: 'Spotify' },
-    { id: 'wetv', name: 'WeTV' },
-    { id: 'instagram', name: 'Instagram' },
-    { id: 'tiktok', name: 'TikTok' },
     { id: 'claude', name: 'Claude' },
     { id: 'chatgpt', name: 'ChatGPT' },
     { id: 'google', name: 'Google AI' },
@@ -61,13 +57,21 @@ export const MenuView: React.FC<MenuViewProps> = ({
     { id: 'leonardo', name: 'Leonardo AI' },
     { id: 'deepseek', name: 'DeepSeek' },
     { id: 'openai', name: 'OpenAI API' },
+    { id: 'capcut', name: 'CapCut' },
+    { id: 'spotify', name: 'Spotify' },
+    { id: 'netflix', name: 'Netflix' },
+    { id: 'apple', name: 'Apple iCloud' },
+    { id: 'viu', name: 'Viu' },
+    { id: 'amazon', name: 'Prime Video' },
+    { id: 'alight', name: 'Alight Motion' },
+    { id: 'higgsfield', name: 'Higgsfield' },
   ];
 
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
-        // Category filter
-        if (selectedCategory !== 'ALL' && p.category !== selectedCategory) {
+        // Category filter (case-insensitive)
+        if (selectedCategory !== 'ALL' && p.category.toLowerCase() !== selectedCategory.toLowerCase()) {
           return false;
         }
         // Brand filter
@@ -145,7 +149,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
               const displayLabel = translateCategoryLabel(cat, language);
-              const count = cat === 'ALL' ? products.length : products.filter(p => p.category === cat).length;
+              const count = cat === 'ALL' ? products.length : products.filter(p => p.category.toLowerCase() === cat.toLowerCase()).length;
               return (
                 <button
                   key={cat}

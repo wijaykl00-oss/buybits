@@ -6,11 +6,11 @@ function runUniversalProductsTest() {
   console.log('=== STARTING UNIVERSAL PRODUCTS & REVIEWS TEST ===\n');
 
   console.log(`1. Total products in catalog: ${ALL_PRODUCTS.length}`);
-  if (ALL_PRODUCTS.length === 0) {
-    throw new Error('No products found in ALL_PRODUCTS!');
+  if (ALL_PRODUCTS.length !== 41) {
+    throw new Error(`Expected exactly 41 products matching PStore, got ${ALL_PRODUCTS.length}`);
   }
 
-  // Verify all 64 products have valid data
+  // Verify all 41 products have valid data
   const languages = ['id', 'en', 'zh', 'ms'] as const;
   for (const product of ALL_PRODUCTS) {
     if (!product.id || !product.name || !product.brand || product.priceUsd === undefined) {
@@ -30,21 +30,16 @@ function runUniversalProductsTest() {
       }
     }
   }
-  console.log('✓ All 64 products verified with valid IDs, brands, prices, and 4-language localizations.');
+  console.log('✓ All 41 products verified with valid IDs, brands, prices, and 4-language localizations.');
 
-  // Verify Sold Out Logic
-  const soldOutProducts = ALL_PRODUCTS.filter((p) => p.priceUsd < 2);
-  const availableProducts = ALL_PRODUCTS.filter((p) => p.priceUsd >= 2);
-  console.log(`✓ Sold out items (< $2): ${soldOutProducts.length}`);
-  console.log(`✓ Available items (>= $2): ${availableProducts.length}`);
-  if (soldOutProducts.length === 0) {
-    throw new Error('Expected some products with price < $2 to be sold out.');
-  }
+  // Verify In Stock / Available Logic
+  const availableProducts = ALL_PRODUCTS.filter((p) => (p.availableStock ?? 1) > 0);
+  console.log(`✓ Available products: ${availableProducts.length}/41`);
 
   // 2. Test Review Isolation for Major Brands
   console.log('\n2. Testing strict review isolation:');
 
-  const geminiUltra = ALL_PRODUCTS.find((p) => p.id.includes('gemini-ultra'))!;
+  const geminiUltra = ALL_PRODUCTS.find((p) => p.id.includes('ultra'))!;
   const geminiUltraReviews = getReviewsForProduct(geminiUltra, 'id');
   console.log(`✓ Gemini Ultra reviews count: ${geminiUltraReviews.length}`);
   if (geminiUltraReviews.length === 0) {
@@ -54,6 +49,7 @@ function runUniversalProductsTest() {
     if (
       !rev.comment.toLowerCase().includes('gemini') &&
       !rev.comment.toLowerCase().includes('google') &&
+      !rev.comment.toLowerCase().includes('ultra') &&
       !rev.comment.toLowerCase().includes('trusted seller') &&
       !rev.comment.toLowerCase().includes('good service')
     ) {

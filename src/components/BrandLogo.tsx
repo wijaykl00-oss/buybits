@@ -287,6 +287,61 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </div>
       );
 
+    case 'apple':
+      return (
+        <div
+          className={`${sizeClasses} bg-[#3693f3] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+        >
+          <span className="text-white font-black text-[11px] tracking-tight">
+            iCloud
+          </span>
+        </div>
+      );
+
+    case 'viu':
+      return (
+        <div
+          className={`${sizeClasses} bg-[#f5a623] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+        >
+          <span className="text-black font-black text-xs tracking-tight">
+            VIU
+          </span>
+        </div>
+      );
+
+    case 'amazon':
+      return (
+        <div
+          className={`${sizeClasses} bg-[#00a8e1] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+        >
+          <span className="text-white font-black text-[10px] tracking-tight">
+            PRIME
+          </span>
+        </div>
+      );
+
+    case 'alight':
+      return (
+        <div
+          className={`${sizeClasses} bg-[#1f9c70] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+        >
+          <span className="text-white font-black text-[11px] tracking-tight">
+            AM
+          </span>
+        </div>
+      );
+
+    case 'higgsfield':
+      return (
+        <div
+          className={`${sizeClasses} bg-[#18181b] border border-neutral-700 flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+        >
+          <span className="text-white font-black text-xs tracking-tight">
+            HF
+          </span>
+        </div>
+      );
+
     default:
       return (
         <div

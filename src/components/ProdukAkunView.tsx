@@ -48,47 +48,24 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'STREAMING' | 'SOSMED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Extract only PRODUK AKUN items
+  // Extract Entertainment, Cloud, Creative, and Produk Akun items
   const produkAkunList = useMemo(() => {
-    return products.filter((p) => p.category === 'PRODUK AKUN');
+    return products.filter((p) => {
+      const cat = (p.category || '').toLowerCase();
+      return cat === 'entertainment' || cat === 'cloud' || cat === 'creative' || cat === 'produk akun';
+    });
   }, [products]);
 
-  // Subcategories in exact order of the reference images
+  // Subcategories matching PStore entertainment, cloud & creative catalog
   const subCategoryGroups: SubCategoryGroup[] = [
-    { id: 'NETFLIX', title: 'NETFLIX', badge: 'Streaming 4K' },
-    { id: 'CAPCUT', title: 'CAPCUT', badge: 'Video Editor' },
-    { id: 'SPOTIFY', title: 'SPOTIFY', badge: 'Music Premium' },
-    { id: 'WETV', title: 'WETV', badge: 'Asian Drama VIP' },
-    {
-      id: 'AKUN INSTAGRAM (AKTIF)',
-      title: pick({
-        id: 'AKUN INSTAGRAM (AKTIF)',
-        en: 'INSTAGRAM ACCOUNTS (ACTIVE)',
-        zh: 'INSTAGRAM 活跃账号',
-        ms: 'AKAUN INSTAGRAM (AKTIF)',
-      }),
-      badge: pick({
-        id: 'Real Active Followers',
-        en: 'Real Active Followers',
-        zh: '真实活跃粉丝',
-        ms: 'Pengikut Sebenar Aktif',
-      }),
-    },
-    {
-      id: 'AKUN TIKTOK (AKTIF)',
-      title: pick({
-        id: 'AKUN TIKTOK (AKTIF)',
-        en: 'TIKTOK ACCOUNTS (ACTIVE)',
-        zh: 'TIKTOK 活跃账号',
-        ms: 'AKAUN TIKTOK (AKTIF)',
-      }),
-      badge: pick({
-        id: 'Live Ready & Aktif',
-        en: 'Live Ready & Active',
-        zh: '已开通直播 & 活跃',
-        ms: 'Sedia Siaran Langsung & Aktif',
-      }),
-    },
+    { id: 'NETFLIX', title: 'NETFLIX PREMIUM 4K', badge: 'Streaming 4K' },
+    { id: 'SPOTIFY', title: 'SPOTIFY PREMIUM', badge: 'Music Premium' },
+    { id: 'GOOGLE', title: 'YOUTUBE PREMIUM', badge: 'No Ads & Music' },
+    { id: 'CAPCUT', title: 'CAPCUT PRO', badge: 'Video Editor' },
+    { id: 'AMAZON', title: 'PRIME VIDEO', badge: 'Movies & Series' },
+    { id: 'VIU', title: 'VIU PREMIUM', badge: 'Asian Drama VIP' },
+    { id: 'APPLE', title: 'APPLE ICLOUD 1TB', badge: 'Cloud Storage' },
+    { id: 'ALIGHT', title: 'ALIGHT MOTION PRO', badge: 'Motion Graphics' },
   ];
 
   // Group products by subCategory
@@ -97,15 +74,9 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
     return subCategoryGroups.map((group) => {
       const groupItems = produkAkunList.filter((p) => {
-        const matchesSubCat = p.subCategory === group.id;
+        const pKey = `${p.id} ${p.name} ${p.subCategory || ''} ${p.brand || ''} ${p.vendor || ''}`.toUpperCase();
+        const matchesSubCat = pKey.includes(group.id) || (group.id === 'GOOGLE' && pKey.includes('YOUTUBE'));
         if (!matchesSubCat) return false;
-
-        // Filter tabs
-        if (activeFilter === 'STREAMING') {
-          if (!['NETFLIX', 'CAPCUT', 'SPOTIFY', 'WETV'].includes(group.id)) return false;
-        } else if (activeFilter === 'SOSMED') {
-          if (!['AKUN INSTAGRAM (AKTIF)', 'AKUN TIKTOK (AKTIF)'].includes(group.id)) return false;
-        }
 
         // Search query
         if (q) {

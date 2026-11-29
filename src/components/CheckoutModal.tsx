@@ -150,7 +150,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     (sum, item) => sum + item.finalPriceUsd * item.quantity,
     0
   );
-  const baseTotalIdr = convertUsdToIdr(totalUsd);
+  const baseTotalIdr = items.reduce(
+    (sum, item) => sum + (item.product.priceIdr ? item.product.priceIdr * item.quantity : convertUsdToIdr(item.finalPriceUsd * item.quantity)),
+    0
+  );
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -357,13 +360,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             {locProd.name}
                           </h5>
                           <span className="text-[10px] text-neutral-600 font-bold font-space">
-                            Qty: {item.quantity} • {locProd.durationBadge}
+                            Qty: {item.quantity} • {item.product.selectedTier?.label || locProd.durationBadge}
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
                         <span className="font-black text-[#DC2626] font-space block">
-                          {formatIdr(convertUsdToIdr(item.finalPriceUsd * item.quantity))}
+                          {formatIdr(item.product.priceIdr ? item.product.priceIdr * item.quantity : convertUsdToIdr(item.finalPriceUsd * item.quantity))}
                         </span>
                       </div>
                     </div>

@@ -96,12 +96,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 const localizedProduct = localizeProduct(item.product, language);
                 const itemPrice =
                   currencyMode === 'IDR'
-                    ? formatUsdAsIdr(item.finalPriceUsd)
+                    ? (item.product.priceIdr ? formatIdr(item.product.priceIdr) : formatUsdAsIdr(item.finalPriceUsd))
                     : formatUsd(item.finalPriceUsd);
+
+                const itemKey = item.product.selectedTier
+                  ? `${item.product.id}-${item.product.selectedTier.label}`
+                  : item.product.id;
 
                 return (
                   <div
-                    key={item.product.id}
+                    key={itemKey}
                     className="p-3.5 rounded-xl bg-white border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] flex items-center gap-3 relative group"
                   >
                     <BrandLogo brand={item.product.brand} size="sm" />
@@ -119,7 +123,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       <span className="text-[10px] font-semibold text-neutral-500 block">
-                        {localizedProduct.durationBadge}
+                        {item.product.selectedTier?.label || localizedProduct.durationBadge}
                       </span>
 
                       <div className="flex items-center justify-between mt-2">

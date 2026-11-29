@@ -36,21 +36,21 @@ async function runExchangeRateTests() {
 
   // 2. Akurasi perkalian dan pembulatan Rupiah
   console.log('\n--- 2. Akurasi Perkalian & Pembulatan Rupiah ---');
-  const geminiUltra = ALL_PRODUCTS.find((p) => p.name === 'GEMINI ULTRA');
+  const geminiUltra = ALL_PRODUCTS.find((p) => p.name.toUpperCase().includes('GEMINI ULTRA') || p.name.toUpperCase().includes('AI ULTRA'));
   assert(Boolean(geminiUltra), 'Gemini Ultra product exists in catalog');
   if (geminiUltra) {
-    const usdPrice = geminiUltra.priceUsd; // $15.34
+    const usdPrice = geminiUltra.priceUsd;
     const simulatedRate = 16600;
-    const expectedIdrSimulated = Math.round(15.34 * 16600); // 254644
+    const expectedIdrSimulated = Math.round(usdPrice * 16600);
     const actualIdrSimulated = convertUsdToIdr(usdPrice, simulatedRate);
     assert(
-      actualIdrSimulated === 254644 && actualIdrSimulated === expectedIdrSimulated,
-      `Simulated calculation matches exact formula ($15.34 * 16600 = ${formatIdr(actualIdrSimulated)})`
+      actualIdrSimulated === expectedIdrSimulated,
+      `Simulated calculation matches exact formula ($${usdPrice} * 16600 = ${formatIdr(actualIdrSimulated)})`
     );
 
     const liveIdr = convertUsdToIdr(usdPrice, liveRateData.rate);
     const expectedLiveIdr = Math.round(usdPrice * liveRateData.rate);
-    assert(liveIdr === expectedLiveIdr, `Live calculation accurate ($15.34 * ${liveRateData.rate} = ${formatIdr(liveIdr)})`);
+    assert(liveIdr === expectedLiveIdr, `Live calculation accurate ($${usdPrice} * ${liveRateData.rate} = ${formatIdr(liveIdr)})`);
   }
 
   // 3. Format Tampilan Rupiah (pemisah titik, tanpa desimal)
@@ -85,7 +85,7 @@ async function runExchangeRateTests() {
 
   // 6. Perlindungan Nilai Dasar USD & Promo Flash Sale
   console.log('\n--- 6. Integritas Base Price USD & Promo Diskon ---');
-  const chatGptPlus = ALL_PRODUCTS.find((p) => p.name.includes('CHATGPT PLUS'));
+  const chatGptPlus = ALL_PRODUCTS.find((p) => p.name.toUpperCase().includes('CHATGPT PLUS'));
   assert(Boolean(chatGptPlus && chatGptPlus.priceUsd > 0), 'ChatGPT Plus retains its pristine base priceUsd');
   if (chatGptPlus) {
     const originalUsd = chatGptPlus.priceUsd;

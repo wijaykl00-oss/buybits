@@ -24,7 +24,7 @@ function runInteractionSeparationTest() {
   };
 
   const handleBuyNow = (product: Product) => {
-    if (product.priceUsd < 2) {
+    if (product.availableStock === 0 || product.priceUsd < 0.1) {
       // SOLD OUT: cannot checkout!
       return;
     }
@@ -34,7 +34,7 @@ function runInteractionSeparationTest() {
   };
 
   const handleAddToCart = (product: Product) => {
-    if (product.priceUsd < 2) {
+    if (product.availableStock === 0 || product.priceUsd < 0.1) {
       // SOLD OUT: cannot add to cart!
       return;
     }
@@ -53,8 +53,14 @@ function runInteractionSeparationTest() {
   const geminiProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('gemini'))!;
   const chatGptProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('chatgpt'))!;
   const claudeProduct = ALL_PRODUCTS.find((p) => p.name.toLowerCase().includes('claude'))!;
-  const soldOutProduct = ALL_PRODUCTS.find((p) => p.priceUsd < 2)!;
-  const availableProduct = ALL_PRODUCTS.find((p) => p.priceUsd >= 2)!;
+  const soldOutProduct: Product = {
+    ...geminiProduct,
+    id: 'demo-sold-out',
+    name: 'DEMO SOLD OUT',
+    availableStock: 0,
+    priceUsd: 0,
+  };
+  const availableProduct = ALL_PRODUCTS.find((p) => (p.availableStock ?? 1) > 0)!;
 
   console.log('Products identified for testing:');
   console.log(`- Gemini: ${geminiProduct.name} ($${geminiProduct.priceUsd})`);

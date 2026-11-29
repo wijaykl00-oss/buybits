@@ -138,8 +138,10 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
+  const getItemKey = (p: Product) => (p.selectedTier ? `${p.id}-${p.selectedTier.label}` : p.id);
+
   const handleAddToCart = (product: Product) => {
-    if (product.priceUsd < 2) return; // Prevent adding sold out products
+    if (product.availableStock === 0 || product.priceUsd < 0.1) return; // Prevent adding sold out products
 
     const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
     const finalPriceUsd =
@@ -148,11 +150,13 @@ export default function App() {
         ? Number((product.priceUsd * 0.20).toFixed(2))
         : product.priceUsd);
 
+    const productKey = getItemKey(product);
+
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find((item) => getItemKey(item.product) === productKey);
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
+          getItemKey(item.product) === productKey
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -164,6 +168,8 @@ export default function App() {
           quantity: 1,
           isFlashSale,
           finalPriceUsd,
+          finalPriceIdr: product.priceIdr,
+          selectedTier: product.selectedTier,
         },
       ];
     });
@@ -183,7 +189,7 @@ export default function App() {
 
   // Dedicated Checkout Modal (Order & Delivery Information) Handler
   const handleBuyNow = (product: Product) => {
-    if (product.priceUsd < 2) return; // SOLD OUT products cannot checkout!
+    if (product.availableStock === 0 || product.priceUsd < 0.1) return; // SOLD OUT products cannot checkout!
     closeProductDetail(); // Ensure detail modal is closed before checkout opens
 
     const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
@@ -199,6 +205,8 @@ export default function App() {
         quantity: 1,
         isFlashSale,
         finalPriceUsd,
+        finalPriceIdr: product.priceIdr,
+        selectedTier: product.selectedTier,
       },
     ]);
 
@@ -216,13 +224,17 @@ export default function App() {
     }
     setCartItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        (getItemKey(item.product) === productId || item.product.id === productId)
+          ? { ...item, quantity }
+          : item
       )
     );
   };
 
   const handleRemoveFromCart = (productId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+    setCartItems((prev) =>
+      prev.filter((item) => getItemKey(item.product) !== productId && item.product.id !== productId)
+    );
   };
 
   const handleAddReview = (productId: string, newReview: Review) => {
