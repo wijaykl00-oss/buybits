@@ -28,7 +28,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const isSoldOut = product.priceUsd < 2;
 
-  // Use explicit flash sale price if defined, otherwise 80% off if batch active, or normal price
   const isFlashSaleEligible = !isSoldOut && isFlashSaleActive && product.category !== 'PRODUK AKUN';
   const effectivePriceUsd =
     product.flashSalePriceUsd ??
@@ -72,24 +71,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div
       id={`product-card-${product.id}`}
       onClick={() => onQuickView(product)}
-      className={`rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 border flex flex-col justify-between relative group overflow-hidden transition-all duration-300 cursor-pointer select-none ${
+      className={`rounded-2xl p-4 sm:p-5 border-2 flex flex-col justify-between relative group overflow-hidden transition-all duration-150 cursor-pointer select-none ${
         isSoldOut
-          ? 'bg-[#F7F5F0] border-neutral-300/90 opacity-95 shadow-xs'
-          : 'bg-white border-neutral-200/90 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04),0_10px_24px_-8px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_32px_-4px_rgba(220,38,38,0.15),0_4px_12px_-2px_rgba(0,0,0,0.06)] hover:border-red-400/80 hover:-translate-y-1'
+          ? 'bg-[#F2EFE8] border-neutral-400 shadow-[4px_4px_0px_#6b7280] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#6b7280] active:translate-x-1 active:translate-y-1 active:shadow-none'
+          : 'bg-white border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#DC2626] active:translate-x-1 active:translate-y-1 active:shadow-none'
       }`}
     >
-      {/* Top Right Tag: Sold Out (Grey) or Discount (Red Gradient) */}
+      {/* Top Right Tag: Sold Out or Discount — hard-edged neobrutalist label */}
       {isSoldOut ? (
-        <div className="absolute top-0 right-0 bg-neutral-600 text-neutral-100 text-[10px] sm:text-[11px] font-black px-3.5 py-1 rounded-bl-2xl z-10 shadow-xs uppercase tracking-wider font-space">
+        <div className="absolute top-0 right-0 bg-neutral-600 text-white text-[10px] sm:text-[11px] font-black px-3 py-1 rounded-bl-lg z-10 uppercase tracking-wider font-space border-l-2 border-b-2 border-neutral-800">
           {soldOutLabel}
         </div>
       ) : hasDiscount && discountLabel ? (
-        <div className="absolute top-0 right-0 bg-gradient-to-r from-red-600 to-rose-600 text-white text-[10px] sm:text-[11px] font-black px-3.5 py-1 rounded-bl-2xl z-10 shadow-xs uppercase tracking-wider font-space">
+        <div className="absolute top-0 right-0 bg-[#DC2626] text-white text-[10px] sm:text-[11px] font-black px-3 py-1 rounded-bl-lg z-10 uppercase tracking-wider font-space border-l-2 border-b-2 border-[#7f1d1d]">
           {discountLabel}
         </div>
       ) : null}
 
-      {/* Top Row: Icon + Badges / Quick View */}
+      {/* Top Row: Icon + Category Badge / Quick View Arrow */}
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
@@ -108,10 +107,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 e.stopPropagation();
                 onQuickView(product);
               }}
-              className={`border text-[9px] sm:text-[11px] font-black px-2.5 sm:px-3 py-0.5 rounded-full uppercase tracking-wider font-space cursor-pointer ${
+              className={`border-2 text-[9px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 rounded-lg uppercase tracking-wider font-space cursor-pointer ${
                 isSoldOut
-                  ? 'border-neutral-400 text-neutral-600 bg-neutral-200/60'
-                  : 'border-neutral-900 text-neutral-900 bg-neutral-50'
+                  ? 'border-neutral-400 text-neutral-600 bg-neutral-100'
+                  : 'border-[#090D16] text-[#090D16] bg-white'
               }`}
             >
               {product.categoryBadgeText || translateCategoryLabel(product.category, language)}
@@ -125,10 +124,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               onQuickView(product);
             }}
-            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-2xs cursor-pointer ml-auto border ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg border-2 flex items-center justify-center transition-all duration-150 cursor-pointer ml-auto flex-shrink-0 ${
               isSoldOut
-                ? 'bg-neutral-200 hover:bg-neutral-300 text-neutral-700 border-neutral-300'
-                : 'bg-neutral-50 hover:bg-red-50 text-neutral-700 hover:text-red-600 border-neutral-200 hover:border-red-300'
+                ? 'bg-neutral-200 text-neutral-600 border-neutral-400 shadow-[2px_2px_0px_#9ca3af] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0px_#9ca3af] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                : 'bg-white text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#7f1d1d] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
             }`}
             title={t('product.view_details')}
           >
@@ -136,20 +135,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </button>
         </div>
 
-        {/* Product Title with font-display */}
+        {/* Product Title */}
         <h3
           onClick={(e) => {
             e.stopPropagation();
             onQuickView(product);
           }}
           className={`text-base sm:text-[18px] font-black tracking-tight leading-snug uppercase cursor-pointer transition-colors mt-2 font-display line-clamp-2 min-h-[44px] flex items-center ${
-            isSoldOut ? 'text-neutral-700 hover:text-neutral-900' : 'text-neutral-900 group-hover:text-red-600'
+            isSoldOut ? 'text-neutral-600' : 'text-[#090D16] group-hover:text-[#DC2626]'
           }`}
         >
           {localized.name}
         </h3>
 
-        {/* Price Row: Large high-contrast IDR + Secondary USD reference */}
+        {/* Price Row */}
         <div
           onClick={(e) => {
             e.stopPropagation();
@@ -159,13 +158,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           <span
             className={`text-2xl sm:text-[28px] font-black tracking-tight font-space ${
-              isSoldOut ? 'text-neutral-600' : 'text-red-600'
+              isSoldOut ? 'text-neutral-500' : 'text-[#DC2626]'
             }`}
           >
             {displayPrice}
           </span>
 
-          {/* Secondary USD reference price */}
           {currencyMode === 'IDR' && (
             <span className="text-[11px] sm:text-xs font-semibold text-neutral-400 font-space">
               (~{formatUsd(effectivePriceUsd)})
@@ -179,35 +177,35 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        {/* Stock / Sale Progress */}
+        {/* Stock / Progress Bar */}
         {isSoldOut ? (
           <div className="mt-3.5 space-y-1.5">
             <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold">
               <span className="text-neutral-500">
-                {t('product.sold')} <span className="text-neutral-800">{product.soldCount}</span>
+                {t('product.sold')} <span className="text-neutral-700">{product.soldCount}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-neutral-600 bg-neutral-200/90 px-2 py-0.5 rounded-full uppercase font-space">
+              <span className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-600 bg-neutral-200 border-2 border-neutral-400 px-2 py-0.5 rounded-md uppercase font-space">
                 {soldOutLabel}
               </span>
             </div>
-            <div className="w-full bg-neutral-200 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-neutral-400 h-full rounded-full w-full" />
+            <div className="w-full bg-neutral-300 h-1.5 rounded-sm overflow-hidden border border-neutral-400">
+              <div className="bg-neutral-500 h-full w-full" />
             </div>
           </div>
         ) : (
           <div className="mt-3.5 space-y-1.5">
             <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold">
               <span className="text-neutral-500">
-                {t('product.sold')} <span className="text-neutral-900">{product.soldCount}</span>
+                {t('product.sold')} <span className="text-[#090D16] font-black">{product.soldCount}</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 font-space">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-emerald-800 bg-emerald-100 border-2 border-emerald-700 px-2 py-0.5 rounded-md font-space">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 {t('product.ready_stock')}
               </span>
             </div>
-            <div className="w-full bg-neutral-100 h-1.5 rounded-full overflow-hidden border border-neutral-200/50">
+            <div className="w-full bg-neutral-200 h-1.5 rounded-sm overflow-hidden border border-neutral-300">
               <div
-                className="bg-red-600 h-full rounded-full"
+                className="bg-[#DC2626] h-full"
                 style={{
                   width: `${Math.min(100, Math.max(20, (product.soldCount % 50) * 2 + 30))}%`,
                 }}
@@ -219,15 +217,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Bottom Action Buttons */}
       {isSoldOut ? (
-        <div className="pt-4 mt-3 border-t border-neutral-200/80 flex items-center gap-2">
+        <div className="pt-4 mt-3 border-t-2 border-neutral-300 flex items-center gap-2">
           <button
             type="button"
             disabled
-            onClick={(e) => {
-              e.stopPropagation();
-              // SOLD OUT: cannot checkout!
-            }}
-            className="flex-1 py-2.5 sm:py-3 rounded-full bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed font-space shadow-none opacity-90"
+            onClick={(e) => { e.stopPropagation(); }}
+            className="flex-1 py-2.5 sm:py-3 rounded-lg bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed font-space border-2 border-neutral-400"
           >
             <span>{soldOutLabel}</span>
           </button>
@@ -235,41 +230,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <button
             type="button"
             disabled
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            className="p-2.5 sm:p-3 rounded-full bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
+            onClick={(e) => { e.stopPropagation(); }}
+            className="p-2.5 sm:p-3 rounded-lg bg-neutral-200 text-neutral-400 cursor-not-allowed border-2 border-neutral-400"
             title={soldOutLabel}
           >
             <ShoppingCart className="w-4 h-4 text-neutral-400" />
           </button>
         </div>
       ) : (
-        <div className="pt-4 mt-3 border-t border-neutral-100 flex items-center gap-2">
-          {/* Prominent Red Conversion-Focused Buy Button */}
+        <div className="pt-4 mt-3 border-t-2 border-[#090D16] flex items-center gap-2">
+          {/* BUY NOW — Neobrutalist primary CTA */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onBuyNow(product);
             }}
-            className="flex-1 py-2.5 sm:py-3 px-4 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-98 text-white text-xs sm:text-[13px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(220,38,38,0.35)] hover:shadow-[0_6px_20px_rgba(220,38,38,0.45)] transition-all cursor-pointer font-space"
+            className="flex-1 py-2.5 sm:py-3 px-4 rounded-lg bg-[#DC2626] text-white text-xs sm:text-[13px] font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             <span>{t('product.buy')}</span>
           </button>
 
-          {/* Quick Cart Button */}
+          {/* Cart Button */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onAddToCart(product);
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white border border-neutral-200/80 transition-all shadow-2xs cursor-pointer flex-shrink-0 flex items-center justify-center group/cart active:scale-95"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white text-[#090D16] border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:bg-[#090D16] hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#DC2626] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer flex-shrink-0 flex items-center justify-center group/cart"
             title={t('product.add_cart')}
           >
-            <ShoppingCart className="w-4 h-4 text-red-600 group-hover/cart:text-white transition-colors" />
+            <ShoppingCart className="w-4 h-4" />
           </button>
         </div>
       )}

@@ -163,12 +163,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         onClick={onClose}
       />
 
-      {/* Main Modal Card */}
-      <div className="relative w-full max-w-4xl bg-white rounded-[28px] sm:rounded-[36px] shadow-2xl overflow-hidden border border-neutral-100 flex flex-col my-auto max-h-[92vh] animate-in fade-in zoom-in-95 duration-200 z-10">
+      {/* Main Modal Card — Neobrutalism */}
+      <div className="relative w-full max-w-4xl bg-[#FDFBF7] rounded-2xl shadow-[8px_8px_0px_#090D16] overflow-hidden border-2 border-[#090D16] flex flex-col my-auto max-h-[92vh] animate-in fade-in duration-150 z-10">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-5 sm:right-5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100/90 hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900 flex items-center justify-center transition-all cursor-pointer z-30 shadow-2xs"
+          className="absolute top-3 right-3 sm:top-5 sm:right-5 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center cursor-pointer z-30"
           title="Tutup"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
@@ -181,43 +181,37 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {/* COLUMN 1: PRODUCT GALLERY */}
             <div className="flex flex-col gap-2.5 sm:gap-3">
               {/* Main Showcase Card */}
-              <div className="relative h-44 xs:h-52 sm:h-64 md:h-auto md:aspect-square w-full rounded-2xl sm:rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 p-3 sm:p-6 flex items-center justify-center overflow-hidden shadow-inner select-none group">
-                {/* Brand Tag Watermark */}
+              <div className="relative h-44 xs:h-52 sm:h-64 md:h-auto md:aspect-square w-full rounded-2xl bg-[#DC2626] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] p-3 sm:p-6 flex items-center justify-center overflow-hidden select-none group">
+                {/* Brand Tag Badge */}
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
-                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-black/35 backdrop-blur-md text-[9px] sm:text-[10px] font-black uppercase text-white tracking-wider font-space border border-white/20 shadow-xs">
+                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-white border-2 border-[#090D16] text-[9px] sm:text-[10px] font-black uppercase text-[#090D16] tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
                     {product.categoryBadgeText || product.brand.toUpperCase()}
                   </span>
-                </div>
-
-                {/* Subtle Geometric Background Watermark */}
-                <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
-                  <div className="w-48 h-48 sm:w-64 sm:h-64 border-4 border-white rounded-full scale-125" />
-                  <div className="absolute w-36 h-36 sm:w-48 sm:h-48 border-2 border-white rounded-full" />
                 </div>
 
                 {/* Main Product Character Image */}
                 <img
                   src={galleryImages[activeImageIndex]}
                   alt={localized.name}
-                  className="w-auto h-auto max-h-[130px] xs:max-h-[160px] sm:max-h-[210px] md:max-h-none md:w-4/5 md:h-4/5 object-contain drop-shadow-2xl transition-all duration-300 transform group-hover:scale-105"
+                  className="w-auto h-auto max-h-[130px] xs:max-h-[160px] sm:max-h-[210px] md:max-h-none md:w-4/5 md:h-4/5 object-contain drop-shadow-md transition-all duration-200 transform group-hover:scale-105"
                 />
 
                 {/* Navigation Arrows */}
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white border-2 border-[#090D16] text-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-neutral-100 flex items-center justify-center transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                   title="Gambar Sebelumnya"
                 >
-                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white border-2 border-[#090D16] text-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-neutral-100 flex items-center justify-center transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                   title="Gambar Selanjutnya"
                 >
-                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 </button>
               </div>
 
@@ -230,10 +224,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-neutral-100 p-1 sm:p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer border ${
+                      className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-white p-1 sm:p-1.5 flex items-center justify-center overflow-hidden transition-all duration-150 cursor-pointer border-2 ${
                         isActive
-                          ? 'border-red-500 ring-2 ring-red-200 shadow-xs'
-                          : 'border-neutral-200 hover:border-neutral-300 opacity-75 hover:opacity-100'
+                          ? 'border-[#090D16] shadow-[3px_3px_0px_#DC2626] -translate-y-0.5'
+                          : 'border-neutral-300 hover:border-[#090D16] opacity-80 hover:opacity-100'
                       }`}
                     >
                       <img
@@ -249,8 +243,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveImageIndex(3)}
-                  className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-neutral-900 text-white font-black text-[11px] sm:text-xs flex items-center justify-center transition-all cursor-pointer shadow-xs font-space ${
-                    activeImageIndex >= 3 ? 'ring-2 ring-red-400' : 'hover:bg-neutral-800'
+                  className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-[#090D16] text-white font-black text-[11px] sm:text-xs flex items-center justify-center transition-all cursor-pointer border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] font-space ${
+                    activeImageIndex >= 3 ? 'border-[#DC2626] shadow-[3px_3px_0px_#DC2626]' : 'hover:bg-[#DC2626]'
                   }`}
                   title="Lihat Gambar Lainnya"
                 >
@@ -306,7 +300,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   )}
 
                   {discountPercent > 0 && (
-                    <span className="bg-red-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full font-space shadow-xs">
+                    <span className="bg-[#DC2626] text-white text-[11px] font-black px-2.5 py-0.5 rounded-md font-space border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
                       -{discountPercent}%
                     </span>
                   )}
@@ -315,7 +309,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {/* Stock Indicator */}
                 <div className="mb-6">
                   {isSoldOut ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-600 bg-neutral-200 px-3 py-1 rounded-full font-space">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-neutral-600 bg-neutral-200 border-2 border-neutral-400 px-3 py-1 rounded-md font-space">
                       {pick({
                         id: 'Habis Terjual (Sold Out)',
                         en: 'Sold Out',
@@ -324,8 +318,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       })}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80 font-space">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-900 bg-emerald-100 px-3 py-1 rounded-md border-2 border-emerald-700 shadow-[2px_2px_0px_#15803d] font-space">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                       {pick({
                         id: 'In Stock · Tersedia Sekarang',
                         en: 'In Stock · Available Now',
@@ -344,7 +338,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <button
                     type="button"
                     disabled
-                    className="w-full py-3.5 rounded-full bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider cursor-not-allowed font-space"
+                    className="w-full py-3.5 rounded-xl bg-neutral-300 text-neutral-600 text-xs font-black uppercase tracking-wider cursor-not-allowed font-space border-2 border-neutral-400"
                   >
                     SOLD OUT / HABIS TERJUAL
                   </button>
@@ -357,7 +351,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         onBuyNow(product);
                         onClose();
                       }}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 active:scale-98 transition-all cursor-pointer font-space"
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space"
                     >
                       <Zap className="w-4 h-4 fill-current" />
                       <span>BUY NOW</span>
@@ -367,7 +361,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddToCartClick}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-full bg-white hover:bg-neutral-50 text-neutral-900 border-2 border-neutral-900 text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer font-space relative"
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-white hover:bg-neutral-50 text-[#090D16] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space relative"
                     >
                       {addedFeedback ? (
                         <>
@@ -385,9 +379,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 )}
 
                 {/* Trust Badges */}
-                <div className="flex items-center justify-center sm:justify-start gap-4 sm:gap-6 pt-2 text-[11px] sm:text-xs font-semibold text-neutral-600 divide-x divide-neutral-200">
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-neutral-800" />
+                <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 pt-2 text-[11px] sm:text-xs font-black text-[#090D16] flex-wrap font-space">
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>
                       {pick({
                         id: '100% Aman',
@@ -397,8 +391,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       })}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
-                    <Zap className="w-4 h-4 text-neutral-800" />
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
+                    <Zap className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>
                       {pick({
                         id: 'Instant Delivery',
@@ -408,8 +402,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       })}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 pl-4 sm:pl-6">
-                    <Headphones className="w-4 h-4 text-neutral-800" />
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
+                    <Headphones className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>
                       {pick({
                         id: '24/7 Support',
@@ -425,15 +419,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* BOTTOM SECTION: TABS NAVIGATION */}
-          <div className="border-t border-neutral-200">
-            <div className="border-b border-neutral-200 px-4 sm:px-8 flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold font-space bg-neutral-50/50 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <div className="border-t-2 border-[#090D16]">
+            <div className="border-b-2 border-[#090D16] px-4 sm:px-8 flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-black font-space bg-[#F5F2EA] overflow-x-auto no-scrollbar whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => setActiveTab('description')}
-                className={`py-3.5 transition-colors relative cursor-pointer ${
+                className={`py-3.5 transition-colors relative cursor-pointer uppercase ${
                   activeTab === 'description'
-                    ? 'text-red-600 font-black'
-                    : 'text-neutral-500 hover:text-neutral-900'
+                    ? 'text-[#DC2626] border-b-2 border-[#DC2626]'
+                    : 'text-neutral-600 hover:text-[#090D16]'
                 }`}
               >
                 <span>
@@ -444,18 +438,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     ms: 'Penerangan',
                   })}
                 </span>
-                {activeTab === 'description' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
-                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('reviews')}
-                className={`py-3.5 transition-colors relative cursor-pointer ${
+                className={`py-3.5 transition-colors relative cursor-pointer uppercase ${
                   activeTab === 'reviews'
-                    ? 'text-red-600 font-black'
-                    : 'text-neutral-500 hover:text-neutral-900'
+                    ? 'text-[#DC2626] border-b-2 border-[#DC2626]'
+                    : 'text-neutral-600 hover:text-[#090D16]'
                 }`}
               >
                 <span>
@@ -466,18 +457,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     ms: `Ulasan Pelanggan (${reviewCountLabel})`,
                   })}
                 </span>
-                {activeTab === 'reviews' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
-                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('info')}
-                className={`py-3.5 transition-colors relative cursor-pointer ${
+                className={`py-3.5 transition-colors relative cursor-pointer uppercase ${
                   activeTab === 'info'
-                    ? 'text-red-600 font-black'
-                    : 'text-neutral-500 hover:text-neutral-900'
+                    ? 'text-[#DC2626] border-b-2 border-[#DC2626]'
+                    : 'text-neutral-600 hover:text-[#090D16]'
                 }`}
               >
                 <span>
@@ -488,9 +476,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     ms: 'Maklumat Produk',
                   })}
                 </span>
-                {activeTab === 'info' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-red-600 rounded-full" />
-                )}
               </button>
             </div>
 
@@ -522,58 +507,58 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </div>
 
                     {/* Star Distribution Breakdown */}
-                    <div className="w-full space-y-1.5 text-xs font-semibold text-neutral-600">
+                    <div className="w-full space-y-1.5 text-xs font-bold text-neutral-700">
                       <div className="flex items-center gap-2">
                         <span className="w-6 text-right font-space">5 ★</span>
-                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-red-600 h-full rounded-full w-[92%]" />
+                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                          <div className="bg-[#DC2626] h-full w-[92%]" />
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-500">92%</span>
+                        <span className="w-8 text-right font-space text-neutral-800 font-black">92%</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="w-6 text-right font-space">4 ★</span>
-                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-red-500 h-full rounded-full w-[6%]" />
+                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                          <div className="bg-[#DC2626] h-full w-[6%]" />
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-500">6%</span>
+                        <span className="w-8 text-right font-space text-neutral-800 font-black">6%</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="w-6 text-right font-space">3 ★</span>
-                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-red-400 h-full rounded-full w-[1%]" />
+                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                          <div className="bg-[#DC2626] h-full w-[1%]" />
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-500">1%</span>
+                        <span className="w-8 text-right font-space text-neutral-800 font-black">1%</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="w-6 text-right font-space">2 ★</span>
-                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-neutral-300 h-full rounded-full w-[1%]" />
+                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                          <div className="bg-neutral-400 h-full w-[1%]" />
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-500">1%</span>
+                        <span className="w-8 text-right font-space text-neutral-800 font-black">1%</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="w-6 text-right font-space">1 ★</span>
-                        <div className="flex-1 bg-neutral-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-neutral-300 h-full rounded-full w-[0%]" />
+                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                          <div className="bg-neutral-400 h-full w-[0%]" />
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-500">0%</span>
+                        <span className="w-8 text-right font-space text-neutral-800 font-black">0%</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Right Column: Scrollable Reviews List */}
-                  <div className="md:col-span-8 border-t md:border-t-0 md:border-l border-neutral-200 pt-5 md:pt-0 md:pl-6">
-                    <div className="max-h-[230px] sm:max-h-[260px] overflow-y-auto slim-scrollbar pr-3 space-y-4">
+                  <div className="md:col-span-8 border-t-2 md:border-t-0 md:border-l-2 border-[#090D16] pt-5 md:pt-0 md:pl-6">
+                    <div className="max-h-[230px] sm:max-h-[260px] overflow-y-auto slim-scrollbar pr-3 space-y-3">
                       {displayedReviews.length === 0 ? (
                         <div className="py-10 px-4 text-center flex flex-col items-center justify-center space-y-2.5">
-                          <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+                          <div className="w-12 h-12 rounded-xl bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] flex items-center justify-center text-neutral-400">
                             <Star className="w-6 h-6 stroke-[1.5]" />
                           </div>
-                          <h4 className="text-sm font-bold text-neutral-900 font-display">
+                          <h4 className="text-sm font-black text-[#090D16] font-display uppercase">
                             {{
                               id: 'Belum Ada Ulasan untuk Produk Ini',
                               en: 'No Reviews Yet for This Product',
@@ -581,7 +566,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               ms: 'Belum Ada Ulasan untuk Produk Ini',
                             }[language]}
                           </h4>
-                          <p className="text-xs text-neutral-500 max-w-sm">
+                          <p className="text-xs text-neutral-600 max-w-sm">
                             {{
                               id: 'Jadilah pelanggan pertama yang memberikan ulasan setelah menyelesaikan pesanan!',
                               en: 'Be the first buyer to leave a review after completing your order!',
@@ -596,31 +581,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           const colorClass = avatarColors[idx % avatarColors.length];
 
                           return (
-                            <div key={rev.id || idx} className="space-y-1.5 pb-3 border-b border-neutral-100 last:border-b-0">
+                            <div key={rev.id || idx} className="p-3 rounded-xl border-2 border-[#090D16] bg-white shadow-[2px_2px_0px_#090D16] space-y-1.5">
                               {/* Reviewer Header */}
                               <div className="flex items-center gap-2.5">
                                 {/* Initial Badge or Avatar */}
                                 <div
-                                  className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-2xs font-space flex-shrink-0 ${colorClass}`}
+                                  className={`w-8 h-8 rounded-lg border-2 border-[#090D16] flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#090D16] font-space flex-shrink-0 ${colorClass}`}
                                 >
                                   {initial}
                                 </div>
 
                                 <div className="flex-1 min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <h4 className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
+                                    <h4 className="text-xs sm:text-sm font-black text-[#090D16] truncate font-space">
                                       {rev.userName}
                                     </h4>
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.2 rounded-full">
-                                      <Check className="w-3 h-3 text-emerald-600" />
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-600 px-1.5 py-0.2 rounded font-space">
+                                      <Check className="w-3 h-3 text-emerald-700 stroke-[3]" />
                                       Verified Purchase
                                     </span>
-                                    <span className="text-[10px] text-neutral-400">
+                                    <span className="text-[10px] text-neutral-400 font-space">
                                       · {rev.date}
                                     </span>
                                   </div>
 
-                                  <div className="flex text-amber-400 mt-0.5">
+                                  <div className="flex text-amber-500 mt-0.5">
                                     {[...Array(rev.rating || 5)].map((_, i) => (
                                       <Star key={i} className="w-3 h-3 fill-current" />
                                     ))}
@@ -629,7 +614,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               </div>
 
                               {/* Review Comment Text */}
-                              <p className="text-xs text-neutral-700 leading-relaxed pl-10.5 font-medium">
+                              <p className="text-xs text-neutral-800 leading-relaxed font-medium">
                                 {rev.comment}
                               </p>
                             </div>
@@ -641,8 +626,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
 
                 {/* Bottom Disclaimer */}
-                <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-center gap-1.5 text-[11px] text-neutral-500 text-center font-medium">
-                  <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                <div className="mt-5 pt-3 border-t-2 border-[#090D16] flex items-center justify-center gap-1.5 text-[11px] text-neutral-600 text-center font-bold font-space">
+                  <AlertCircle className="w-3.5 h-3.5 text-[#DC2626] flex-shrink-0" />
                   <span>
                     {{
                       id: 'Ulasan ini adalah contoh tampilan. Data ulasan dapat bervariasi tergantung produk dan pelanggan.',
@@ -706,9 +691,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     ms: 'Spesifikasi & Terma Perkhidmatan',
                   })}
                 </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-space">
+                  <div className="bg-white p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
+                    <span className="text-[10px] uppercase font-black text-neutral-500 block mb-0.5">
                       {pick({
                         id: 'Durasi Akun',
                         en: 'Account Duration',
@@ -716,10 +701,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         ms: 'Tempoh Akaun',
                       })}
                     </span>
-                    <span className="font-bold text-neutral-900">{localized.durationBadge || '30 Hari'}</span>
+                    <span className="font-black text-base text-[#090D16]">{localized.durationBadge || '30 Hari'}</span>
                   </div>
-                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                  <div className="bg-white p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
+                    <span className="text-[10px] uppercase font-black text-neutral-500 block mb-0.5">
                       {pick({
                         id: 'Kategori',
                         en: 'Category',
@@ -727,10 +712,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         ms: 'Kategori',
                       })}
                     </span>
-                    <span className="font-bold text-neutral-900">{translateCategoryLabel(product.category, language)}</span>
+                    <span className="font-black text-base text-[#090D16]">{translateCategoryLabel(product.category, language)}</span>
                   </div>
-                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                  <div className="bg-white p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
+                    <span className="text-[10px] uppercase font-black text-neutral-500 block mb-0.5">
                       {pick({
                         id: 'Garansi',
                         en: 'Warranty',
@@ -738,10 +723,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         ms: 'Jaminan',
                       })}
                     </span>
-                    <span className="font-bold text-neutral-900">{localized.warrantyText || 'Garansi Penuh 30 Hari'}</span>
+                    <span className="font-black text-base text-[#090D16]">{localized.warrantyText || 'Garansi Penuh 30 Hari'}</span>
                   </div>
-                  <div className="bg-neutral-50 p-3 rounded-2xl border border-neutral-200/80">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-0.5">
+                  <div className="bg-white p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
+                    <span className="text-[10px] uppercase font-black text-neutral-500 block mb-0.5">
                       {pick({
                         id: 'Waktu Pengiriman',
                         en: 'Delivery Time',
@@ -749,18 +734,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         ms: 'Masa Penghantaran',
                       })}
                     </span>
-                    <span className="font-bold text-neutral-900">{localized.deliveryTime || 'Instant 1-3 Menit'}</span>
+                    <span className="font-black text-base text-[#090D16]">{localized.deliveryTime || 'Instant 1-3 Menit'}</span>
                   </div>
                 </div>
 
                 {product.specs && Object.keys(product.specs).length > 0 && (
-                  <div className="pt-2">
-                    <h5 className="text-[11px] font-bold text-neutral-700 uppercase mb-2">Detail Spesifikasi:</h5>
+                  <div className="pt-2 font-space">
+                    <h5 className="text-[11px] font-black text-[#090D16] uppercase mb-2">Detail Spesifikasi:</h5>
                     <div className="space-y-1.5">
                       {Object.entries(product.specs).map(([key, val]) => (
-                        <div key={key} className="flex justify-between text-xs py-1 border-b border-neutral-100">
-                          <span className="text-neutral-500">{key}:</span>
-                          <span className="font-bold text-neutral-800">{val}</span>
+                        <div key={key} className="flex justify-between text-xs py-1.5 px-2 bg-white border border-[#090D16] rounded-md">
+                          <span className="text-neutral-600 font-bold">{key}:</span>
+                          <span className="font-black text-[#090D16]">{val}</span>
                         </div>
                       ))}
                     </div>

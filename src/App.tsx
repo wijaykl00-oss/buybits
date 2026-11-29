@@ -375,10 +375,10 @@ export default function App() {
                     <TrendingUp className="w-4 h-4" />
                     <span>{t('home.bestseller_badge')}</span>
                   </div>
-                  <h2 className="font-display text-2.5xl sm:text-4xl font-black text-[#111111] uppercase tracking-tight">
+                  <h2 className="font-display text-2.5xl sm:text-4xl font-black text-[#090D16] uppercase tracking-tight">
                     {t('home.bestseller_title')}
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                  <p className="text-xs sm:text-sm text-neutral-600 mt-1 font-medium">
                     {t('home.bestseller_subtitle')}
                   </p>
                 </div>
@@ -388,7 +388,7 @@ export default function App() {
                     setActiveTab('MENU');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-neutral-100 border-2 border-neutral-800 text-neutral-900 font-bold text-xs shadow-xs transition-colors cursor-pointer w-fit font-space"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-neutral-50 border-2 border-[#090D16] text-[#090D16] font-black text-xs uppercase tracking-wider shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer w-fit font-space"
                 >
                   <span>{t('home.view_all_products')}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -417,32 +417,32 @@ export default function App() {
             <TrustSection />
 
             {/* Customer Testimonials Bar */}
-            <section className="py-12 bg-white border-t border-neutral-300">
+            <section className="py-12 bg-[#FDFBF7] border-t-2 border-[#090D16]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-xl mx-auto mb-8">
-                  <span className="text-[10px] font-black text-red-700 bg-red-50 px-3 py-1 rounded-full uppercase tracking-wider border border-red-200 font-space">
+                  <span className="text-[10px] font-black text-red-700 bg-red-100 px-3 py-1 rounded-md uppercase tracking-wider border-2 border-[#090D16] font-space shadow-[2px_2px_0px_#090D16]">
                     {t('home.reviews_badge')}
                   </span>
-                  <h3 className="font-display text-xl sm:text-3xl font-black text-[#111111] uppercase tracking-tight mt-2">
+                  <h3 className="font-display text-xl sm:text-3xl font-black text-[#090D16] uppercase tracking-tight mt-2">
                     {t('home.reviews_title')}
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
+                  <div className="bg-white rounded-xl p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"
                           alt="Rian Pratama"
-                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          className="w-9 h-9 rounded-full border-2 border-[#090D16]"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-900">
+                          <h4 className="text-xs font-black text-[#090D16] font-display">
                             Rian Pratama
                           </h4>
-                          <p className="text-[10px] text-neutral-500">
+                          <p className="text-[10px] text-neutral-500 font-space">
                             Jakarta • Verified Buyer
                           </p>
                         </div>
@@ -463,20 +463,20 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
+                  <div className="bg-white rounded-xl p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
                           alt="Fajar Nugroho"
-                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          className="w-9 h-9 rounded-full border-2 border-[#090D16]"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-900">
+                          <h4 className="text-xs font-black text-[#090D16] font-display">
                             Fajar Nugroho
                           </h4>
-                          <p className="text-[10px] text-neutral-500">
+                          <p className="text-[10px] text-neutral-500 font-space">
                             Bandung • Verified Buyer
                           </p>
                         </div>
@@ -497,20 +497,20 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-[#FCFAF5] rounded-3xl p-5 border border-[#E2DDD2] shadow-[0_1px_3px_rgba(45,35,25,0.05),0_6px_16px_-4px_rgba(45,35,25,0.04)] space-y-3">
+                  <div className="bg-white rounded-xl p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090D16] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
                           alt="Dewi Anggraini"
-                          className="w-9 h-9 rounded-full border border-neutral-400"
+                          className="w-9 h-9 rounded-full border-2 border-[#090D16]"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-bold text-neutral-900">
+                          <h4 className="text-xs font-black text-[#090D16] font-display">
                             Dewi Anggraini
                           </h4>
-                          <p className="text-[10px] text-neutral-500">
+                          <p className="text-[10px] text-neutral-500 font-space">
                             Surabaya • Verified Buyer
                           </p>
                         </div>
@@ -578,21 +578,21 @@ export default function App() {
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-[#111111] text-white border-t border-neutral-800 pt-12 pb-8">
+      <footer className="bg-[#090D16] text-white border-t-2 border-[#090D16] pt-12 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b-2 border-neutral-800">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white p-1.5 shadow-md">
+                <div className="w-8 h-8 rounded-lg bg-[#DC2626] border-2 border-white flex items-center justify-center text-white p-1.5 shadow-[3px_3px_0px_#ffffff]">
                   <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full text-white">
                     <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
                   </svg>
                 </div>
-                <span className="text-lg font-black tracking-tight font-display">
-                  buybits<span className="text-red-500">official</span>
+                <span className="text-lg font-black tracking-tight font-display uppercase">
+                  buybits<span className="text-[#DC2626]">official</span>
                 </span>
               </div>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <p className="text-xs text-neutral-400 leading-relaxed font-medium">
                 {t('footer.description')}
               </p>
               <div className="pt-1">
@@ -600,7 +600,7 @@ export default function App() {
                   href="https://t.me/buybitsofficial"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2AABEE] text-white text-xs font-bold hover:bg-[#229ED9] transition-all"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#2AABEE] text-white text-xs font-black uppercase tracking-wider border-2 border-white shadow-[3px_3px_0px_#ffffff] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#ffffff] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all font-space"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram: @buybitsofficial</span>
@@ -612,7 +612,7 @@ export default function App() {
               <h4 className="text-xs font-black uppercase tracking-wider text-neutral-300 mb-3 font-space">
                 {t('footer.quick_menu')}
               </h4>
-              <ul className="space-y-2 text-xs text-neutral-400">
+              <ul className="space-y-2 text-xs text-neutral-400 font-medium">
                 <li>
                   <button
                     onClick={() => setActiveTab('HOME')}
@@ -660,7 +660,7 @@ export default function App() {
               <h4 className="text-xs font-black uppercase tracking-wider text-neutral-300 mb-3 font-space">
                 {t('footer.security_guarantee')}
               </h4>
-              <ul className="space-y-2 text-xs text-neutral-400">
+              <ul className="space-y-2 text-xs text-neutral-400 font-medium">
                 <li className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-red-500" />
                   <span>{t('footer.warranty_badge')}</span>
@@ -684,7 +684,7 @@ export default function App() {
               <h4 className="text-xs font-black uppercase tracking-wider text-neutral-300 mb-3 font-space">
                 {{ id: 'Layanan Pelanggan & Support', en: 'Customer Care & Support', zh: '客户服务与支持', ms: 'Khidmat Pelanggan & Sokongan' }[language]}
               </h4>
-              <p className="text-xs text-neutral-400 mb-3">
+              <p className="text-xs text-neutral-400 mb-3 font-medium">
                 {{
                   id: 'Hubungi kami kapan saja untuk konsultasi atau klaim garansi.',
                   en: 'Contact us anytime for assistance or warranty replacement.',
@@ -692,19 +692,19 @@ export default function App() {
                   ms: 'Hubungi kami bila-bila masa untuk bantuan atau tuntutan jaminan.',
                 }[language]}
               </p>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
                 <a
                   href="https://t.me/buybitsofficial"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#2AABEE] hover:bg-[#229ED9] text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white text-xs font-black uppercase tracking-wider border-2 border-white shadow-[3px_3px_0px_#ffffff] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#ffffff] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer font-space"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram @buybitsofficial</span>
                 </a>
                 <button
                   onClick={() => setIsOrderLookupOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider border-2 border-white/30 hover:border-white shadow-[2px_2px_0px_rgba(255,255,255,0.2)] transition-all cursor-pointer font-space"
                 >
                   <span>{{ id: 'Cek Status Pesanan', en: 'Check Order Status', zh: '查询订单状态', ms: 'Semak Status Pesanan' }[language]}</span>
                 </button>

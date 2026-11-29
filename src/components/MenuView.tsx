@@ -129,11 +129,11 @@ export const MenuView: React.FC<MenuViewProps> = ({
         </p>
       </div>
 
-      {/* Filter and Control Bar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-neutral-200 shadow-xs mb-8 space-y-4">
+      {/* Filter and Control Bar — Neobrutalism */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] mb-8 space-y-4">
         {/* Category Buttons */}
         <div>
-          <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-2 font-space">
+          <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block mb-2 font-space">
             {pick({
               id: 'Kategori Produk',
               en: 'Product Categories',
@@ -150,15 +150,15 @@ export const MenuView: React.FC<MenuViewProps> = ({
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all cursor-pointer font-space flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer font-space flex items-center gap-1.5 border-2 ${
                     isSelected
-                      ? 'bg-red-600 text-white shadow-sm shadow-red-200'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800'
+                      ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[3px_3px_0px_#090D16]'
+                      : 'bg-white hover:bg-neutral-50 text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
                   }`}
                 >
                   <span>{displayLabel}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    isSelected ? 'bg-red-700/80 text-white' : 'bg-neutral-200 text-neutral-600'
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded font-black border ${
+                    isSelected ? 'bg-white text-[#DC2626] border-white' : 'bg-[#090D16] text-white border-[#090D16]'
                   }`}>
                     {count}
                   </span>
@@ -169,17 +169,17 @@ export const MenuView: React.FC<MenuViewProps> = ({
         </div>
 
         {/* Brand Selector and Sort Selector */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-neutral-100">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#090D16]">
           {/* Brand Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-2xl no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-2xl no-scrollbar font-space">
             {brands.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setSelectedBrand(b.id)}
-                className={`px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-[11px] font-black whitespace-nowrap transition-all duration-150 cursor-pointer border-2 ${
                   selectedBrand === b.id
-                    ? 'bg-neutral-900 text-white shadow-2xs'
-                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                    ? 'bg-[#090D16] text-white border-[#090D16] shadow-[2px_2px_0px_#DC2626]'
+                    : 'bg-white text-neutral-800 border-neutral-300 hover:border-[#090D16]'
                 }`}
               >
                 {b.name}
@@ -188,12 +188,12 @@ export const MenuView: React.FC<MenuViewProps> = ({
           </div>
 
           {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <ArrowUpDown className="w-3.5 h-3.5 text-neutral-400" />
+          <div className="flex items-center gap-2 flex-shrink-0 font-space">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#090D16]" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-1.5 font-bold text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-red-500 cursor-pointer"
+              className="text-xs bg-white border-2 border-[#090D16] rounded-lg px-3 py-1.5 font-black text-[#090D16] shadow-[2px_2px_0px_#090D16] focus:outline-hidden cursor-pointer"
             >
               <option value="recommended">{t('store.sort_recommended')}</option>
               <option value="sold">{t('store.sort_sold')}</option>

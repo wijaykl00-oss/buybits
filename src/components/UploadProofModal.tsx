@@ -301,25 +301,25 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-7 shadow-2xl border border-neutral-200 relative my-auto max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 animate-in fade-in duration-150 overflow-y-auto">
+      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative my-auto max-h-[92vh] overflow-y-auto font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 sm:top-5 right-4 sm:right-5 text-neutral-400 hover:text-neutral-700 p-1.5 rounded-full hover:bg-neutral-100 transition-colors cursor-pointer z-10"
+          className="absolute top-4 sm:top-5 right-4 sm:right-5 bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white p-1.5 rounded-lg transition-all duration-150 cursor-pointer z-10 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         {submitSuccess ? (
           /* SUCCESS STATE */
           <div className="text-center py-6 sm:py-8 space-y-4">
-            <div className="w-16 h-16 rounded-3xl bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
-              <CheckCircle2 className="w-9 h-9" />
+            <div className="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-700 text-emerald-800 flex items-center justify-center mx-auto shadow-[4px_4px_0px_#15803d]">
+              <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
             </div>
 
             <div>
-              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full uppercase tracking-wider font-space">
+              <span className="text-[10px] font-black text-emerald-900 bg-emerald-100 border-2 border-emerald-700 px-3 py-1 rounded-md uppercase tracking-wider font-space shadow-[2px_2px_0px_#15803d]">
                 {pick({
                   id: 'Bukti Pembayaran Terverifikasi',
                   en: 'Payment Proof Verified',
@@ -327,7 +327,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   ms: 'Bukti Pembayaran Disahkan',
                 })}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-neutral-900 uppercase tracking-tight mt-2 font-display">
+              <h3 className="text-xl sm:text-2xl font-black text-[#090D16] uppercase tracking-tight mt-3 font-display">
                 {pick({
                   id: 'Konfirmasi Berhasil Diterima!',
                   en: 'Confirmation Received Successfully!',
@@ -335,14 +335,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   ms: 'Pengesahan Berjaya Diterima!',
                 })}
               </h3>
-              <p className="text-xs text-neutral-600 max-w-md mx-auto mt-1">
+              <p className="text-xs text-neutral-600 max-w-md mx-auto mt-1 font-medium">
                 {pick({
                   id: `Bukti pembayaran untuk Order `,
                   en: `Payment proof for Order `,
                   zh: `订单 `,
                   ms: `Bukti pembayaran untuk Pesanan `,
                 })}
-                <span className="font-bold text-neutral-900 font-mono">
+                <span className="font-black text-[#090D16] font-mono">
                   {activeOrder?.orderNumber}
                 </span>{' '}
                 {pick({
@@ -354,13 +354,13 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               </p>
             </div>
 
-            <div className="bg-neutral-50 rounded-2xl p-4 border border-neutral-200 text-left text-xs space-y-1.5 font-space">
+            <div className="bg-white rounded-xl p-4 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] text-left text-xs space-y-1.5 font-space">
               <div className="flex justify-between">
-                <span className="text-neutral-500">Order ID:</span>
-                <span className="font-bold font-mono text-neutral-900">{activeOrder?.orderNumber}</span>
+                <span className="text-neutral-500 font-bold">Order ID:</span>
+                <span className="font-black font-mono text-[#090D16]">{activeOrder?.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">
+                <span className="text-neutral-500 font-bold">
                   {pick({
                     id: 'Pelanggan:',
                     en: 'Customer:',
@@ -368,10 +368,10 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     ms: 'Pelanggan:',
                   })}
                 </span>
-                <span className="font-bold text-neutral-900">{activeOrder?.customerName}</span>
+                <span className="font-black text-[#090D16]">{activeOrder?.customerName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">
+                <span className="text-neutral-500 font-bold">
                   {pick({
                     id: 'Nominal:',
                     en: 'Amount:',
@@ -379,7 +379,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     ms: 'Jumlah:',
                   })}
                 </span>
-                <span className="font-bold text-emerald-600">{formatIdr(activeOrder?.finalTotalIdr || 0)}</span>
+                <span className="font-black text-emerald-700 font-mono">{formatIdr(activeOrder?.finalTotalIdr || 0)}</span>
               </div>
             </div>
 
@@ -393,7 +393,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     onClose();
                   }
                 }}
-                className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md cursor-pointer font-space"
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all cursor-pointer font-space"
               >
                 {pick({
                   id: 'Lihat Kredensial Akun Saya',
@@ -409,11 +409,11 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
           <div className="space-y-4">
             <div>
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center">
-                  <UploadCloud className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-[#DC2626] text-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] flex items-center justify-center">
+                  <UploadCloud className="w-4 h-4 stroke-[2.5]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-full uppercase tracking-wider font-space">
+                  <span className="text-[10px] font-black text-[#DC2626] bg-white border-2 border-[#090D16] px-2 py-0.5 rounded-md uppercase tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
                     {pick({
                       id: 'Konfirmasi Pembayaran',
                       en: 'Payment Confirmation',
@@ -421,7 +421,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       ms: 'Pengesahan Pembayaran',
                     })}
                   </span>
-                  <h3 className="text-lg sm:text-xl font-black text-neutral-900 uppercase tracking-tight font-display">
+                  <h3 className="text-lg sm:text-xl font-black text-[#090D16] uppercase tracking-tight font-display mt-1">
                     {pick({
                       id: 'Upload Bukti Pembayaran',
                       en: 'Upload Payment Receipt',
@@ -431,7 +431,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   </h3>
                 </div>
               </div>
-              <p className="text-xs text-neutral-500 mt-1.5">
+              <p className="text-xs text-neutral-600 mt-1.5 font-medium">
                 {pick({
                   id: 'Sudah bayar via QRIS / Bank Transfer? Unggah screenshot struk pembayaran di sini agar pesanan Anda langsung diproses instan.',
                   en: 'Already paid via QRIS or Bank Transfer? Upload receipt screenshot here for instant order processing.',
@@ -442,8 +442,8 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
             </div>
 
             {/* ORDER LOOKUP SECTION */}
-            <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200">
-              <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1.5 font-space">
+            <div className="p-3.5 bg-white rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
+              <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1.5 font-space">
                 {pick({
                   id: '1. Nomor Order / Invoice Transaksi *',
                   en: '1. Order / Invoice Number *',
@@ -453,21 +453,21 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     required
                     placeholder="Contoh: AIS-123456"
                     value={orderQuery}
                     onChange={(e) => setOrderQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-neutral-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-hidden font-mono font-bold"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-lg focus:outline-hidden font-mono font-black text-[#090D16] shadow-[2px_2px_0px_#090D16]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => handleSearchOrder()}
                   disabled={isSearchingOrder || !orderQuery.trim()}
-                  className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-xs font-black uppercase rounded-xl transition-all cursor-pointer font-space flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#090D16] hover:bg-[#DC2626] border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 text-white text-xs font-black uppercase rounded-lg transition-all cursor-pointer font-space flex items-center gap-1.5"
                 >
                   {isSearchingOrder ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -485,7 +485,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               </div>
 
               {searchError && (
-                <div className="mt-2 p-2 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-700 font-medium flex items-center gap-1.5">
+                <div className="mt-2 p-2 bg-rose-100 border-2 border-rose-600 rounded-lg text-[11px] text-rose-900 font-bold flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>{searchError}</span>
                 </div>
@@ -493,20 +493,20 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
               {/* Order Info Preview if loaded */}
               {activeOrder && (
-                <div className="mt-2.5 p-2.5 bg-white rounded-xl border border-neutral-200 text-xs space-y-1">
+                <div className="mt-2.5 p-2.5 bg-[#F5F2EA] rounded-lg border-2 border-[#090D16] text-xs space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-neutral-900">
+                    <span className="font-black text-[#090D16]">
                       {activeOrder.customerName}
                     </span>
-                    <span className="text-[10px] font-black font-space px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    <span className="text-[10px] font-black font-space px-2 py-0.5 rounded border border-[#090D16] bg-amber-200 text-amber-900">
                       {activeOrder.status}
                     </span>
                   </div>
-                  <div className="text-[11px] text-neutral-500">
+                  <div className="text-[11px] text-neutral-600 font-bold">
                     {activeOrder.items.map((it) => it.product.name).join(', ')}
                   </div>
-                  <div className="flex justify-between items-center pt-1 border-t border-neutral-100">
-                    <span className="text-[10px] text-neutral-500 font-space">
+                  <div className="flex justify-between items-center pt-1 border-t-2 border-[#090D16]">
+                    <span className="text-[10px] text-neutral-600 font-bold font-space">
                       {pick({
                         id: 'Total Harus Dibayar:',
                         en: 'Total Amount to Pay:',
@@ -514,7 +514,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                         ms: 'Jumlah Perlu Dibayar:',
                       })}
                     </span>
-                    <span className="font-mono font-black text-red-600 text-sm">
+                    <span className="font-mono font-black text-[#DC2626] text-sm">
                       {formatIdr(activeOrder.finalTotalIdr)}
                     </span>
                   </div>
@@ -525,7 +525,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
             <form onSubmit={handleSubmitProof} className="space-y-3.5">
               {/* UPLOAD RECEIPT IMAGE DROPZONE */}
               <div>
-                <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
+                <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
                   {pick({
                     id: '2. Foto / Screenshot Bukti Struk Transfer (Wajib) *',
                     en: '2. Transfer Receipt Photo / Screenshot (Required) *',
@@ -544,8 +544,8 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
                 {proofImageBase64 ? (
                   /* Image Preview Card */
-                  <div className="relative p-3 bg-neutral-50 rounded-2xl border-2 border-emerald-400 flex items-center gap-3">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-neutral-200 flex-shrink-0 flex items-center justify-center shadow-xs">
+                  <div className="relative p-3 bg-white rounded-xl border-2 border-emerald-600 shadow-[3px_3px_0px_#059669] flex items-center gap-3">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-white border-2 border-[#090D16] flex-shrink-0 flex items-center justify-center">
                       <img
                         src={proofImageBase64}
                         alt="Bukti Transfer"
@@ -553,8 +553,8 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-black uppercase font-space">
-                        <CheckCircle2 className="w-4 h-4" />
+                      <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black uppercase font-space">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 stroke-[3]" />
                         <span>
                           {pick({
                             id: 'Foto Siap Dikirim',
@@ -564,7 +564,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                           })}
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-500 truncate mt-0.5 font-mono">
+                      <p className="text-[11px] text-neutral-600 truncate mt-0.5 font-mono font-bold">
                         {imageFileName || 'screenshot_pembayaran.png'}
                       </p>
                       <button
@@ -573,7 +573,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                           setProofImageBase64('');
                           setImageFileName('');
                         }}
-                        className="text-[10px] text-rose-600 hover:text-rose-800 font-bold uppercase tracking-wider mt-1 flex items-center gap-1 cursor-pointer font-space"
+                        className="text-[10px] text-[#DC2626] font-black uppercase tracking-wider mt-1 flex items-center gap-1 cursor-pointer font-space"
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>
@@ -594,17 +594,17 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`p-5 rounded-2xl border-2 border-dashed transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
+                    className={`p-5 rounded-xl border-2 border-dashed transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
                       isDragging
-                        ? 'border-red-500 bg-red-50/60'
-                        : 'border-neutral-300 hover:border-red-400 bg-neutral-50/50 hover:bg-neutral-50'
+                        ? 'border-[#DC2626] bg-red-100'
+                        : 'border-[#090D16] bg-white hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
                     }`}
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white border border-neutral-200 text-neutral-500 flex items-center justify-center shadow-xs">
-                      <FileImage className="w-6 h-6 text-red-600" />
+                    <div className="w-12 h-12 rounded-xl bg-white border-2 border-[#090D16] text-[#DC2626] flex items-center justify-center shadow-[2px_2px_0px_#090D16]">
+                      <FileImage className="w-6 h-6 stroke-[2.5]" />
                     </div>
                     <div>
-                      <span className="text-xs font-black text-neutral-800 block uppercase font-space">
+                      <span className="text-xs font-black text-[#090D16] block uppercase font-space">
                         {pick({
                           id: 'Pilih Gambar atau Tarik File ke Sini',
                           en: 'Select Image or Drag File Here',
@@ -612,14 +612,14 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                           ms: 'Pilih Imej atau Seret Fail ke Sini',
                         })}
                       </span>
-                      <span className="text-[11px] text-neutral-500 block mt-0.5">
+                      <span className="text-[11px] text-neutral-600 block mt-0.5 font-space">
                         {pick({
                           id: 'Mendukung format JPG, PNG, WEBP (Bisa juga ',
                           en: 'Supports JPG, PNG, WEBP (Or press ',
                           zh: '支持 JPG、PNG、WEBP（或按 ',
                           ms: 'Menyokong JPG, PNG, WEBP (Boleh juga ',
                         })}
-                        <kbd className="px-1.5 py-0.5 bg-neutral-200 rounded text-[10px] font-mono">Ctrl+V</kbd>
+                        <kbd className="px-1.5 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[10px] font-mono">Ctrl+V</kbd>
                         {pick({
                           id: ' paste screenshot)',
                           en: ' to paste screenshot)',
@@ -628,7 +628,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                         })}
                       </span>
                     </div>
-                    <span className="px-3 py-1 bg-neutral-200 text-neutral-700 rounded-full text-[10px] font-bold uppercase tracking-wider font-space">
+                    <span className="px-3 py-1 bg-[#090D16] text-white border-2 border-[#090D16] rounded-md text-[10px] font-black uppercase tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
                       {pick({
                         id: 'Pilih dari Galeri / Kamera',
                         en: 'Choose from Gallery / Camera',
@@ -641,7 +641,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
+                <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
                   {pick({
                     id: 'Nominal yang Ditransfer (IDR) *',
                     en: 'Transferred Amount (IDR) *',
@@ -655,12 +655,12 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   placeholder="Contoh: 85240"
                   value={transferAmount}
                   onChange={(e) => setTransferAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-hidden font-mono font-bold"
+                  className="w-full px-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-mono font-black shadow-[2px_2px_0px_#090D16] focus:outline-hidden"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 font-space">
+                <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
                   {pick({
                     id: 'Catatan / Keterangan (Opsional)',
                     en: 'Notes / Remarks (Optional)',
@@ -678,12 +678,12 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   })}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-hidden font-medium"
+                  className="w-full px-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold shadow-[2px_2px_0px_#090D16] focus:outline-hidden"
                 />
               </div>
 
               {submitError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-xs text-rose-700 font-medium">
+                <div className="p-3 bg-rose-100 border-2 border-rose-600 rounded-xl flex items-center gap-2 text-xs text-rose-900 font-bold shadow-[2px_2px_0px_#e11d48]">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{submitError}</span>
                 </div>
@@ -693,7 +693,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || !proofImageBase64}
-                className="w-full py-3.5 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 active:scale-98 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-red-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space"
+                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space"
               >
                 {isSubmitting ? (
                   <>
@@ -723,10 +723,10 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
               </button>
 
               {/* Telegram Support Link */}
-              <div className="p-2.5 bg-sky-50 border border-sky-200 rounded-2xl flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 text-neutral-700">
+              <div className="p-2.5 bg-sky-50 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] rounded-xl flex items-center justify-between text-xs font-space">
+                <div className="flex items-center gap-2 text-[#090D16]">
                   <Send className="w-4 h-4 text-[#2AABEE]" />
-                  <span className="text-[11px] font-medium">
+                  <span className="text-[11px] font-bold">
                     {pick({
                       id: 'Butuh bantuan manual? CS siap 24/7 di Telegram',
                       en: 'Need manual help? 24/7 CS available on Telegram',

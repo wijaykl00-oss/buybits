@@ -64,32 +64,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-neutral-200 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
+      <div className="bg-[#FDFBF7] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-neutral-400 hover:text-neutral-700 p-1.5 rounded-full hover:bg-neutral-100 transition-colors"
+          className="absolute top-5 right-5 bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white p-1.5 rounded-lg transition-all duration-150 cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
-            <ShieldCheck className="w-6 h-6" />
+          <div className="w-12 h-12 rounded-xl bg-[#DC2626] border-2 border-[#090D16] text-white flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#090D16]">
+            <ShieldCheck className="w-6 h-6 stroke-[2.5]" />
           </div>
-          <h3 className="text-xl font-black text-neutral-900 uppercase tracking-tight">
+          <h3 className="text-xl font-black text-[#090D16] uppercase tracking-tight font-display">
             {isRegister ? t('auth.register_title') : t('auth.signin_title')}
           </h3>
-          <p className="text-xs text-neutral-500 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-neutral-600 mt-1 max-w-xs mx-auto font-medium">
             {isRegister ? t('auth.register_subtitle') : t('auth.signin_subtitle')}
           </p>
         </div>
 
         {showGooglePicker ? (
-          <div className="space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="text-center pb-2 border-b border-neutral-100">
+          <div className="space-y-4 animate-in fade-in duration-150">
+            <div className="text-center pb-2 border-b-2 border-[#090D16]">
               <svg className="w-8 h-8 mx-auto mb-2" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
@@ -108,12 +108,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <h4 className="text-base font-black text-neutral-900">
+              <h4 className="text-base font-black text-[#090D16]">
                 {{ id: 'Pilih Akun Google', en: 'Select Google Account', zh: '选择 Google 账号', ms: 'Pilih Akaun Google' }[language]}
               </h4>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-neutral-600 mt-0.5">
                 {{ id: 'untuk melanjutkan ke', en: 'to continue to', zh: '以继续前往', ms: 'untuk meneruskan ke' }[language]}{' '}
-                <span className="font-bold text-neutral-800">BUYBITS.ID</span>
+                <span className="font-black text-[#DC2626]">BUYBITS.ID</span>
               </p>
             </div>
 
@@ -127,64 +127,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'
                   )
                 }
-                className="w-full flex items-center gap-3 p-3 rounded-2xl border border-neutral-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition-all text-left group cursor-pointer"
+                className="w-full flex items-center gap-3 p-3 rounded-xl border-2 border-[#090D16] bg-white shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all text-left group cursor-pointer"
               >
                 <img
                   src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"
                   alt="Bayu Saputra"
-                  className="w-10 h-10 rounded-full object-cover border border-neutral-300 group-hover:scale-105 transition-transform"
+                  className="w-10 h-10 rounded-lg object-cover border-2 border-[#090D16] shadow-[1px_1px_0px_#090D16]"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-neutral-900 group-hover:text-indigo-600 transition-colors">
+                  <p className="text-xs font-black text-[#090D16] group-hover:text-[#DC2626] transition-colors">
                     Bayu Saputra
                   </p>
                   <p className="text-[11px] text-neutral-500 truncate">
                     bayu.saputra@gmail.com
                   </p>
                 </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  {{ id: 'Terverifikasi', en: 'Verified', zh: '已验证', ms: 'Disahkan' }[language]}
-                </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  handleSelectGoogleAccount(
-                    'Rian Pratama',
-                    'rian.pratama@gmail.com',
-                    'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80'
-                  )
-                }
-                className="w-full flex items-center gap-3 p-3 rounded-2xl border border-neutral-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition-all text-left group cursor-pointer"
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
-                  alt="Rian Pratama"
-                  className="w-10 h-10 rounded-full object-cover border border-neutral-300 group-hover:scale-105 transition-transform"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-neutral-900 group-hover:text-indigo-600 transition-colors">
-                    Rian Pratama
-                  </p>
-                  <p className="text-[11px] text-neutral-500 truncate">
-                    rian.pratama@gmail.com
-                  </p>
-                </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  {{ id: 'Terverifikasi', en: 'Verified', zh: '已验证', ms: 'Disahkan' }[language]}
-                </span>
-              </button>
-            </div>
-
-            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setShowGooglePicker(false)}
-                className="text-xs font-bold text-neutral-500 hover:text-neutral-800 transition-colors cursor-pointer"
-              >
-                ← {{ id: 'Kembali ke Form', en: 'Back to Form', zh: '返回表单', ms: 'Kembali ke Borang' }[language]}
-              </button>
               <button
                 type="button"
                 onClick={() =>
@@ -194,7 +153,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     'https://api.dicebear.com/7.x/bottts/svg?seed=google'
                   )
                 }
-                className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                className="text-xs font-black text-[#DC2626] hover:underline cursor-pointer block mt-2 text-center"
               >
                 {{ id: 'Gunakan Akun Google Lain', en: 'Use Another Google Account', zh: '使用其他 Google 账号', ms: 'Guna Akaun Google Lain' }[language]}
               </button>
@@ -207,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={() => setShowGooglePicker(true)}
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 active:scale-[0.99] text-neutral-800 text-xs font-bold flex items-center justify-center gap-3 transition-all shadow-xs mb-4 cursor-pointer hover:border-neutral-400"
+              className="w-full py-3 px-4 rounded-xl border-2 border-[#090D16] bg-white hover:bg-neutral-50 text-[#090D16] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-3 transition-all duration-150 shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none mb-4 cursor-pointer"
             >
               <svg className="w-4.5 h-4.5" viewBox="0 0 24 24">
                 <path
@@ -231,11 +190,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
 
             <div className="flex items-center my-4">
-              <div className="flex-1 border-t border-neutral-200" />
-              <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase">
+              <div className="flex-1 border-t-2 border-[#090D16]" />
+              <span className="px-3 text-[10px] font-black text-neutral-500 uppercase">
                 {t('auth.or')}
               </span>
-              <div className="flex-1 border-t border-neutral-200" />
+              <div className="flex-1 border-t-2 border-[#090D16]" />
             </div>
           </>
         )}
@@ -244,71 +203,71 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3">
           {isRegister && (
             <div>
-              <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1">
+              <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1">
                 {t('auth.name_label')}
               </label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-neutral-400 absolute left-3 top-3" />
+                <UserIcon className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
                 <input
                   type="text"
                   required
                   placeholder="Contoh: Rian Pratama"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1">
+            <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1">
               {t('auth.email_label')}
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-3" />
+              <Mail className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
               <input
                 type="email"
                 required
                 placeholder="nama@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
               />
             </div>
           </div>
 
           {isRegister && (
             <div>
-              <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1">
+              <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1">
                 {t('auth.phone_label')}
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-neutral-400 absolute left-3 top-3" />
+                <Phone className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
                 <input
                   type="tel"
                   placeholder="0812xxxxxxxx"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1">
+            <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1">
               {t('auth.password_label')}
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-3" />
+              <Lock className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
               <input
                 type="password"
                 required
                 placeholder="Minimal 6 karakter"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
               />
             </div>
           </div>
@@ -316,13 +275,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider transition-all mt-4 shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs font-black uppercase tracking-wider transition-all duration-150 mt-4 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer"
           >
             {isLoading ? (
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-yellow-400" />
+                <Sparkles className="w-4 h-4 text-yellow-300" />
                 <span>{isRegister ? t('auth.register_btn') : t('auth.signin_btn')}</span>
               </>
             )}
@@ -330,12 +289,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </form>
 
         {/* Switch between Login and Register */}
-        <div className="text-center mt-5 pt-4 border-t border-neutral-100 text-xs text-neutral-600">
+        <div className="text-center mt-5 pt-4 border-t-2 border-[#090D16] text-xs text-neutral-700">
           {isRegister ? (
             <button
               type="button"
               onClick={() => setIsRegister(false)}
-              className="font-bold text-indigo-600 hover:underline cursor-pointer"
+              className="font-black text-[#DC2626] hover:underline cursor-pointer uppercase font-space"
             >
               {t('auth.have_account')}
             </button>
@@ -343,7 +302,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => setIsRegister(true)}
-              className="font-bold text-indigo-600 hover:underline cursor-pointer"
+              className="font-black text-[#DC2626] hover:underline cursor-pointer uppercase font-space"
             >
               {t('auth.no_account')}
             </button>

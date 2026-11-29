@@ -100,10 +100,10 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
     ];
   }, [card.cardIndex]);
 
-  // Alternating themes: Red vs Sleek Black
+  // Alternating themes: Red vs Sleek Black with Neobrutalism borders and hard shadows
   const bgClasses = card.isRed
-    ? 'bg-[#DC2626] text-white shadow-lg shadow-red-900/25 border border-red-500/30'
-    : 'bg-[#141414] text-white shadow-lg shadow-black/40 border border-neutral-800/80';
+    ? 'bg-[#DC2626] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:shadow-[5px_5px_0px_#090D16]'
+    : 'bg-[#090D16] text-white border-2 border-[#090D16] shadow-[4px_4px_0px_#DC2626] hover:shadow-[5px_5px_0px_#DC2626]';
 
   return (
     <div
@@ -112,7 +112,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = ({ card, 
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`${bgClasses} min-w-[105px] xs:min-w-[125px] sm:min-w-[145px] md:min-w-0 snap-center rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none hover:shadow-2xl`}
+      className={`${bgClasses} min-w-[105px] xs:min-w-[125px] sm:min-w-[145px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-150 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none`}
       style={{ perspective: 1000 }}
     >
       {/* Dynamic Animated Zero-Gravity Bubbles (Separate Bubble Asset) */}

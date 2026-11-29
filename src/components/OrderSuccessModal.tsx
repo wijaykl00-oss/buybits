@@ -47,33 +47,37 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-neutral-200 relative my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
+      <div className="bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#090D16] shadow-[8px_8px_0px_#090D16] relative my-auto">
         {/* Top Success Header */}
-        <div className="text-center pb-4 border-b border-neutral-100">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+        <div className="text-center pb-4 border-b-2 border-[#090D16]">
+          <div className="w-14 h-14 rounded-xl bg-emerald-100 border-2 border-[#090D16] text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#090D16]">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+          <span className="text-[10px] font-black text-emerald-800 bg-emerald-200 border-2 border-[#090D16] px-3 py-0.5 rounded-md uppercase tracking-wider font-space">
             {t('order_success.paid_badge')}
           </span>
-          <h3 className="text-xl font-black text-neutral-900 uppercase tracking-tight mt-1">
+          <h3 className="text-xl sm:text-2xl font-black text-[#090D16] uppercase tracking-tight font-display mt-2">
             {t('order_success.title')}
           </h3>
-          <p className="text-xs text-neutral-500 mt-1">
-            No. Invoice: <span className="font-bold text-neutral-800 font-mono">{order.orderNumber}</span> • {order.createdAt}
+          <p className="text-xs text-neutral-600 mt-1">
+            No. Invoice:{' '}
+            <span className="font-bold text-[#090D16] font-mono bg-white px-2 py-0.5 border border-[#090D16] rounded-md">
+              #{order.orderNumber}
+            </span>{' '}
+            • {order.createdAt}
           </p>
         </div>
 
         {/* Claim Account via WhatsApp Section */}
-        <div className="my-5 p-6 rounded-3xl bg-emerald-50/80 border-2 border-emerald-300 text-center flex flex-col items-center shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 mb-3">
+        <div className="my-5 p-6 rounded-xl bg-emerald-50 border-2 border-[#090D16] text-center flex flex-col items-center shadow-[4px_4px_0px_#090D16]">
+          <div className="w-14 h-14 rounded-xl bg-emerald-500 border-2 border-[#090D16] text-white flex items-center justify-center shadow-[3px_3px_0px_#090D16] mb-3">
             <MessageCircle className="w-7 h-7" />
           </div>
-          <h4 className="text-base sm:text-lg font-black text-neutral-900 uppercase font-space mb-2">
+          <h4 className="text-base sm:text-lg font-black text-[#090D16] uppercase font-display mb-2">
             {t('order_success.claim_title')}
           </h4>
-          <p className="text-xs text-neutral-600 mb-4 max-w-md">
+          <p className="text-xs text-neutral-700 mb-4 max-w-md font-medium">
             {t('order_success.claim_desc')}
           </p>
 
@@ -81,7 +85,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer font-space"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer font-space"
           >
             <MessageCircle className="w-4 h-4 fill-white/20" />
             <span>{t('order_success.claim_btn')}</span>
@@ -90,12 +94,12 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
         </div>
 
         {/* Bottom Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full px-5 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-center font-space"
+            className="w-full px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer text-center font-space"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>{t('order_success.claim_btn')}</span>
@@ -103,7 +107,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-full px-5 py-3.5 rounded-full bg-[#1c1d22] hover:bg-neutral-900 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer text-center font-space"
+            className="w-full px-5 py-3.5 rounded-xl bg-[#090D16] hover:bg-neutral-800 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer text-center font-space"
           >
             {{ id: 'Selesai & Simpan', en: 'Done & Close', zh: '完成并关闭', ms: 'Selesai & Tutup' }[language]}
           </button>
