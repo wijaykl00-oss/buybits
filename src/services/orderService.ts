@@ -6,6 +6,7 @@ import { generateDynamicQRIS } from './qrisEngine';
 const STORAGE_KEY_ORDERS = 'buybits_orders_v1';
 
 function getStoredOrders(): Order[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
     return raw ? JSON.parse(raw) : [];
@@ -15,6 +16,7 @@ function getStoredOrders(): Order[] {
 }
 
 function saveStoredOrders(orders: Order[]) {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
   } catch (err) {
@@ -54,8 +56,9 @@ export function createCheckoutOrder(params: {
 
   const currentRate = getActiveExchangeRate();
   const calculatedTotalUsd = convertIdrToUsd(baseTotalIdr);
-  const uniqueCode = Math.floor(100 + Math.random() * 899);
-  const finalTotalIdr = baseTotalIdr + uniqueCode;
+  // Zero additional fee or random code: checkout total matches exact products total
+  const uniqueCode = 0;
+  const finalTotalIdr = baseTotalIdr;
 
   const timestamp = Date.now();
   const orderId = `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;

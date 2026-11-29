@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage } from '../data/products';
+import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage, ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../data/products';
 import { useExchangeRate } from '../services/currencyService';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeProduct } from '../i18n/productTranslations';
@@ -60,7 +60,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   const totalIdr = items.reduce((sum, item) => {
-    const baseIdr = item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
+    const catalogProduct =
+      FLASH_SALE_PRODUCTS.find((p) => p.id === item.product.id) ||
+      ALL_PRODUCTS.find((p) => p.id === item.product.id) ||
+      item.product;
+    const baseIdr =
+      item.product.selectedTier?.price ??
+      item.finalPriceIdr ??
+      catalogProduct.priceIdr ??
+      item.product.priceIdr ??
+      convertUsdToIdr(item.finalPriceUsd);
     return sum + baseIdr * item.quantity;
   }, 0);
   const totalUsd = convertIdrToUsd(totalIdr);
@@ -119,9 +128,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             ) : (
               items.map((item) => {
-                const localizedProduct = localizeProduct(item.product, language);
-                const itemBaseIdr = item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
-                const itemPrice = formatPriceByLanguage(itemBaseIdr, language);
+                const catalogProduct =
+                  FLASH_SALE_PRODUCTS.find((p) => p.id === item.product.id) ||
+                  ALL_PRODUCTS.find((p) => p.id === item.product.id) ||
+                  item.product;
+                const localizedProduct = localizeProduct(catalogProduct, language);
+                const itemBaseIdr =
+                  item.product.selectedTier?.price ??
+                  item.finalPriceIdr ??
+                  catalogProduct.priceIdr ??
+                  item.product.priceIdr ??
+                  convertUsdToIdr(item.finalPriceUsd);
+                const itemUnitFormatted = formatPriceByLanguage(itemBaseIdr, language);
+                const itemTotalFormatted = formatPriceByLanguage(itemBaseIdr * item.quantity, language);
 
                 const itemKey = item.product.selectedTier
                   ? `${item.product.id}-${item.product.selectedTier.label}`
@@ -151,9 +170,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </span>
 
                       <div className="flex items-center justify-between mt-2">
-                        <span className="text-xs font-black text-[#DC2626]">
-                          {itemPrice}
-                        </span>
+                        <div>
+                          <span className="text-xs font-black text-[#DC2626]">
+                            {itemTotalFormatted}
+                          </span>
+                          {item.quantity > 1 && (
+                            <span className="text-[10px] text-neutral-400 block font-space">
+                              ({itemUnitFormatted} / item)
+                            </span>
+                          )}
+                        </div>
 
                         {/* Quantity Counter — Neobrutalist */}
                         <div className="flex items-center border-2 border-[#090D16] rounded-lg bg-white overflow-hidden shadow-[2px_2px_0px_#090D16]">
@@ -226,18 +252,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     }[language]}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#090D16] text-sm font-black pt-2 border-t-2 border-[#090D16]">
-                  <span>
-                    {{
-                      id: 'Total Bayar (IDR):',
-                      en: 'Total Amount (IDR):',
-                      zh: '应付总额 (IDR):',
-                      ms: 'Jumlah Bayaran (IDR):',
-                    }[language]}
-                  </span>
-                  <span className="text-base text-[#DC2626] font-mono font-black">
-                    {formatIdr(totalIdr)}
-                  </span>
+                <div className="flex justify-between items-baseline text-[#090D16] pt-2 border-t-2 border-[#090D16]">
+                  <div>
+                    <span className="text-sm font-black block font-space">
+                      {{
+                        id: 'Total Bayar:',
+                        en: 'Total Payment:',
+                        zh: '应付总额:',
+                        ms: 'Jumlah Bayaran:',
+                      }[language] || 'Total:'}
+                    </span>
+                    {language !== 'id' && (
+                      <span className="text-[10px] text-neutral-500 font-bold font-space">
+                        (Konversi QRIS: {formatIdr(totalIdr)})
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <span className="text-base sm:text-lg text-[#DC2626] font-mono font-black block">
+                      {formatPriceByLanguage(totalIdr, language)}
+                    </span>
+                    {language !== 'id' && (
+                      <span className="text-[11px] text-neutral-500 font-bold block font-space font-mono">
+                        ≈ {formatIdr(totalIdr)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -260,7 +300,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }}
                 className="w-full py-3.5 rounded-xl bg-[#DC2626] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 font-space"
               >
-                <span>{t('cart.checkout_btn')}</span>
+                <span>{t('cart.checkout_btn')} ({formatPriceByLanguage(totalIdr, language)})</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

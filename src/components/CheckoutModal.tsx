@@ -21,7 +21,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { CartItem, Order, User } from '../types';
-import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLanguage } from '../data/products';
+import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLanguage, ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../data/products';
 import { useExchangeRate } from '../services/currencyService';
 import { createCheckoutOrder, fulfillOrder, submitPaymentProof } from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
@@ -345,7 +345,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </span>
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                 {items.map((item, idx) => {
-                  const locProd = localizeProduct(item.product, language);
+                  const catalogProduct =
+                    FLASH_SALE_PRODUCTS.find((p) => p.id === item.product.id) ||
+                    ALL_PRODUCTS.find((p) => p.id === item.product.id) ||
+                    item.product;
+                  const locProd = localizeProduct(catalogProduct, language);
+                  const itemBaseIdr =
+                    item.product.selectedTier?.price ??
+                    item.finalPriceIdr ??
+                    catalogProduct.priceIdr ??
+                    item.product.priceIdr ??
+                    convertUsdToIdr(item.finalPriceUsd);
+
                   return (
                     <div
                       key={idx}
@@ -364,11 +375,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                       <div className="text-right">
                         <span className="font-black text-[#DC2626] font-space block">
-                          {formatPriceByLanguage(
-                            (item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd)) * item.quantity,
-                            language
-                          )}
+                          {formatPriceByLanguage(itemBaseIdr * item.quantity, language)}
                         </span>
+                        {item.quantity > 1 && (
+                          <span className="text-[10px] text-neutral-400 block font-space">
+                            ({formatPriceByLanguage(itemBaseIdr, language)} / item)
+                          </span>
+                        )}
                       </div>
                     </div>
                   );
@@ -483,18 +496,35 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                   <span className="font-black text-[#090D16]">{formatIdr(baseTotalIdr)}</span>
                 </div>
-                <div className="flex justify-between text-[#090D16] font-black text-sm pt-2 border-t-2 border-[#090D16]">
-                  <span>
-                    {pick({
-                      id: 'Perkiraan Total IDR:',
-                      en: 'Estimated Total IDR:',
-                      zh: '预计总额 (IDR):',
-                      ms: 'Anggaran Jumlah IDR:',
-                    })}
-                  </span>
-                  <span className="text-base text-[#DC2626] font-black font-space font-mono">
-                    {formatIdr(baseTotalIdr)}
-                  </span>
+                <div className="flex justify-between items-baseline text-[#090D16] font-black pt-2 border-t-2 border-[#090D16]">
+                  <div>
+                    <span className="text-sm font-black block font-space">
+                      {pick({
+                        id: 'Total Pembayaran:',
+                        en: 'Total Payment:',
+                        zh: '应付总金额:',
+                        ms: 'Jumlah Bayaran:',
+                      })}
+                    </span>
+                    <span className="text-[10px] text-emerald-700 font-bold block font-space">
+                      {pick({
+                        id: '✓ Sesuai total barang (tanpa biaya tambahan)',
+                        en: '✓ Exactly matches total items (no extra fee)',
+                        zh: '✓ 与商品总额完全一致（无额外加收）',
+                        ms: '✓ Tepat mengikut jumlah barang (tanpa caj tambahan)',
+                      })}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-base sm:text-lg text-[#DC2626] font-black font-space font-mono block">
+                      {formatPriceByLanguage(baseTotalIdr, language)}
+                    </span>
+                    {language !== 'id' && (
+                      <span className="text-[11px] text-neutral-500 font-bold font-mono block">
+                        = {formatIdr(baseTotalIdr)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -632,6 +662,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     )}
                   </button>
                 </div>
+                {language !== 'id' && (
+                  <span className="text-xs font-black text-[#090D16] block mt-1 font-space">
+                    ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+                  </span>
+                )}
                 <span className="text-[10px] text-amber-900 font-bold block mt-1 font-space">
                   {pick({
                     id: `⚠️ Masukkan nominal pas sebesar `,
@@ -641,10 +676,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   })}
                   <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b>
                   {pick({
-                    id: ` saat scan QRIS.`,
-                    en: ` when scanning QRIS.`,
-                    zh: `。`,
-                    ms: ` semasa imbas QRIS.`,
+                    id: ` saat scan QRIS (pas sesuai total barang, tanpa biaya tambahan).`,
+                    en: ` when scanning QRIS (exact items total, no extra fee).`,
+                    zh: `（与商品总额完全一致，无任何额外附加费用）。`,
+                    ms: ` semasa imbas QRIS (tepat mengikut jumlah barang, tanpa caj tambahan).`,
                   })}
                 </span>
               </div>

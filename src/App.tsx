@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Product, CartItem, User, Order, Review } from './types';
 import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, CUSTOMER_FAVORITE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
+import { convertUsdToIdr, convertIdrToUsd } from './services/currencyService';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { AnnouncementBar } from './components/AnnouncementBar';
@@ -145,12 +146,18 @@ export default function App() {
   const handleAddToCart = (product: Product) => {
     if (product.availableStock === 0 || product.priceUsd < 0.1) return; // Prevent adding sold out products
 
-    const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
-    const finalPriceUsd =
-      product.flashSalePriceUsd ??
-      (isFlashSale && !product.discountPercent
-        ? Number((product.priceUsd * 0.20).toFixed(2))
-        : product.priceUsd);
+    const catalogProduct =
+      FLASH_SALE_PRODUCTS.find((p) => p.id === product.id) ||
+      ALL_PRODUCTS.find((p) => p.id === product.id) ||
+      product;
+
+    const isFlashSale = catalogProduct.inFlashSaleBatch === cycleInfo.currentBatch;
+    const finalPriceIdr =
+      product.selectedTier?.price ??
+      (isFlashSale && !catalogProduct.discountPercent && !catalogProduct.inFlashSaleBatch && catalogProduct.priceIdr
+        ? Math.round(catalogProduct.priceIdr * 0.20)
+        : (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd)));
+    const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
     const productKey = getItemKey(product);
 
@@ -166,11 +173,11 @@ export default function App() {
       return [
         ...prev,
         {
-          product,
+          product: { ...catalogProduct, ...product, priceIdr: finalPriceIdr },
           quantity: 1,
           isFlashSale,
           finalPriceUsd,
-          finalPriceIdr: product.priceIdr,
+          finalPriceIdr,
           selectedTier: product.selectedTier,
         },
       ];
@@ -194,20 +201,26 @@ export default function App() {
     if (product.availableStock === 0 || product.priceUsd < 0.1) return; // SOLD OUT products cannot checkout!
     closeProductDetail(); // Ensure detail modal is closed before checkout opens
 
-    const isFlashSale = product.inFlashSaleBatch === cycleInfo.currentBatch;
-    const finalPriceUsd =
-      product.flashSalePriceUsd ??
-      (isFlashSale && !product.discountPercent
-        ? Number((product.priceUsd * 0.20).toFixed(2))
-        : product.priceUsd);
+    const catalogProduct =
+      FLASH_SALE_PRODUCTS.find((p) => p.id === product.id) ||
+      ALL_PRODUCTS.find((p) => p.id === product.id) ||
+      product;
+
+    const isFlashSale = catalogProduct.inFlashSaleBatch === cycleInfo.currentBatch;
+    const finalPriceIdr =
+      product.selectedTier?.price ??
+      (isFlashSale && !catalogProduct.discountPercent && !catalogProduct.inFlashSaleBatch && catalogProduct.priceIdr
+        ? Math.round(catalogProduct.priceIdr * 0.20)
+        : (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd)));
+    const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
     setCartItems([
       {
-        product,
+        product: { ...catalogProduct, ...product, priceIdr: finalPriceIdr },
         quantity: 1,
         isFlashSale,
         finalPriceUsd,
-        finalPriceIdr: product.priceIdr,
+        finalPriceIdr,
         selectedTier: product.selectedTier,
       },
     ]);

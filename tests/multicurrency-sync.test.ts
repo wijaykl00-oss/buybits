@@ -118,6 +118,28 @@ async function runMultiCurrencyTests() {
   }
   assert(discrepancies === 0, 'All products have 100% synchronized prices across all language views');
 
+  // 6. Checkout Price Exact Match (Zero Additions / No Unique Code)
+  console.log('\n--- 6. Checkout Price Exact Match (Zero Additions) ---');
+  const { createCheckoutOrder } = await import('../src/services/orderService.js');
+  const sampleProduct = FLASH_SALE_PRODUCTS.find((p) => p.id === 'gemini-ultra-6m-flash')!;
+  const orderRes = createCheckoutOrder({
+    customerName: 'Test Buyer',
+    customerEmail: 'test@buyer.com',
+    items: [
+      {
+        product: sampleProduct,
+        quantity: 1,
+        isFlashSale: true,
+        finalPriceUsd: 15.06,
+        finalPriceIdr: 250000,
+      },
+    ],
+  });
+
+  assert(orderRes.finalTotalIdr === 250000, `Checkout final total matches EXACT items total without additions (Expected: 250000, Got: ${orderRes.finalTotalIdr})`);
+  assert(orderRes.order.finalTotalIdr === 250000, `Order record final total is exactly 250000`);
+  assert(orderRes.order.uniqueCode === 0, `Unique code is 0 (no extra fees added)`);
+
   console.log('\n======================================================');
   console.log(`HASIL: ${passed} PASSED, ${failed} FAILED`);
   console.log('======================================================\n');
