@@ -269,7 +269,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 <div>
                   {/* Top Row: Logo + PROMO Pill on Left | Discount Tag + Red Arrow on Right */}
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    {/* Left: Brand Logo + PROMO pill + Duration */}
+                    {/* Left: Brand Logo + PROMO / Feature pill + Duration */}
                     <div className="flex items-center gap-2">
                       <div
                         className="cursor-pointer"
@@ -281,12 +281,18 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                         <BrandLogo brand={product.brand} size="md" />
                       </div>
 
-                      <span className="border border-neutral-300 bg-white text-neutral-800 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider font-space">
-                        PROMO
-                      </span>
+                      {product.categoryBadgeText ? (
+                        <span className="border border-neutral-800 bg-[#18191B] text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider font-space">
+                          {product.categoryBadgeText}
+                        </span>
+                      ) : (
+                        <span className="border border-neutral-300 bg-white text-neutral-800 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider font-space">
+                          PROMO
+                        </span>
+                      )}
 
                       {product.durationBadge && (
-                        <span className="border border-neutral-200 bg-neutral-50 text-neutral-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase font-space">
+                        <span className="border border-neutral-200 bg-neutral-50 text-neutral-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase font-space">
                           {product.durationBadge}
                         </span>
                       )}
@@ -354,7 +360,10 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                       {isSoldOut ? (
                         <span className="font-bold text-rose-600">Stok Habis</span>
                       ) : (
-                        <span className="font-bold text-emerald-600">Ready Stock</span>
+                        <span className="font-bold text-emerald-600 flex items-center gap-1.5">
+                          <span>Ready Stock</span>
+                          <span className="text-neutral-400 font-normal">· Sisa {product.availableStock ?? 5}</span>
+                        </span>
                       )}
                     </div>
 

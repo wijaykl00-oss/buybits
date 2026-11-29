@@ -346,11 +346,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     case 'higgsfield':
       return (
         <div
-          className={`${sizeClasses} bg-[#18181b] border border-neutral-700 flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+          className={`${sizeClasses} bg-[#111113] rounded-xl flex items-center justify-center shadow-xs flex-shrink-0 p-1.5 ${className}`}
         >
-          <span className="text-white font-black text-xs tracking-tight">
-            HF
-          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full text-white">
+            <path d="M4 14c2-4 4-6 7-6s5 5 7 5c2 0 3-1 3-3" />
+            <path d="M4 17c3 0 5-3 8-3s4 4 8 2" />
+          </svg>
         </div>
       );
 
