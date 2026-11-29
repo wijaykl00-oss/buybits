@@ -15,7 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { Order } from '../types';
-import { formatIdr } from '../data/products';
+import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
 import { lookupOrder } from '../services/orderService';
 import { useLanguage } from '../context/LanguageContext';
 import { ModalPortal } from './ModalPortal';
@@ -232,9 +232,19 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                   <span className="text-[10px] font-black text-neutral-500 block uppercase font-space">
                     {t('order_lookup.total_paid')}
                   </span>
-                  <span className="font-black text-[#DC2626] font-mono">
-                    {formatIdr(searchedOrder.finalTotalIdr)}
+                  <span className="font-black text-[#DC2626] font-mono block">
+                    {formatPriceByLanguage(searchedOrder.finalTotalIdr, language)}
                   </span>
+                  {language !== 'id' && (
+                    <span className="text-[10px] text-neutral-500 font-bold font-mono block">
+                      = {formatIdr(searchedOrder.finalTotalIdr)}
+                    </span>
+                  )}
+                  {searchedOrder.uniqueCode > 0 && (
+                    <span className="text-[9px] text-amber-800 font-bold block font-space">
+                      (kode unik: {searchedOrder.uniqueCode})
+                    </span>
+                  )}
                 </div>
               </div>
 

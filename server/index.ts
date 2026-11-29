@@ -201,9 +201,13 @@ app.post('/api/orders/checkout', async (req, res) => {
 
     const currentRate = getExchangeRate();
     const baseTotalIdr = Math.round(calculatedTotalUsd * currentRate);
-    // Unique 3-digit verification code
-    const uniqueCode = Math.floor(100 + Math.random() * 899);
-    const finalTotalIdr = baseTotalIdr + uniqueCode;
+    // Unique 3-digit verification code at the end of transaction price (e.g. 17.872)
+    const uniqueCode =
+      req.body.uniqueCode && req.body.uniqueCode >= 100 && req.body.uniqueCode <= 999
+        ? req.body.uniqueCode
+        : Math.floor(100 + Math.random() * 900);
+    const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
+    const finalTotalIdr = baseThousands + uniqueCode;
 
     const timestamp = Date.now();
     const orderId = `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;

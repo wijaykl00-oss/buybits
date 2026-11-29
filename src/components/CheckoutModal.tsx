@@ -71,6 +71,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
+  // 3-digit unique code for automated verification (e.g. 872 -> 17.872)
+  const [uniqueCode, setUniqueCode] = useState<number>(() => Math.floor(100 + Math.random() * 900));
+
   // Active Order Details
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [qrisPayload, setQrisPayload] = useState<string>('');
@@ -101,6 +104,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setProofFileName('');
       setSenderAccountName(customerName || currentUser?.name || '');
       setProofError(null);
+      setUniqueCode(Math.floor(100 + Math.random() * 900));
     }
   }, [isOpen, items]);
 
@@ -151,7 +155,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     (sum, item) => sum + ((item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd)) * item.quantity),
     0
   );
-  const totalUsd = convertIdrToUsd(baseTotalIdr);
+  // Guarantee the last 3 digits strictly match uniqueCode (e.g. 17.872)
+  const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
+  const previewFinalTotalIdr = baseThousands + uniqueCode;
+  const totalUsd = convertIdrToUsd(previewFinalTotalIdr);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -175,12 +182,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setCheckoutError(null);
 
     try {
-      // Create fresh Checkout Order with Dynamic QRIS calculation for these specific items
+      // Create fresh Checkout Order with Dynamic QRIS calculation for these specific items with unique code
       const result = createCheckoutOrder({
         customerName: customerName.trim() || 'Pelanggan Buybits',
         customerEmail: customerEmail.trim().toLowerCase(),
         customerWhatsApp: customerWhatsApp.trim(),
         items,
+        uniqueCode,
       });
 
       setActiveOrder(result.order);
@@ -468,13 +476,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                   <span className="font-black text-[#090D16]">{formatPriceByLanguage(baseTotalIdr, language)}</span>
                 </div>
+
+                <div className="flex justify-between items-center text-neutral-600 font-bold">
+                  <span className="flex items-center gap-1.5">
+                    <span>
+                      {pick({
+                        id: 'Kode Unik (3 Angka Belakang):',
+                        en: 'Unique Code (Last 3 Digits):',
+                        zh: '3位末尾唯一识别码:',
+                        ms: 'Kod Unik (3 Angka Akhir):',
+                      })}
+                    </span>
+                    <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-600 px-1.5 py-0.5 rounded font-mono font-bold">
+                      +{uniqueCode}
+                    </span>
+                  </span>
+                  <span className="font-black text-amber-900 font-mono">
+                    +{formatPriceByLanguage(uniqueCode, language)}
+                  </span>
+                </div>
+
                 <div className="flex justify-between text-neutral-600 font-bold">
                   <span>
                     {pick({
-                      id: 'Kurs Dollar Hari Ini ($1):',
-                      en: 'Exchange Rate Today ($1):',
-                      zh: '汇率折算 (1 CNY ≈):',
-                      ms: 'Kadar Tukaran (1 MYR ≈):',
+                      id: 'Kurs Hari Ini:',
+                      en: 'Exchange Rate Today:',
+                      zh: '今日折算汇率:',
+                      ms: 'Kadar Tukaran Semasa:',
                     })}
                   </span>
                   <span className="font-black text-[#090D16]">
@@ -482,20 +510,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ? `¥1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_CNY || 6.67)))}`
                       : language === 'ms'
                       ? `RM 1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_MYR || 4.12)))}`
+                      : language === 'en'
+                      ? `$1 ≈ ${formatIdr(currentExchangeRate)}`
                       : formatIdr(currentExchangeRate)}
                   </span>
                 </div>
-                <div className="flex justify-between text-neutral-600 font-bold">
-                  <span>
-                    {pick({
-                      id: 'Konversi ke Rupiah:',
-                      en: 'Converted to IDR:',
-                      zh: '折合印尼盾 (IDR):',
-                      ms: 'Tukaran ke Rupiah:',
-                    })}
-                  </span>
-                  <span className="font-black text-[#090D16]">{formatIdr(baseTotalIdr)}</span>
-                </div>
+
+                {language !== 'id' && (
+                  <div className="flex justify-between text-neutral-600 font-bold">
+                    <span>
+                      {pick({
+                        id: 'Total dalam Rupiah (QRIS):',
+                        en: 'Total in IDR (for QRIS):',
+                        zh: '折合印尼盾 (QRIS扫码):',
+                        ms: 'Jumlah dalam Rupiah (QRIS):',
+                      })}
+                    </span>
+                    <span className="font-black text-[#090D16] font-mono">{formatIdr(previewFinalTotalIdr)}</span>
+                  </div>
+                )}
+
                 <div className="flex justify-between items-baseline text-[#090D16] font-black pt-2 border-t-2 border-[#090D16]">
                   <div>
                     <span className="text-sm font-black block font-space">
@@ -506,22 +540,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         ms: 'Jumlah Bayaran:',
                       })}
                     </span>
-                    <span className="text-[10px] text-emerald-700 font-bold block font-space">
+                    <span className="text-[10px] text-amber-800 font-bold block font-space">
                       {pick({
-                        id: '✓ Sesuai total barang (tanpa biaya tambahan)',
-                        en: '✓ Exactly matches total items (no extra fee)',
-                        zh: '✓ 与商品总额完全一致（无额外加收）',
-                        ms: '✓ Tepat mengikut jumlah barang (tanpa caj tambahan)',
+                        id: `✓ Termasuk 3 angka unik: +${uniqueCode}`,
+                        en: `✓ Includes 3-digit code: +${uniqueCode}`,
+                        zh: `✓ 包含末尾3位识别码：+${uniqueCode}`,
+                        ms: `✓ Termasuk 3 angka unik: +${uniqueCode}`,
                       })}
                     </span>
                   </div>
                   <div className="text-right">
                     <span className="text-base sm:text-lg text-[#DC2626] font-black font-space font-mono block">
-                      {formatPriceByLanguage(baseTotalIdr, language)}
+                      {formatPriceByLanguage(previewFinalTotalIdr, language)}
                     </span>
                     {language !== 'id' && (
                       <span className="text-[11px] text-neutral-500 font-bold font-mono block">
-                        = {formatIdr(baseTotalIdr)}
+                        = {formatIdr(previewFinalTotalIdr)}
                       </span>
                     )}
                   </div>
@@ -663,23 +697,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </button>
                 </div>
                 {language !== 'id' && (
-                  <span className="text-xs font-black text-[#090D16] block mt-1 font-space">
-                    ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
-                  </span>
+                  <div className="mt-1 flex items-center justify-center gap-1.5">
+                    <span className="text-xs font-black text-[#090D16] font-space font-mono">
+                      ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+                    </span>
+                    <span className="text-[10px] text-neutral-500 font-bold">
+                      ({language === 'zh' ? '已折算人民币 ¥' : language === 'ms' ? 'Kadar Ringgit RM' : 'USD Equivalent $'})
+                    </span>
+                  </div>
                 )}
                 <span className="text-[10px] text-amber-900 font-bold block mt-1 font-space">
                   {pick({
                     id: `⚠️ Masukkan nominal pas sebesar `,
                     en: `⚠️ Please enter the exact amount of `,
-                    zh: `⚠️ 扫描 QRIS 时请输入准确金额 `,
-                    ms: `⚠️ Masukkan jumlah tepat sebanyak `,
+                    zh: `⚠️ 扫描支付时请输入准确金额 `,
+                    ms: `⚠️ Sila masukkan jumlah tepat sebanyak `,
                   })}
                   <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b>
                   {pick({
-                    id: ` saat scan QRIS (pas sesuai total barang, tanpa biaya tambahan).`,
-                    en: ` when scanning QRIS (exact items total, no extra fee).`,
-                    zh: `（与商品总额完全一致，无任何额外附加费用）。`,
-                    ms: ` semasa imbas QRIS (tepat mengikut jumlah barang, tanpa caj tambahan).`,
+                    id: ` saat scan QRIS (termasuk 3 angka unik: ${activeOrder?.uniqueCode || ''} untuk verifikasi otomatis).`,
+                    en: ` when scanning QRIS (including 3-digit unique code: ${activeOrder?.uniqueCode || ''} for instant verification).`,
+                    zh: `（包含末尾3位识别码：${activeOrder?.uniqueCode || ''}，用于系统自动核验到账）。`,
+                    ms: ` semasa imbas QRIS (termasuk 3 angka unik: ${activeOrder?.uniqueCode || ''} untuk pengesahan pantas).`,
                   })}
                 </span>
               </div>

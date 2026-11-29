@@ -118,10 +118,12 @@ async function runMultiCurrencyTests() {
   }
   assert(discrepancies === 0, 'All products have 100% synchronized prices across all language views');
 
-  // 6. Checkout Price Exact Match (Zero Additions / No Unique Code)
-  console.log('\n--- 6. Checkout Price Exact Match (Zero Additions) ---');
+  // 6. Transaction 3-Digit Unique Code & Multi-Currency Adjustment
+  console.log('\n--- 6. Transaction 3-Digit Unique Code & Multi-Currency Adjustment ---');
   const { createCheckoutOrder } = await import('../src/services/orderService.js');
   const sampleProduct = FLASH_SALE_PRODUCTS.find((p) => p.id === 'gemini-ultra-6m-flash')!;
+  
+  // Test case 1: Explicit 3-digit unique code (e.g. 872)
   const orderRes = createCheckoutOrder({
     customerName: 'Test Buyer',
     customerEmail: 'test@buyer.com',
@@ -134,11 +136,46 @@ async function runMultiCurrencyTests() {
         finalPriceIdr: 250000,
       },
     ],
+    uniqueCode: 872,
   });
 
-  assert(orderRes.finalTotalIdr === 250000, `Checkout final total matches EXACT items total without additions (Expected: 250000, Got: ${orderRes.finalTotalIdr})`);
-  assert(orderRes.order.finalTotalIdr === 250000, `Order record final total is exactly 250000`);
-  assert(orderRes.order.uniqueCode === 0, `Unique code is 0 (no extra fees added)`);
+  assert(orderRes.finalTotalIdr === 250872, `Checkout final total has 3 unique digits at the end (Expected: 250872, Got: ${orderRes.finalTotalIdr})`);
+  assert(orderRes.order.finalTotalIdr === 250872, `Order record final total is exactly 250872`);
+  assert(orderRes.order.uniqueCode === 872, `Unique code is 872`);
+  assert(orderRes.order.finalTotalIdr % 1000 === 872, `Last 3 digits strictly match uniqueCode 872`);
+
+  // Test case 2: Example from user (17.872)
+  const test17k = 17000;
+  const unique872 = 872;
+  const total17k = Math.floor(test17k / 1000) * 1000 + unique872;
+  assert(total17k === 17872, `17000 + 872 results in exact 17872 as requested by user`);
+  assert(formatIdr(total17k) === 'Rp 17.872', `IDR format displays "Rp 17.872"`);
+
+  // Test case 3: Multi-currency adjustment for 17.872
+  const usd17k = formatPriceByLanguage(total17k, 'en');
+  const cny17k = formatPriceByLanguage(total17k, 'zh');
+  const myr17k = formatPriceByLanguage(total17k, 'ms');
+  assert(usd17k.startsWith('$'), `USD format adjusts properly (${usd17k})`);
+  assert(cny17k.startsWith('¥'), `CNY Yuan format adjusts properly (${cny17k})`);
+  assert(myr17k.startsWith('RM'), `MYR Ringgit format adjusts properly (${myr17k})`);
+
+  // Test case 4: Auto-generation of 3-digit code when not supplied
+  const autoOrder = createCheckoutOrder({
+    customerName: 'Auto Code Buyer',
+    customerEmail: 'auto@buyer.com',
+    items: [
+      {
+        product: sampleProduct,
+        quantity: 1,
+        isFlashSale: true,
+        finalPriceUsd: 15.06,
+        finalPriceIdr: 250000,
+      },
+    ],
+  });
+  assert(autoOrder.order.uniqueCode >= 100 && autoOrder.order.uniqueCode <= 999, `Auto-generated unique code is 3 digits (Got: ${autoOrder.order.uniqueCode})`);
+  assert(autoOrder.finalTotalIdr === 250000 + autoOrder.order.uniqueCode, `Final total equals base 250000 + auto unique code`);
+  assert(autoOrder.finalTotalIdr % 1000 === autoOrder.order.uniqueCode, `Last 3 digits of final total strictly match auto unique code`);
 
   console.log('\n======================================================');
   console.log(`HASIL: ${passed} PASSED, ${failed} FAILED`);

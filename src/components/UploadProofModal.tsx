@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Order } from '../types';
-import { formatIdr } from '../data/products';
+import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
 import { lookupOrder, submitPaymentProof } from '../services/orderService';
 import { ModalPortal } from './ModalPortal';
 import { useLanguage } from '../context/LanguageContext';
@@ -380,7 +380,21 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                     ms: 'Jumlah:',
                   })}
                 </span>
-                <span className="font-black text-emerald-700 font-mono">{formatIdr(activeOrder?.finalTotalIdr || 0)}</span>
+                <div className="text-right">
+                  <span className="font-black text-emerald-700 font-mono block">
+                    {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+                  </span>
+                  {language !== 'id' && (
+                    <span className="text-[10px] text-neutral-500 font-bold font-mono block">
+                      = {formatIdr(activeOrder?.finalTotalIdr || 0)}
+                    </span>
+                  )}
+                  {activeOrder?.uniqueCode ? (
+                    <span className="text-[9px] text-amber-800 font-bold block font-space">
+                      (kode unik: {activeOrder.uniqueCode})
+                    </span>
+                  ) : null}
+                </div>
               </div>
             </div>
 

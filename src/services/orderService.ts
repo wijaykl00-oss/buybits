@@ -29,8 +29,9 @@ export function createCheckoutOrder(params: {
   customerEmail: string;
   customerWhatsApp?: string;
   items: CartItem[];
+  uniqueCode?: number;
 }): { order: Order; qrisPayload: string; finalTotalIdr: number } {
-  const { customerName, customerEmail, customerWhatsApp, items } = params;
+  const { customerName, customerEmail, customerWhatsApp, items, uniqueCode: customUniqueCode } = params;
 
   // Calculate prices strictly from catalog with IDR as single source of truth
   const cycle = getFlashSaleCycleInfo();
@@ -55,10 +56,16 @@ export function createCheckoutOrder(params: {
   }
 
   const currentRate = getActiveExchangeRate();
-  const calculatedTotalUsd = convertIdrToUsd(baseTotalIdr);
-  // Zero additional fee or random code: checkout total matches exact products total
-  const uniqueCode = 0;
-  const finalTotalIdr = baseTotalIdr;
+
+  // 3-digit unique code at the end of transaction price (e.g. 17.872)
+  const uniqueCode =
+    customUniqueCode && customUniqueCode >= 100 && customUniqueCode <= 999
+      ? customUniqueCode
+      : Math.floor(100 + Math.random() * 900);
+
+  const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
+  const finalTotalIdr = baseThousands + uniqueCode;
+  const calculatedTotalUsd = convertIdrToUsd(finalTotalIdr);
 
   const timestamp = Date.now();
   const orderId = `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
@@ -110,6 +117,7 @@ export function createCheckoutOrder(params: {
       customerEmail,
       customerWhatsApp,
       items: validatedItems,
+      uniqueCode,
     }),
   }).catch(() => {});
 
