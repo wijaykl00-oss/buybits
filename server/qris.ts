@@ -1,7 +1,25 @@
 /**
- * EMVCo Standard Indonesian Dynamic QRIS Generator & Parser
- * Complies with Bank Indonesia (BI) & ASPI QRIS Specifications.
+ * EMVCo Dynamic QRIS Reconstruction Engine (Server-side)
+ * 
+ * Reconstructs authentic Indonesian Dynamic QRIS with exact order nominal (Tag 54)
+ * based on the registered merchant QRIS payload from public/foto/qris.png:
+ * Merchant: Toko Kelontong
+ * NMID: ID1025428862870
+ * Acquirer: COM.GO-JEK.WWW (PT Dompet Anak Bangsa)
  */
+
+export const MERCHANT_STATIC_QRIS =
+  '00020101021126610014COM.GO-JEK.WWW01189360091433118405080210G3118405080303UMI51440014ID.CO.QRIS.WWW0215ID10254288628700303UMI5204581253033605802ID5914Toko Kelontong6015JAKARTA SELATAN61051243062070703A016304EA89';
+
+export const MERCHANT_INFO = {
+  name: 'Toko Kelontong',
+  city: 'JAKARTA SELATAN',
+  postalCode: '12430',
+  nmid: 'ID1025428862870',
+  acquirer: 'COM.GO-JEK.WWW',
+  mcc: '5812',
+  currency: '360',
+};
 
 /**
  * Calculates the CRC16-CCITT checksum for EMVCo QR code string.
@@ -30,71 +48,94 @@ export function formatTLV(tag: string, value: string): string {
   return `${tag}${length}${value}`;
 }
 
+/**
+ * Parses an EMVCo TLV string into a key-value Map
+ */
+export function parseTLV(str: string): Map<string, string> {
+  const map = new Map<string, string>();
+  let i = 0;
+  while (i < str.length) {
+    const tag = str.substr(i, 2);
+    const lenStr = str.substr(i + 2, 2);
+    const len = parseInt(lenStr, 10);
+    if (isNaN(len) || i + 4 + len > str.length) break;
+    const val = str.substr(i + 4, len);
+    map.set(tag, val);
+    i += 4 + len;
+  }
+  return map;
+}
+
 export interface DynamicQrisOptions {
+  amount: number;
+  orderId?: string;
   merchantName?: string;
   merchantCity?: string;
   merchantNmid?: string;
   postalCode?: string;
-  amount: number;
-  orderId?: string;
+  baseStaticQris?: string;
 }
 
 /**
  * Generates an official Indonesian Dynamic QRIS string with the exact transaction amount
+ * using authentic merchant payload reconstruction.
  */
 export function generateDynamicQRIS(options: DynamicQrisOptions): string {
-  const {
-    merchantName = 'BUYBITS ID OFFICIAL',
-    merchantCity = 'JAKARTA',
-    merchantNmid = 'ID1024889201992',
-    postalCode = '12950',
-    amount,
-    orderId,
-  } = options;
+  const { amount, orderId, baseStaticQris = MERCHANT_STATIC_QRIS } = options;
 
-  // Format amount as integer without decimals for IDR
+  if (!amount || amount <= 0) {
+    throw new Error('Nominal transaksi harus lebih besar dari 0');
+  }
+
+  // Strip Tag 63 (CRC) if present
+  let clean = baseStaticQris.trim();
+  const crcIdx = clean.lastIndexOf('6304');
+  if (crcIdx !== -1) {
+    clean = clean.substring(0, crcIdx);
+  }
+
+  const tlv = parseTLV(clean);
+
+  // 1. Point of Initiation Method: 11 (Static) -> 12 (Dynamic)
+  tlv.set('01', '12');
+
+  // 2. Exact transaction amount in Tag 54
   const formattedAmount = Math.round(amount).toString();
+  tlv.set('54', formattedAmount);
 
-  // Tag 26: Merchant Account Information (Indonesian QRIS Standard)
-  // Sub-tag 00: Globally Unique Identifier ("ID.CO.QRIS.WWW")
-  // Sub-tag 01: Merchant ID / NMID
-  // Sub-tag 02: Merchant Criteria (e.g. "UME" - Usaha Mikro)
-  const tag26Value =
-    formatTLV('00', 'ID.CO.QRIS.WWW') +
-    formatTLV('01', merchantNmid) +
-    formatTLV('02', 'UME');
-
-  // Tag 51: National Central Switch / Merchant Acquirer (GPN)
-  const tag51Value =
-    formatTLV('00', 'ID.GPN.WWW') +
-    formatTLV('01', '936000102488920199') +
-    formatTLV('02', '01');
-
-  // Tag 62: Additional Data Field (Order ID / Reference Label)
-  let tag62 = '';
+  // 3. Additional Data Field (Tag 62) with Order ID
   if (orderId) {
-    const tag62Value = formatTLV('01', orderId.slice(0, 25)) + formatTLV('07', 'AIS');
-    tag62 = formatTLV('62', tag62Value);
+    const existingTag62 = tlv.get('62') || '';
+    let terminalSubtag = '';
+    const tMatch = existingTag62.match(/07\d{2}[A-Za-z0-9_-]+/);
+    if (tMatch) {
+      terminalSubtag = tMatch[0];
+    } else {
+      terminalSubtag = formatTLV('07', 'A01');
+    }
+
+    const cleanOrderId = orderId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 25);
+    const orderSubtag = formatTLV('01', cleanOrderId);
+    tlv.set('62', orderSubtag + terminalSubtag);
   }
 
-  // Assemble EMVCo payload without CRC
+  // 4. Assemble EMVCo MPM tags in strictly ordered sequence
+  const standardOrder = ['00', '01', '26', '51', '52', '53', '54', '58', '59', '60', '61', '62'];
   let payload = '';
-  payload += formatTLV('00', '01'); // Payload Format Indicator
-  payload += formatTLV('01', '12'); // Point of Initiation Method: 12 = Dynamic QR
-  payload += formatTLV('26', tag26Value); // Merchant Info 1
-  payload += formatTLV('51', tag51Value); // Merchant Info 2
-  payload += formatTLV('52', '5734'); // Merchant Category Code (Computer Software / Digital Goods)
-  payload += formatTLV('53', '360'); // Transaction Currency: 360 = IDR
-  payload += formatTLV('54', formattedAmount); // Transaction Amount
-  payload += formatTLV('58', 'ID'); // Country Code
-  payload += formatTLV('59', merchantName.slice(0, 25)); // Merchant Name
-  payload += formatTLV('60', merchantCity.slice(0, 15)); // Merchant City
-  payload += formatTLV('61', postalCode.slice(0, 10)); // Postal Code
-  if (tag62) {
-    payload += tag62; // Additional Data
+
+  for (const tag of standardOrder) {
+    if (tlv.has(tag)) {
+      payload += formatTLV(tag, tlv.get(tag)!);
+    }
   }
 
-  // Tag 63: CRC16 Checksum Tag (Tag 63, length 04)
+  for (const [tag, val] of tlv.entries()) {
+    if (!standardOrder.includes(tag) && tag !== '63') {
+      payload += formatTLV(tag, val);
+    }
+  }
+
+  // 5. Append Tag 63 with CRC16-CCITT
   const payloadWithCrcTag = payload + '6304';
   const checksum = calculateCRC16(payloadWithCrcTag);
 
@@ -102,48 +143,88 @@ export function generateDynamicQRIS(options: DynamicQrisOptions): string {
 }
 
 /**
- * Converts an existing static QRIS string into a dynamic QRIS string with custom amount
+ * Backward-compatible alias for converting static QRIS to dynamic QRIS
  */
 export function convertStaticToDynamicQris(staticQris: string, amount: number, orderId?: string): string {
-  if (!staticQris || staticQris.length < 20) {
-    return generateDynamicQRIS({ amount, orderId });
+  return generateDynamicQRIS({
+    amount,
+    orderId,
+    baseStaticQris: staticQris || MERCHANT_STATIC_QRIS,
+  });
+}
+
+/**
+ * Decodes and validates any EMVCo QRIS string
+ */
+export function decodeAndValidateQRIS(qrisString: string): {
+  isValid: boolean;
+  crcMatch: boolean;
+  pointOfInitiation: 'STATIC' | 'DYNAMIC' | 'UNKNOWN';
+  amount?: number;
+  orderId?: string;
+  merchantName?: string;
+  merchantCity?: string;
+  nmid?: string;
+  expectedCrc: string;
+  actualCrc: string;
+} {
+  const clean = qrisString.trim();
+  const crcIdx = clean.lastIndexOf('6304');
+
+  if (crcIdx === -1 || clean.length < crcIdx + 8) {
+    return {
+      isValid: false,
+      crcMatch: false,
+      pointOfInitiation: 'UNKNOWN',
+      expectedCrc: '',
+      actualCrc: '',
+    };
   }
 
-  // If already ends with checksum, strip the tag 63
-  let cleanQris = staticQris.trim();
-  const crcIndex = cleanQris.lastIndexOf('6304');
-  if (crcIndex !== -1) {
-    cleanQris = cleanQris.substring(0, crcIndex);
+  const payloadToCrcTag = clean.substring(0, crcIdx + 4);
+  const actualCrc = clean.substring(crcIdx + 4, crcIdx + 8).toUpperCase();
+  const expectedCrc = calculateCRC16(payloadToCrcTag);
+  const crcMatch = actualCrc === expectedCrc;
+
+  const tlv = parseTLV(clean);
+  const poiCode = tlv.get('01');
+  const pointOfInitiation = poiCode === '12' ? 'DYNAMIC' : poiCode === '11' ? 'STATIC' : 'UNKNOWN';
+
+  const amountStr = tlv.get('54');
+  const amount = amountStr ? parseInt(amountStr, 10) : undefined;
+
+  let orderId: string | undefined;
+  const tag62 = tlv.get('62');
+  if (tag62) {
+    const oMatch = tag62.match(/01(\d{2})([A-Za-z0-9_-]+)/);
+    if (oMatch) {
+      const len = parseInt(oMatch[1], 10);
+      orderId = oMatch[2].slice(0, len);
+    }
   }
 
-  // Replace Point of Initiation Method: 010211 -> 010212 (Dynamic)
-  if (cleanQris.includes('010211')) {
-    cleanQris = cleanQris.replace('010211', '010212');
-  } else if (!cleanQris.includes('010212')) {
-    cleanQris = '000201010212' + cleanQris.replace(/^000201/, '');
+  let nmid: string | undefined;
+  const tag51 = tlv.get('51');
+  if (tag51) {
+    const subIdx = tag51.indexOf('02');
+    if (subIdx !== -1) {
+      const len = parseInt(tag51.substr(subIdx + 2, 2), 10);
+      if (!isNaN(len)) {
+        nmid = tag51.substr(subIdx + 4, len);
+      }
+    }
   }
 
-  // Remove existing Tag 54 if present
-  const tag54Regex = /54\d{2}\d+/;
-  cleanQris = cleanQris.replace(tag54Regex, '');
-
-  // Add Tag 54 with amount before Tag 58
-  const formattedAmount = Math.round(amount).toString();
-  const tag54 = formatTLV('54', formattedAmount);
-
-  const tag58Index = cleanQris.indexOf('5802ID');
-  if (tag58Index !== -1) {
-    cleanQris = cleanQris.slice(0, tag58Index) + tag54 + cleanQris.slice(tag58Index);
-  } else {
-    cleanQris += tag54;
-  }
-
-  // Append Tag 62 if orderId provided and not present
-  if (orderId && !cleanQris.includes('62')) {
-    cleanQris += formatTLV('62', formatTLV('01', orderId.slice(0, 25)));
-  }
-
-  const payloadWithCrcTag = cleanQris + '6304';
-  const checksum = calculateCRC16(payloadWithCrcTag);
-  return payloadWithCrcTag + checksum;
+  return {
+    isValid: crcMatch && tlv.has('00') && tlv.has('01') && tlv.has('51'),
+    crcMatch,
+    pointOfInitiation,
+    amount,
+    orderId,
+    merchantName: tlv.get('59'),
+    merchantCity: tlv.get('60'),
+    nmid,
+    expectedCrc,
+    actualCrc,
+  };
 }

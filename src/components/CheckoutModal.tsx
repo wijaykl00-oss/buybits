@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   X,
   ShieldCheck,
@@ -132,6 +133,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // Active Order Details
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [qrisPayload, setQrisPayload] = useState<string>('');
+  const [showStaticFallback, setShowStaticFallback] = useState(false);
   const [copiedAmount, setCopiedAmount] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [timeLeft, setTimeLeft] = useState(900); // 15 minutes in seconds
@@ -851,20 +853,65 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </h4>
               </div>
 
-              {/* Scannable Official QRIS Image with Alipay Indicator */}
+              {/* Scannable Dynamic QRIS Container */}
               <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[260px] sm:max-w-[280px] w-full flex flex-col items-center">
-                <div className="w-full flex items-center justify-between pb-1 mb-1 border-b border-neutral-200 text-[9px] font-black font-space">
+                <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
                   <span className="text-[#1677FF]">ALIPAY+ SUPPORTED</span>
-                  <span className="text-[#DC2626]">GPN QRIS</span>
+                  <span className="text-[#DC2626]">
+                    {showStaticFallback ? 'GPN QRIS STATIS' : 'DYNAMIC QRIS'}
+                  </span>
                 </div>
-                <img
-                  src="/foto/qris.png"
-                  alt="QRIS Pembayaran Buybits Official"
-                  className="w-full h-auto object-contain rounded-lg"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/qris.png';
-                  }}
-                />
+
+                {!showStaticFallback && qrisPayload ? (
+                  <div className="w-full flex flex-col items-center p-2 bg-white rounded-lg">
+                    <QRCodeSVG
+                      value={qrisPayload}
+                      size={230}
+                      level="M"
+                      includeMargin={false}
+                      className="w-full h-auto max-w-[220px] aspect-square rounded-md"
+                    />
+                    <div className="mt-2 flex items-center gap-1 text-[9px] font-black text-[#DC2626] font-space bg-red-50 px-2.5 py-0.5 rounded border border-red-200 shadow-xs">
+                      <Zap className="w-3 h-3 fill-current" />
+                      <span>NOMINAL OTOMATIS TERTANAM</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full flex flex-col items-center">
+                    <img
+                      src="/foto/qris.png"
+                      alt="QRIS Pembayaran Buybits Official"
+                      className="w-full h-auto object-contain rounded-lg"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/qris.png';
+                      }}
+                    />
+                    <div className="mt-1.5 text-[9px] font-bold text-neutral-500 font-space">
+                      Mode QRIS Statis Cadangan
+                    </div>
+                  </div>
+                )}
+
+                {/* Fallback Switcher Button */}
+                <button
+                  type="button"
+                  onClick={() => setShowStaticFallback((prev) => !prev)}
+                  className="mt-2 text-[10px] text-neutral-500 hover:text-[#DC2626] underline font-bold font-space cursor-pointer transition-colors"
+                >
+                  {showStaticFallback
+                    ? pick({
+                        id: '« Kembali ke Dynamic QRIS (Nominal Otomatis)',
+                        en: '« Switch to Dynamic QRIS (Auto Nominal)',
+                        zh: '« 返回动态二维码 (自动金额)',
+                        ms: '« Kembali ke Dynamic QRIS (Nominal Automatik)',
+                      })
+                    : pick({
+                        id: 'Kendala scan? Klik untuk QRIS Statis',
+                        en: 'Scan issue? Switch to Static QRIS',
+                        zh: '扫码遇到问题？点击切换为静态二维码',
+                        ms: 'Masalah imbas? Klik untuk QRIS Statik',
+                      })}
+                </button>
               </div>
 
               {/* Exact Amount To Pay with Copy Button */}
@@ -909,21 +956,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                   </div>
                 )}
-                <span className="text-[10px] text-amber-900 font-bold block mt-1 font-space">
-                  {pick({
-                    id: `⚠️ Masukkan nominal pas sebesar `,
-                    en: `⚠️ Please enter the exact amount of `,
-                    zh: `⚠️ 扫描支付时请输入准确金额 `,
-                    ms: `⚠️ Sila masukkan jumlah tepat sebanyak `,
-                  })}
-                  <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b>
-                  {pick({
-                    id: ` saat scan QRIS (termasuk biaya layanan: ${activeOrder?.uniqueCode || ''} untuk verifikasi otomatis).`,
-                    en: ` when scanning QRIS (including service fee: ${activeOrder?.uniqueCode || ''} for instant verification).`,
-                    zh: `（包含服务费：${activeOrder?.uniqueCode || ''}，用于系统自动核验到账）。`,
-                    ms: ` semasa imbas QRIS (termasuk caj perkhidmatan: ${activeOrder?.uniqueCode || ''} untuk pengesahan pantas).`,
-                  })}
-                </span>
+                <div className="mt-2 text-left sm:text-center">
+                  <span className="text-[10px] text-emerald-900 bg-emerald-50 border border-emerald-300 px-2.5 py-1 rounded-md font-bold inline-block font-space">
+                    {pick({
+                      id: `✅ Nominal Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} tertanam otomatis di Dynamic QRIS (termasuk biaya layanan ${activeOrder?.uniqueCode || ''}).`,
+                      en: `✅ Amount of Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} is embedded in Dynamic QRIS (including service fee ${activeOrder?.uniqueCode || ''}).`,
+                      zh: `✅ 金额 Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} 已自动植入动态 QRIS（包含服务费 ${activeOrder?.uniqueCode || ''}）。`,
+                      ms: `✅ Jumlah Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} tertanam automatik dalam Dynamic QRIS (termasuk caj ${activeOrder?.uniqueCode || ''}).`,
+                    })}
+                  </span>
+                </div>
               </div>
             </div>
 
