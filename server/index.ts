@@ -1,8 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
 import crypto from 'crypto';
 import { db, dbMutex } from './db.js';
 import { generateDynamicQRIS } from './qris.js';
 import { validateStockForCheckout, fulfillOrderAtomically } from './inventory.js';
+import { validateAndStorePaymentProof } from './proofValidator.js';
 import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
 import { Order, CartItem, OrderStatus, InventoryItem } from '../src/types.js';
 import { initExchangeRateSystem, getExchangeRate, getExchangeRateDetails } from './exchangeRate.js';
@@ -210,8 +212,23 @@ app.post('/api/orders/checkout', async (req, res) => {
     const finalTotalIdr = baseThousands + uniqueCode;
 
     const timestamp = Date.now();
-    const orderId = `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
-    const orderNumber = `AIS-${timestamp.toString().slice(-6)}`;
+    const requestedOrderId =
+      typeof req.body.orderId === 'string' && /^ord-[a-zA-Z0-9-]+$/.test(req.body.orderId)
+        ? req.body.orderId
+        : null;
+    const requestedOrderNumber =
+      typeof req.body.orderNumber === 'string' && /^AIS-[a-zA-Z0-9-]+$/.test(req.body.orderNumber)
+        ? req.body.orderNumber
+        : null;
+
+    const orderId =
+      requestedOrderId && !db.getOrderById(requestedOrderId)
+        ? requestedOrderId
+        : `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
+    const orderNumber =
+      requestedOrderNumber && !db.getOrderById(requestedOrderNumber)
+        ? requestedOrderNumber
+        : `AIS-${timestamp.toString().slice(-6)}`;
 
     // Expiration: 15 minutes from now
     const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
@@ -298,20 +315,37 @@ app.get('/api/orders/:id', (req, res) => {
 });
 
 // ==========================================
-// 3b. POST /api/orders/:id/payment-proof - Upload Payment Proof
+// 3b. POST /api/orders/:id/payment-proof - Upload & Validate Payment Proof
 // ==========================================
 app.post('/api/orders/:id/payment-proof', async (req, res) => {
+  const release = await dbMutex.acquire();
   try {
     const { id } = req.params;
     const { paymentProof } = req.body;
 
     const order = db.getOrderById(id);
     if (!order) {
-      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
+      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
     }
 
     if (!paymentProof || !paymentProof.imageUrl) {
-      return res.status(400).json({ success: false, error: 'Bukti pembayaran (gambar) wajib diunggah' });
+      return res.status(400).json({ success: false, error: 'Bukti pembayaran (gambar) wajib diunggah.' });
+    }
+
+    // Run full backend validation (MIME, <= 5MB, magic bytes, anti-reuse hash, AI Vision receipt check)
+    const outcome = await validateAndStorePaymentProof({
+      orderId: order.id,
+      expectedAmountIdr: order.finalTotalIdr,
+      imageDataUrl: paymentProof.imageUrl,
+      findDuplicateOrderByHash: (hash, currentOrderId) => db.findOrderByProofHash(hash, currentOrderId),
+    });
+
+    if (!outcome.accepted) {
+      return res.status(outcome.httpStatus).json({
+        success: false,
+        error: outcome.error || 'Bukti pembayaran ditolak.',
+        validation: outcome.validation,
+      });
     }
 
     order.paymentProof = {
@@ -319,34 +353,37 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
       senderName: paymentProof.senderName || order.customerName,
       senderBank: paymentProof.senderBank || 'QRIS / E-Wallet / Bank',
       senderAccount: paymentProof.senderAccount || '',
-      transferAmount: paymentProof.transferAmount || order.finalTotalIdr,
+      transferAmount:
+        outcome.validation?.extractedAmount ?? paymentProof.transferAmount ?? order.finalTotalIdr,
       notes: paymentProof.notes || '',
       uploadedAt: paymentProof.uploadedAt || new Date().toISOString(),
+      fileHash: outcome.fileHash,
+      mimeType: outcome.mimeType,
+      fileSizeBytes: outcome.fileSizeBytes,
+      storedFilePath: outcome.storedFilePath,
+      validation: outcome.validation,
     };
 
-    // Auto fulfill and allocate digital credentials
-    const transactionId = `tx_proof_${Date.now()}`;
-    const fulfillment = await fulfillOrderAtomically(order.id, transactionId);
-
-    if (fulfillment.success && fulfillment.order) {
-      fulfillment.order.paymentProof = order.paymentProof;
-      db.saveOrder(fulfillment.order);
-      return res.json({
-        success: true,
-        message: 'Bukti pembayaran berhasil diunggah dan pesanan diproses!',
-        order: fulfillment.order,
-      });
-    }
-
+    // IMPORTANT: Never auto-upgrade order status to PAID or FULFILLED on proof upload.
+    // Status remains PENDING until verified by admin or official payment webhook.
     db.saveOrder(order);
-    res.json({
+
+    const statusMessage =
+      outcome.validation?.status === 'AI_VERIFIED_PENDING_ADMIN'
+        ? 'Bukti pembayaran lolos pemeriksaan awal dan menunggu konfirmasi admin.'
+        : 'Bukti pembayaran diterima dan diteruskan ke pemeriksaan manual admin.';
+
+    return res.json({
       success: true,
-      message: 'Bukti pembayaran berhasil diunggah!',
+      message: statusMessage,
       order,
+      validation: outcome.validation,
     });
   } catch (err: any) {
     console.error('[Payment Proof Upload Error]', err);
-    res.status(500).json({ success: false, error: err.message || 'Gagal menyimpan bukti pembayaran' });
+    return res.status(500).json({ success: false, error: err.message || 'Gagal memvalidasi bukti pembayaran.' });
+  } finally {
+    release();
   }
 });
 

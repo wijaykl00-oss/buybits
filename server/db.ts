@@ -168,6 +168,15 @@ export class Database {
     return this.data.orders.find((o) => o.id === id || o.orderNumber === id);
   }
 
+  findOrderByProofHash(fileHash: string, excludeOrderId?: string): Order | undefined {
+    return this.data.orders.find(
+      (o) =>
+        o.id !== excludeOrderId &&
+        o.orderNumber !== excludeOrderId &&
+        o.paymentProof?.fileHash === fileHash
+    );
+  }
+
   saveOrder(order: Order): void {
     const idx = this.data.orders.findIndex((o) => o.id === order.id);
     if (idx !== -1) {

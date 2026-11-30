@@ -140,6 +140,25 @@ export interface DigitalCredential {
   expiresAt: string;
 }
 
+export type ProofVerificationStatus =
+  | 'AI_VERIFIED_PENDING_ADMIN'
+  | 'MANUAL_REVIEW'
+  | 'REJECTED';
+
+export interface PaymentProofValidation {
+  status: ProofVerificationStatus;
+  engine: 'GEMINI_VISION' | 'HEURISTIC_FALLBACK';
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
+  category: string;
+  extractedAmount?: number | null;
+  extractedDate?: string | null;
+  extractedRecipient?: string | null;
+  extractedStatus?: string | null;
+  amountMatchesOrder: boolean;
+  reason: string;
+  checkedAt: string;
+}
+
 export interface PaymentProof {
   imageUrl: string;
   senderName: string;
@@ -148,6 +167,11 @@ export interface PaymentProof {
   transferAmount?: number;
   notes?: string;
   uploadedAt: string;
+  fileHash?: string;
+  mimeType?: 'image/jpeg' | 'image/png';
+  fileSizeBytes?: number;
+  storedFilePath?: string;
+  validation?: PaymentProofValidation;
 }
 
 export interface Order {

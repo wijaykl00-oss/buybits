@@ -172,29 +172,36 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
   };
 
   const processFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      alert(
+    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png'];
+    const lowerName = (file.name || '').toLowerCase();
+    const hasExtension = lowerName.includes('.');
+    const allowedExt = /\.(jpe?g|png)$/i.test(lowerName);
+
+    if (!allowedMimes.includes(file.type.toLowerCase()) || (hasExtension && !allowedExt)) {
+      setSubmitError(
         pick({
-          id: 'Mohon pilih file gambar (JPG, PNG, WEBP).',
-          en: 'Please select an image file (JPG, PNG, WEBP).',
-          zh: '请选择图片文件 (JPG、PNG、WEBP)。',
-          ms: 'Sila pilih fail imej (JPG, PNG, WEBP).',
+          id: 'Hanya file gambar JPG, JPEG, atau PNG yang diperbolehkan.',
+          en: 'Only JPG, JPEG, or PNG image files are allowed.',
+          zh: '仅允许上传 JPG、JPEG 或 PNG 格式的图片文件。',
+          ms: 'Hanya fail imej JPG, JPEG, atau PNG dibenarkan.',
         })
       );
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      alert(
+    if (file.size > 5 * 1024 * 1024) {
+      setSubmitError(
         pick({
-          id: 'Ukuran gambar terlalu besar. Maksimal 10MB.',
-          en: 'Image file size is too large. Maximum 10MB.',
-          zh: '图片过大，最大限制 10MB。',
-          ms: 'Saiz fail imej terlalu besar. Maksimum 10MB.',
+          id: 'Ukuran gambar terlalu besar. Maksimal 5MB.',
+          en: 'Image file size is too large. Maximum 5MB.',
+          zh: '图片过大，最大限制 5MB。',
+          ms: 'Saiz fail imej terlalu besar. Maksimum 5MB.',
         })
       );
       return;
     }
+
+    setSubmitError(null);
 
     setImageFileName(file.name);
     const reader = new FileReader();
@@ -261,30 +268,13 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
     const amountVal = parseInt(transferAmount.replace(/[^0-9]/g, ''), 10) || activeOrder.finalTotalIdr;
 
     try {
-      const updatedOrder = submitPaymentProof(activeOrder.id, {
+      const updatedOrder = await submitPaymentProof(activeOrder.id, {
         imageUrl: proofImageBase64,
         senderName: activeOrder.customerName || 'Pelanggan',
         senderBank: 'QRIS Realtime',
         transferAmount: amountVal,
         notes: notes.trim(),
       });
-
-      // Try server upload too
-      await fetch(`/api/orders/${encodeURIComponent(activeOrder.id)}/payment-proof`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId: activeOrder.id,
-          paymentProof: {
-            imageUrl: proofImageBase64,
-            senderName: activeOrder.customerName || 'Pelanggan',
-            senderBank: 'QRIS Realtime',
-            transferAmount: amountVal,
-            notes: notes.trim(),
-            uploadedAt: new Date().toISOString(),
-          },
-        }),
-      }).catch(() => {});
 
       setSubmitSuccess(true);
       setIsSubmitting(false);
@@ -553,7 +543,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileInputChange}
-                  accept="image/*"
+                  accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
                   className="hidden"
                 />
 
@@ -629,10 +619,10 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       </span>
                       <span className="text-[11px] text-neutral-600 block mt-0.5 font-space">
                         {pick({
-                          id: 'Mendukung format JPG, PNG, WEBP (Bisa juga ',
-                          en: 'Supports JPG, PNG, WEBP (Or press ',
-                          zh: '支持 JPG、PNG、WEBP（或按 ',
-                          ms: 'Menyokong JPG, PNG, WEBP (Boleh juga ',
+                          id: 'Mendukung format JPG, JPEG, PNG maks. 5MB (Bisa juga ',
+                          en: 'Supports JPG, JPEG, PNG max 5MB (Or press ',
+                          zh: '支持 JPG、JPEG、PNG，最大 5MB（或按 ',
+                          ms: 'Menyokong JPG, JPEG, PNG maks. 5MB (Boleh juga ',
                         })}
                         <kbd className="px-1.5 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[10px] font-mono">Ctrl+V</kbd>
                         {pick({

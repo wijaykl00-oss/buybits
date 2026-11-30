@@ -108,11 +108,13 @@ export function createCheckoutOrder(params: {
   existing.unshift(newOrder);
   saveStoredOrders(existing);
 
-  // Sync to server in background if available
+  // Sync to server in background with the same orderId & orderNumber
   fetch('/api/orders/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      orderId: newOrder.id,
+      orderNumber: newOrder.orderNumber,
       customerName,
       customerEmail,
       customerWhatsApp,
@@ -202,7 +204,7 @@ export function fulfillOrder(orderId: string): Order | null {
   return order;
 }
 
-export function submitPaymentProof(
+export async function submitPaymentProof(
   orderId: string,
   proof: {
     imageUrl: string;
@@ -212,41 +214,71 @@ export function submitPaymentProof(
     transferAmount?: number;
     notes?: string;
   }
-): Order | null {
+): Promise<Order> {
   const orders = getStoredOrders();
   const order = orders.find((o) => o.id === orderId || o.orderNumber === orderId);
-  if (!order) return null;
-
+  const targetId = order?.id || orderId;
   const uploadedAt = new Date().toISOString();
-  order.paymentProof = {
-    ...proof,
-    uploadedAt,
-  };
 
-  // If order is still pending, fulfill it automatically or update status
-  const fulfilledOrder = fulfillOrder(order.id);
-  if (fulfilledOrder) {
-    fulfilledOrder.paymentProof = {
-      ...proof,
-      uploadedAt,
-    };
-    saveStoredOrders(getStoredOrders().map((o) => (o.id === fulfilledOrder.id ? fulfilledOrder : o)));
+  const postProof = () =>
+    fetch(`/api/orders/${encodeURIComponent(targetId)}/payment-proof`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: targetId,
+        paymentProof: {
+          ...proof,
+          uploadedAt,
+        },
+      }),
+    });
+
+  let response = await postProof();
+
+  // If backend hasn't received the order yet (e.g. fast upload right after checkout), sync order first
+  if (response.status === 404 && order) {
+    await fetch('/api/orders/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail,
+        customerWhatsApp: order.customerWhatsApp,
+        items: order.items,
+        uniqueCode: order.uniqueCode,
+      }),
+    });
+    response = await postProof();
   }
 
-  // Also notify server endpoint with payment proof
-  fetch(`/api/orders/${encodeURIComponent(order.id)}/payment-proof`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      orderId: order.id,
-      paymentProof: {
-        ...proof,
-        uploadedAt,
-      },
-    }),
-  }).catch(() => {});
+  let data: any = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('Respons server validasi bukti pembayaran tidak valid.');
+  }
 
-  return fulfilledOrder || order;
+  if (!response.ok || !data?.success) {
+    throw new Error(data?.error || 'Bukti pembayaran ditolak oleh sistem validasi.');
+  }
+
+  const serverOrder: Order = data.order || {
+    ...(order as Order),
+    paymentProof: {
+      ...proof,
+      uploadedAt,
+    },
+  };
+
+  // Never auto-mark as PAID or FULFILLED on proof upload; preserve PENDING status from server
+  const updatedOrders = orders.some((o) => o.id === serverOrder.id)
+    ? orders.map((o) => (o.id === serverOrder.id ? serverOrder : o))
+    : [serverOrder, ...orders];
+  saveStoredOrders(updatedOrders);
+
+  return serverOrder;
 }
 
 export function lookupOrder(query: string, email?: string): Order | null {

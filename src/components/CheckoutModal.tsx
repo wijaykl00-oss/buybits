@@ -278,25 +278,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const handleProcessProofFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
+    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png'];
+    const lowerName = (file.name || '').toLowerCase();
+    const hasExtension = lowerName.includes('.');
+    const allowedExt = /\.(jpe?g|png)$/i.test(lowerName);
+
+    if (!allowedMimes.includes(file.type.toLowerCase()) || (hasExtension && !allowedExt)) {
       setProofError(
         pick({
-          id: 'Mohon pilih file gambar yang valid (JPG, PNG, WEBP).',
-          en: 'Please select a valid image file (JPG, PNG, WEBP).',
-          zh: '请选择有效的图片文件 (JPG、PNG、WEBP)。',
-          ms: 'Sila pilih fail imej yang sah (JPG, PNG, WEBP).',
+          id: 'Hanya file gambar JPG, JPEG, atau PNG yang diperbolehkan.',
+          en: 'Only JPG, JPEG, or PNG image files are allowed.',
+          zh: '仅允许上传 JPG、JPEG 或 PNG 格式的图片文件。',
+          ms: 'Hanya fail imej JPG, JPEG, atau PNG dibenarkan.',
         })
       );
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       setProofError(
         pick({
-          id: 'Ukuran gambar terlalu besar. Maksimal 10MB.',
-          en: 'Image size too large. Maximum 10MB.',
-          zh: '图片文件过大，最大限制 10MB。',
-          ms: 'Saiz imej terlalu besar. Maksimum 10MB.',
+          id: 'Ukuran gambar terlalu besar. Maksimal 5MB.',
+          en: 'Image size too large. Maximum 5MB.',
+          zh: '图片文件过大，最大限制 5MB。',
+          ms: 'Saiz imej terlalu besar. Maksimum 5MB.',
         })
       );
       return;
@@ -327,7 +332,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   };
 
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = async () => {
     if (!activeOrder) return;
 
     if (!proofImage) {
@@ -345,8 +350,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setIsVerifyingPayment(true);
     setProofError(null);
 
-    setTimeout(() => {
-      const fulfilled = submitPaymentProof(activeOrder.id, {
+    try {
+      const updatedOrder = await submitPaymentProof(activeOrder.id, {
         imageUrl: proofImage,
         senderName: activeOrder.customerName || 'Pelanggan',
         senderBank: 'QRIS Realtime',
@@ -355,10 +360,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       });
 
       setIsVerifyingPayment(false);
-      if (fulfilled) {
-        onOrderSuccess(fulfilled);
-      }
-    }, 1200);
+      onOrderSuccess(updatedOrder);
+    } catch (err: any) {
+      setIsVerifyingPayment(false);
+      setProofError(
+        err?.message ||
+          pick({
+            id: 'Bukti transfer ditolak. Pastikan foto struk jelas dan sesuai nominal pesanan.',
+            en: 'Transfer receipt rejected. Please upload a clear receipt matching the order amount.',
+            zh: '付款凭证被拒绝，请上传清晰且金额相符的转账截图。',
+            ms: 'Bukti pemindahan ditolak. Sila muat naik resit yang jelas dan sepadan dengan jumlah pesanan.',
+          })
+      );
+    }
   };
 
   return (
@@ -929,7 +943,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 type="file"
                 ref={proofFileInputRef}
                 onChange={handleFileInputChange}
-                accept="image/*"
+                accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
                 className="hidden"
               />
 
@@ -1004,10 +1018,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                     <span className="text-[10px] text-neutral-600 block font-space">
                       {pick({
-                        id: 'JPG, PNG, WEBP atau bisa ',
-                        en: 'JPG, PNG, WEBP or press ',
-                        zh: '支持 JPG、PNG、WEBP 或按 ',
-                        ms: 'JPG, PNG, WEBP atau tekan ',
+                        id: 'JPG, JPEG, PNG (Maks. 5MB) atau bisa ',
+                        en: 'JPG, JPEG, PNG (Max 5MB) or press ',
+                        zh: '支持 JPG、JPEG、PNG（最大 5MB）或按 ',
+                        ms: 'JPG, JPEG, PNG (Maks. 5MB) atau tekan ',
                       })}
                       <kbd className="px-1 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[9px] font-mono">Ctrl+V</kbd>
                       {pick({
