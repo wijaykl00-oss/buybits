@@ -52,6 +52,8 @@ const PAYMENT_SOURCES = [
   'QRIS Bank Lainnya',
 ];
 
+const STORAGE_KEY_GENERATED_ACCOUNT = 'buybits_generated_account_v1';
+
 function generateRandomAccount(): { email: string; password: string } {
   const prefixes = ['user', 'member', 'akun', 'pro', 'ai'];
   const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
@@ -60,7 +62,7 @@ function generateRandomAccount(): { email: string; password: string } {
   for (let i = 0; i < 6; i++) {
     randPart += chars[Math.floor(Math.random() * chars.length)];
   }
-  const email = `${prefix}.${randPart}@buybitsofficial.id`;
+  const email = `${prefix}.${randPart}@gmail.com`;
 
   const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const lower = 'abcdefghijkmnopqrstuvwxyz';
@@ -83,6 +85,31 @@ function generateRandomAccount(): { email: string; password: string } {
   return { email, password };
 }
 
+function getOrCreateGeneratedAccount(): { email: string; password: string } {
+  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_GENERATED_ACCOUNT);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.email && parsed?.password && parsed.email.endsWith('@gmail.com')) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  const fresh = generateRandomAccount();
+  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY_GENERATED_ACCOUNT, JSON.stringify(fresh));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return fresh;
+}
+
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
@@ -98,7 +125,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [customerName, setCustomerName] = useState(currentUser?.name || '');
   const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
   const [emailMode, setEmailMode] = useState<'use_mine' | 'create_new'>('use_mine');
-  const [generatedAccount, setGeneratedAccount] = useState<{ email: string; password: string }>(() => generateRandomAccount());
+  const [generatedAccount] = useState<{ email: string; password: string }>(() => getOrCreateGeneratedAccount());
   const [copiedField, setCopiedField] = useState<'email' | 'password' | null>(null);
   const [customerWhatsApp, setCustomerWhatsApp] = useState(currentUser?.phone || '');
 
@@ -140,7 +167,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setProofError(null);
       setUniqueCode(Math.floor(100 + Math.random() * 900));
       setEmailMode('use_mine');
-      setGeneratedAccount(generateRandomAccount());
       setCopiedField(null);
     }
   }, [isOpen, items]);
@@ -538,29 +564,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     />
                   ) : (
                     <div className="p-3 bg-amber-50 border-2 border-[#090D16] rounded-xl shadow-[2px_2px_0px_#090D16] space-y-2.5 font-space">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-black uppercase text-[#090D16] tracking-wide flex items-center gap-1">
-                          <Lock className="w-3 h-3 text-[#DC2626]" />
-                          {pick({
-                            id: 'Akun Random Otomatis',
-                            en: 'Auto-Generated Random Account',
-                            zh: '自动生成随机账号',
-                            ms: 'Akaun Rawak Automatik',
-                          })}
+                      <div className="flex items-center gap-1.5">
+                        <Lock className="w-3 h-3 text-[#DC2626] flex-shrink-0" />
+                        <span className="text-[10px] font-black uppercase text-[#090D16] tracking-wide">
+                          {(() => {
+                            const productNames = items
+                              .map((item) => localizeProduct(item.product, language).name)
+                              .join(', ');
+                            return pick({
+                              id: `Akun untuk ${productNames}`,
+                              en: `Account for ${productNames}`,
+                              zh: `${productNames} 专属账号`,
+                              ms: `Akaun untuk ${productNames}`,
+                            });
+                          })()}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setGeneratedAccount(generateRandomAccount())}
-                          className="px-2 py-1 rounded-lg bg-white hover:bg-neutral-100 border-2 border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer shadow-[1px_1px_0px_#090D16]"
-                        >
-                          <RefreshCw className="w-3 h-3" />
-                          {pick({
-                            id: 'Acak Ulang',
-                            en: 'Regenerate',
-                            zh: '重新生成',
-                            ms: 'Jana Semula',
-                          })}
-                        </button>
                       </div>
 
                       <div className="space-y-1.5">
