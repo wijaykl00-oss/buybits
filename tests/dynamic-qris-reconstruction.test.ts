@@ -31,22 +31,21 @@ assert(baseDecoded.nmid === MERCHANT_INFO.nmid, `NMID matches official merchant 
 assert(baseDecoded.crcMatch, `Base CRC16 checksum matches (${baseDecoded.actualCrc})`);
 
 // --------------------------------------------------------------------------
-// TEST 2: Rekonstruksi Dynamic QRIS dengan Berbagai Variasi Nominal
+// TEST 2: Rekonstruksi Dynamic QRIS dengan 3 Nominal Wajib + Variasi
 // --------------------------------------------------------------------------
 console.log('\n--- TEST 2: Dynamic QRIS Reconstruction with Price Variations ---');
 
 const testCases = [
-  { amount: 110987, orderId: 'AIS-110987', note: 'Nominal contoh permintaan user dengan kode unik' },
-  { amount: 31770, orderId: 'AIS-031770', note: 'Nominal kecil paket Basic' },
-  { amount: 80123, orderId: 'AIS-080123', note: 'Nominal menengah dengan kode unik' },
-  { amount: 251456, orderId: 'AIS-251456', note: 'Nominal Claude Max dengan biaya layanan' },
-  { amount: 1000789, orderId: 'AIS-100078', note: 'Nominal besar Claude 20X' },
+  { amount: 31770, expectedCrc: '16A4', note: 'Nominal wajib 1: Rp31.770 (Higgsfield Basic)' },
+  { amount: 80123, expectedCrc: '6F87', note: 'Nominal wajib 2: Rp80.123 (Gemini Pro + Kode Unik)' },
+  { amount: 110987, expectedCrc: '18E5', note: 'Nominal wajib 3: Rp110.987 (Total Pesanan + Kode Unik)' },
+  { amount: 251456, expectedCrc: '52DA', note: 'Nominal Claude Max dengan biaya layanan' },
+  { amount: 1000789, expectedCrc: 'C9D9', note: 'Nominal besar Claude 20X' },
 ];
 
 for (const tc of testCases) {
   const dynamicQris = generateDynamicQRIS({
     amount: tc.amount,
-    orderId: tc.orderId,
   });
 
   const decoded = decodeAndValidateQRIS(dynamicQris);
@@ -54,10 +53,11 @@ for (const tc of testCases) {
   assert(decoded.isValid, `[${tc.amount}] Valid EMVCo format (${tc.note})`);
   assert(decoded.pointOfInitiation === 'DYNAMIC', `[${tc.amount}] Point of Initiation is DYNAMIC (12)`);
   assert(decoded.amount === tc.amount, `[${tc.amount}] Tag 54 correctly contains ${tc.amount}`);
-  assert(decoded.orderId === tc.orderId, `[${tc.amount}] Tag 62 correctly references ${tc.orderId}`);
   assert(decoded.nmid === MERCHANT_INFO.nmid, `[${tc.amount}] NMID preserved without alteration`);
   assert(decoded.crcMatch, `[${tc.amount}] CRC16 checksum is mathematically verified (${decoded.actualCrc})`);
+  assert(decoded.actualCrc === tc.expectedCrc, `[${tc.amount}] CRC16 matches expected benchmark (${tc.expectedCrc})`);
   assert(dynamicQris.startsWith('000201010212'), `[${tc.amount}] Prefix 000201010212 verified`);
+  assert(dynamicQris.includes('62070703A01'), `[${tc.amount}] Authentic GoPay Tag 62 preserved for DANA/e-wallet scanner compatibility`);
 }
 
 // --------------------------------------------------------------------------

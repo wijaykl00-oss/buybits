@@ -103,20 +103,11 @@ export function generateDynamicQRIS(options: DynamicQrisOptions): string {
   const formattedAmount = Math.round(amount).toString();
   tlv.set('54', formattedAmount);
 
-  // 3. Additional Data Field (Tag 62) with Order ID
-  if (orderId) {
-    const existingTag62 = tlv.get('62') || '';
-    let terminalSubtag = '';
-    const tMatch = existingTag62.match(/07\d{2}[A-Za-z0-9_-]+/);
-    if (tMatch) {
-      terminalSubtag = tMatch[0];
-    } else {
-      terminalSubtag = formatTLV('07', 'A01');
-    }
-
-    const cleanOrderId = orderId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 25);
-    const orderSubtag = formatTLV('01', cleanOrderId);
-    tlv.set('62', orderSubtag + terminalSubtag);
+  // 3. Additional Data Field (Tag 62):
+  // Retain authentic terminal subtag (0703A01) to ensure strict compatibility with GoPay/DANA scanner parsers.
+  if (tlv.has('62')) {
+    const originalTag62 = tlv.get('62')!;
+    tlv.set('62', originalTag62);
   }
 
   // 4. Assemble EMVCo MPM tags in strictly ordered sequence
