@@ -3,7 +3,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   X,
   ShieldCheck,
-  Zap,
   Copy,
   Check,
   Clock,
@@ -133,8 +132,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // Active Order Details
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [qrisPayload, setQrisPayload] = useState<string>('');
-  const [showStaticFallback, setShowStaticFallback] = useState(false);
-  const [copiedAmount, setCopiedAmount] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [timeLeft, setTimeLeft] = useState(900); // 15 minutes in seconds
 
@@ -362,12 +359,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         onOrderSuccess(fulfilled);
       }
     }, 1200);
-  };
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedAmount(true);
-    setTimeout(() => setCopiedAmount(false), 2000);
   };
 
   return (
@@ -858,11 +849,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
                   <span className="text-[#1677FF]">ALIPAY+ SUPPORTED</span>
                   <span className="text-[#DC2626]">
-                    {showStaticFallback ? 'GPN QRIS STATIS' : 'DYNAMIC QRIS'}
+                    {qrisPayload ? 'DYNAMIC QRIS' : 'GPN QRIS STATIS'}
                   </span>
                 </div>
 
-                {!showStaticFallback && qrisPayload ? (
+                {qrisPayload ? (
                   <div className="w-full flex flex-col items-center p-2 bg-white rounded-lg">
                     <QRCodeSVG
                       value={qrisPayload}
@@ -871,10 +862,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       includeMargin={false}
                       className="w-full h-auto max-w-[220px] aspect-square rounded-md"
                     />
-                    <div className="mt-2 flex items-center gap-1 text-[9px] font-black text-[#DC2626] font-space bg-red-50 px-2.5 py-0.5 rounded border border-red-200 shadow-xs">
-                      <Zap className="w-3 h-3 fill-current" />
-                      <span>NOMINAL OTOMATIS TERTANAM</span>
-                    </div>
                   </div>
                 ) : (
                   <div className="w-full flex flex-col items-center">
@@ -891,30 +878,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </div>
                   </div>
                 )}
-
-                {/* Fallback Switcher Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowStaticFallback((prev) => !prev)}
-                  className="mt-2 text-[10px] text-neutral-500 hover:text-[#DC2626] underline font-bold font-space cursor-pointer transition-colors"
-                >
-                  {showStaticFallback
-                    ? pick({
-                        id: '« Kembali ke Dynamic QRIS (Nominal Otomatis)',
-                        en: '« Switch to Dynamic QRIS (Auto Nominal)',
-                        zh: '« 返回动态二维码 (自动金额)',
-                        ms: '« Kembali ke Dynamic QRIS (Nominal Automatik)',
-                      })
-                    : pick({
-                        id: 'Kendala scan? Klik untuk QRIS Statis',
-                        en: 'Scan issue? Switch to Static QRIS',
-                        zh: '扫码遇到问题？点击切换为静态二维码',
-                        ms: 'Masalah imbas? Klik untuk QRIS Statik',
-                      })}
-                </button>
               </div>
 
-              {/* Exact Amount To Pay with Copy Button */}
+              {/* Exact Amount To Pay */}
               <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
                 <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
                   {pick({
@@ -928,23 +894,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span className="text-2xl sm:text-3xl font-black text-[#DC2626] font-space font-mono">
                     {formatIdr(activeOrder?.finalTotalIdr || 0)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(activeOrder?.finalTotalIdr.toString() || '')}
-                    className="p-1.5 rounded-lg bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none hover:bg-neutral-100 text-[#090D16] transition-all cursor-pointer"
-                    title={pick({
-                      id: 'Salin Nominal',
-                      en: 'Copy Amount',
-                      zh: '复制金额',
-                      ms: 'Salin Jumlah',
-                    })}
-                  >
-                    {copiedAmount ? (
-                      <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </button>
                 </div>
                 {language !== 'id' && (
                   <div className="mt-1 flex items-center justify-center gap-1.5">
@@ -956,16 +905,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                   </div>
                 )}
-                <div className="mt-2 text-left sm:text-center">
-                  <span className="text-[10px] text-emerald-900 bg-emerald-50 border border-emerald-300 px-2.5 py-1 rounded-md font-bold inline-block font-space">
-                    {pick({
-                      id: `✅ Nominal Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} tertanam otomatis di Dynamic QRIS (termasuk biaya layanan ${activeOrder?.uniqueCode || ''}).`,
-                      en: `✅ Amount of Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} is embedded in Dynamic QRIS (including service fee ${activeOrder?.uniqueCode || ''}).`,
-                      zh: `✅ 金额 Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} 已自动植入动态 QRIS（包含服务费 ${activeOrder?.uniqueCode || ''}）。`,
-                      ms: `✅ Jumlah Rp ${formatIdr(activeOrder?.finalTotalIdr || 0)} tertanam automatik dalam Dynamic QRIS (termasuk caj ${activeOrder?.uniqueCode || ''}).`,
-                    })}
-                  </span>
-                </div>
               </div>
             </div>
 
