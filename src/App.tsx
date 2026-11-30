@@ -93,7 +93,7 @@ export default function App() {
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [currencyMode, setCurrencyMode] = useState<'USD' | 'IDR'>('USD');
-  const [cycleInfo, setCycleInfo] = useState(getFlashSaleCycleInfo());
+  const [cycleInfo] = useState(getFlashSaleCycleInfo());
 
   // Fetch live product catalog & stock from server
   const fetchLiveProducts = async () => {
@@ -133,13 +133,7 @@ export default function App() {
     localStorage.setItem('aistore_products_v10', JSON.stringify(products));
   }, [products]);
 
-  // Periodically check 12h flash sale rotation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCycleInfo(getFlashSaleCycleInfo());
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  // Flash sale rotation is now handled inside FlashSaleSection directly
 
   const getItemKey = (p: Product) => (p.selectedTier ? `${p.id}-${p.selectedTier.label}` : p.id);
 
@@ -151,12 +145,10 @@ export default function App() {
       ALL_PRODUCTS.find((p) => p.id === product.id) ||
       product;
 
-    const isFlashSale = catalogProduct.inFlashSaleBatch === cycleInfo.currentBatch;
+    const isFlashSale = !!catalogProduct.inFlashSaleBatch;
     const finalPriceIdr =
       product.selectedTier?.price ??
-      (isFlashSale && !catalogProduct.discountPercent && !catalogProduct.inFlashSaleBatch && catalogProduct.priceIdr
-        ? Math.round(catalogProduct.priceIdr * 0.20)
-        : (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd)));
+      (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd));
     const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
     const productKey = getItemKey(product);
@@ -206,12 +198,10 @@ export default function App() {
       ALL_PRODUCTS.find((p) => p.id === product.id) ||
       product;
 
-    const isFlashSale = catalogProduct.inFlashSaleBatch === cycleInfo.currentBatch;
+    const isFlashSale = !!catalogProduct.inFlashSaleBatch;
     const finalPriceIdr =
       product.selectedTier?.price ??
-      (isFlashSale && !catalogProduct.discountPercent && !catalogProduct.inFlashSaleBatch && catalogProduct.priceIdr
-        ? Math.round(catalogProduct.priceIdr * 0.20)
-        : (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd)));
+      (product.priceIdr ?? catalogProduct.priceIdr ?? convertUsdToIdr(product.priceUsd));
     const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
     setCartItems([
@@ -583,7 +573,6 @@ export default function App() {
             currencyMode={currencyMode}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            currentFlashSaleBatch={cycleInfo.currentBatch}
           />
         )}
 

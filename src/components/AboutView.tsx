@@ -21,8 +21,8 @@ export const AboutView: React.FC = () => {
         a: 'Ya, 100% legal dan resmi. Semua akun didaftarkan melalui pembayaran internasional legal tanpa metode ilegal (carding/crack). Privasi terjamin dan tidak dibagi dengan orang lain (Private • No Sharing).',
       },
       {
-        q: 'Bagaimana cara kerja Flash Sale 80% yang berotasi 12 jam?',
-        a: 'Katalog produk kami memiliki 64 item. Setiap 12 jam, sistem secara otomatis merotasi produk untuk mendapatkan potongan harga spesial 80%. Batch 1 dan Batch 2 bergantian secara live realtime.',
+        q: 'Bagaimana cara kerja Flash Sale 80% yang berotasi 6 jam?',
+        a: 'Katalog Flash Sale kami memiliki 20 produk aktif. Setiap 6 jam, sistem secara otomatis merotasi 3 dari 6 produk yang tampil di homepage dengan produk lain dari daftar. Semua 20 produk tetap dapat dilihat di halaman Flash Sale. Rotasi bersifat global dan sinkron untuk semua pengunjung berdasarkan jam WIB.',
       },
       {
         q: 'Bagaimana proses pembayaran QRIS otomatis?',

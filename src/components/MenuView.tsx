@@ -15,7 +15,6 @@ interface MenuViewProps {
   currencyMode: 'USD' | 'IDR';
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  currentFlashSaleBatch: 1 | 2;
 }
 
 export const MenuView: React.FC<MenuViewProps> = ({
@@ -26,7 +25,6 @@ export const MenuView: React.FC<MenuViewProps> = ({
   currencyMode,
   searchQuery,
   onSearchChange,
-  currentFlashSaleBatch,
 }) => {
   const { language, t } = useLanguage();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
@@ -283,7 +281,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             <ProductCard
               key={product.id}
               product={product}
-              isFlashSaleActive={product.inFlashSaleBatch === currentFlashSaleBatch}
+              isFlashSaleActive={!!product.inFlashSaleBatch}
               onQuickView={onQuickView}
               onBuyNow={onBuyNow}
               onAddToCart={onAddToCart}

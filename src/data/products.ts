@@ -1770,23 +1770,91 @@ export function formatPriceByLanguage(amountIdr: number, lang?: string): string 
   return formatPriceByLanguageUnified(amountIdr, lang);
 }
 
+// ============================================================
+// NEW: Flash Sale 6-Hour Rotation System (replaces batch logic)
+// ============================================================
+
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000; // UTC+7
+const ROTATION_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+/**
+ * Deterministic 6-hour rotation:
+ * - period k shows products at index [k*3 .. k*3+2] and [(k+1)*3 .. (k+1)*3+2]
+ * - Every 6 hours exactly 3 products change (the new group), 3 stay (the shared group)
+ * - Based on wall-clock WIB so all visitors see the same products
+ */
+export function getFlashSaleRotation(products: Product[], nowMs: number = Date.now()): {
+  displayedProducts: Product[];
+  periodIndex: number;
+  secondsRemaining: number;
+  nextRotationMs: number;
+} {
+  if (!products || products.length === 0) {
+    return { displayedProducts: [], periodIndex: 0, secondsRemaining: 0, nextRotationMs: nowMs };
+  }
+  if (products.length <= 6) {
+    const wibNow = nowMs + WIB_OFFSET_MS;
+    const periodIndex = Math.floor(wibNow / ROTATION_INTERVAL_MS);
+    const nextRotationMs = (periodIndex + 1) * ROTATION_INTERVAL_MS - WIB_OFFSET_MS;
+    const secondsRemaining = Math.max(0, Math.floor((nextRotationMs - nowMs) / 1000));
+    return { displayedProducts: products, periodIndex, secondsRemaining, nextRotationMs };
+  }
+
+  const wibNow = nowMs + WIB_OFFSET_MS;
+  const periodIndex = Math.floor(wibNow / ROTATION_INTERVAL_MS);
+  const nextRotationMs = (periodIndex + 1) * ROTATION_INTERVAL_MS - WIB_OFFSET_MS;
+  const secondsRemaining = Math.max(0, Math.floor((nextRotationMs - nowMs) / 1000));
+
+  const N = products.length;
+  const getAt = (idx: number): Product => products[((idx % N) + N) % N];
+
+  // Current group: products at positions k*3, k*3+1, k*3+2
+  const groupA: Product[] = [
+    getAt(periodIndex * 3),
+    getAt(periodIndex * 3 + 1),
+    getAt(periodIndex * 3 + 2),
+  ];
+  // Next group: positions (k+1)*3, (k+1)*3+1, (k+1)*3+2
+  const groupB: Product[] = [
+    getAt((periodIndex + 1) * 3),
+    getAt((periodIndex + 1) * 3 + 1),
+    getAt((periodIndex + 1) * 3 + 2),
+  ];
+
+  const seenIds = new Set<string>();
+  const displayedProducts: Product[] = [];
+
+  for (const p of [...groupA, ...groupB]) {
+    if (!seenIds.has(p.id)) {
+      seenIds.add(p.id);
+      displayedProducts.push(p);
+      if (displayedProducts.length === 6) break;
+    }
+  }
+
+  // Fill remaining slots if wrap-around caused duplicates
+  if (displayedProducts.length < 6) {
+    for (const p of products) {
+      if (!seenIds.has(p.id)) {
+        seenIds.add(p.id);
+        displayedProducts.push(p);
+        if (displayedProducts.length === 6) break;
+      }
+    }
+  }
+
+  return { displayedProducts, periodIndex, secondsRemaining, nextRotationMs };
+}
+
+/**
+ * @deprecated Use getFlashSaleRotation() instead.
+ * Kept for backward compatibility in orderService.ts (isFlashSale check).
+ */
 export function getFlashSaleCycleInfo() {
-  const CYCLE_DURATION_HOURS = 12;
-  const now = new Date();
-  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const elapsedMs = now.getTime() - startOfDay;
-  const elapsedSeconds = Math.floor(elapsedMs / 1000);
-
-  const cycleDurationSeconds = CYCLE_DURATION_HOURS * 3600;
-  const currentBatch: 1 | 2 = elapsedSeconds < cycleDurationSeconds ? 1 : 2;
-  const secondsRemaining =
-    currentBatch === 1
-      ? cycleDurationSeconds - elapsedSeconds
-      : cycleDurationSeconds * 2 - elapsedSeconds;
-
+  const rotation = getFlashSaleRotation(FLASH_SALE_PRODUCTS);
   return {
-    currentBatch,
-    secondsRemaining: Math.max(0, secondsRemaining),
-    batchDurationSeconds: cycleDurationSeconds,
+    currentBatch: 1 as 1 | 2, // batch concept removed; all flash products are always active
+    secondsRemaining: rotation.secondsRemaining,
+    batchDurationSeconds: 6 * 3600,
   };
 }

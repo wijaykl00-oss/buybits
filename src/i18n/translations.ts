@@ -242,10 +242,10 @@ export const translations: Translations = {
 
   // Flash Sale Section
   'flash.badge': {
-    id: 'ROTASI 12 JAM SEKALI • DISKON FLAT 80%',
-    en: '12-HOUR ROTATION • FLAT 80% OFF',
-    zh: '每 12 小时轮换 • 全场直降 80%',
-    ms: 'PUTARAN SETIAP 12 JAM • DISKAUN RATA 80%',
+    id: 'ROTASI 6 JAM SEKALI • DISKON FLAT 80%',
+    en: '6-HOUR ROTATION • FLAT 80% OFF',
+    zh: '每 6 小时轮换 • 全场直降 80%',
+    ms: 'PUTARAN SETIAP 6 JAM • DISKAUN RATA 80%',
   },
   'flash.title': {
     id: 'MEGA FLASH SALE 80% OFF',
@@ -254,10 +254,10 @@ export const translations: Translations = {
     ms: 'JUALAN KILAT MEGA DISKAUN 80%',
   },
   'flash.time_remaining': {
-    id: 'Sisa Waktu Batch Saat Ini:',
-    en: 'Current Batch Time Remaining:',
-    zh: '当前批次剩余时间：',
-    ms: 'Baki Masa Kumpulan Semasa:',
+    id: 'Rotasi Berikutnya Dalam:',
+    en: 'Next Rotation In:',
+    zh: '下次轮换倒计时：',
+    ms: 'Putaran Seterusnya Dalam:',
   },
   'flash.hours': {
     id: 'Jam',
