@@ -52,6 +52,37 @@ const PAYMENT_SOURCES = [
   'QRIS Bank Lainnya',
 ];
 
+function generateRandomAccount(): { email: string; password: string } {
+  const prefixes = ['user', 'member', 'akun', 'pro', 'ai'];
+  const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let randPart = '';
+  for (let i = 0; i < 6; i++) {
+    randPart += chars[Math.floor(Math.random() * chars.length)];
+  }
+  const email = `${prefix}.${randPart}@buybitsofficial.id`;
+
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '!@#$%';
+  const all = upper + lower + digits;
+  let pw =
+    upper[Math.floor(Math.random() * upper.length)] +
+    lower[Math.floor(Math.random() * lower.length)] +
+    digits[Math.floor(Math.random() * digits.length)] +
+    symbols[Math.floor(Math.random() * symbols.length)];
+  for (let i = 0; i < 6; i++) {
+    pw += all[Math.floor(Math.random() * all.length)];
+  }
+  const password = pw
+    .split('')
+    .sort(() => Math.random() - 0.5)
+    .join('');
+
+  return { email, password };
+}
+
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
@@ -66,6 +97,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [step, setStep] = useState<'form' | 'payment'>('form');
   const [customerName, setCustomerName] = useState(currentUser?.name || '');
   const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
+  const [emailMode, setEmailMode] = useState<'use_mine' | 'create_new'>('use_mine');
+  const [generatedAccount, setGeneratedAccount] = useState<{ email: string; password: string }>(() => generateRandomAccount());
+  const [copiedField, setCopiedField] = useState<'email' | 'password' | null>(null);
   const [customerWhatsApp, setCustomerWhatsApp] = useState(currentUser?.phone || '');
 
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
@@ -105,6 +139,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setSenderAccountName(customerName || currentUser?.name || '');
       setProofError(null);
       setUniqueCode(Math.floor(100 + Math.random() * 900));
+      setEmailMode('use_mine');
+      setGeneratedAccount(generateRandomAccount());
+      setCopiedField(null);
     }
   }, [isOpen, items]);
 
@@ -164,9 +201,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const seconds = timeLeft % 60;
   const formatTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
+  const handleCopyAccountField = (field: 'email' | 'password', value: string) => {
+    navigator.clipboard.writeText(value);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 1800);
+  };
+
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerEmail || !customerEmail.includes('@')) {
+    const effectiveEmail =
+      emailMode === 'create_new'
+        ? generatedAccount.email
+        : customerEmail.trim().toLowerCase();
+
+    if (!effectiveEmail || !effectiveEmail.includes('@')) {
       setCheckoutError(
         pick({
           id: 'Silakan masukkan alamat email yang valid',
@@ -185,7 +233,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       // Create fresh Checkout Order with Dynamic QRIS calculation for these specific items with unique code
       const result = createCheckoutOrder({
         customerName: customerName.trim() || 'Pelanggan Buybits',
-        customerEmail: customerEmail.trim().toLowerCase(),
+        customerEmail: effectiveEmail,
         customerWhatsApp: customerWhatsApp.trim(),
         items,
         uniqueCode,
@@ -426,7 +474,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
+                  <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1.5 font-space">
                     {pick({
                       id: 'Alamat Email (Penerima Akun / Kredensial) *',
                       en: 'Email Address (To Receive Credentials) *',
@@ -434,14 +482,157 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: 'Alamat E-mel (Penerima Akaun / Kredensial) *',
                     })}
                   </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="email@anda.com"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
-                  />
+
+                  {/* 2 Pilihan: Pakai Akun Saya / Buat Akun Baru */}
+                  <div className="grid grid-cols-2 gap-2 mb-2.5 font-space">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmailMode('use_mine');
+                        setCheckoutError(null);
+                      }}
+                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border-2 border-[#090D16] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                        emailMode === 'use_mine'
+                          ? 'bg-[#090D16] text-white shadow-[2px_2px_0px_#DC2626]'
+                          : 'bg-white text-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                      }`}
+                    >
+                      {pick({
+                        id: 'Pakai Akun Saya',
+                        en: 'Use My Account',
+                        zh: '使用我的邮箱',
+                        ms: 'Guna Akaun Saya',
+                      })}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmailMode('create_new');
+                        setCheckoutError(null);
+                      }}
+                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border-2 border-[#090D16] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                        emailMode === 'create_new'
+                          ? 'bg-[#DC2626] text-white shadow-[2px_2px_0px_#090D16]'
+                          : 'bg-white text-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      {pick({
+                        id: 'Buat Akun Baru',
+                        en: 'Create New Account',
+                        zh: '创建新账号',
+                        ms: 'Buat Akaun Baru',
+                      })}
+                    </button>
+                  </div>
+
+                  {emailMode === 'use_mine' ? (
+                    <input
+                      type="email"
+                      required
+                      placeholder="email@anda.com"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
+                    />
+                  ) : (
+                    <div className="p-3 bg-amber-50 border-2 border-[#090D16] rounded-xl shadow-[2px_2px_0px_#090D16] space-y-2.5 font-space">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-black uppercase text-[#090D16] tracking-wide flex items-center gap-1">
+                          <Lock className="w-3 h-3 text-[#DC2626]" />
+                          {pick({
+                            id: 'Akun Random Otomatis',
+                            en: 'Auto-Generated Random Account',
+                            zh: '自动生成随机账号',
+                            ms: 'Akaun Rawak Automatik',
+                          })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setGeneratedAccount(generateRandomAccount())}
+                          className="px-2 py-1 rounded-lg bg-white hover:bg-neutral-100 border-2 border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer shadow-[1px_1px_0px_#090D16]"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          {pick({
+                            id: 'Acak Ulang',
+                            en: 'Regenerate',
+                            zh: '重新生成',
+                            ms: 'Jana Semula',
+                          })}
+                        </button>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {/* Generated Email */}
+                        <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border-2 border-[#090D16]">
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-black uppercase text-neutral-500 block">
+                              Email
+                            </span>
+                            <span className="text-xs font-black text-[#090D16] font-mono truncate block">
+                              {generatedAccount.email}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyAccountField('email', generatedAccount.email)}
+                            className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                          >
+                            {copiedField === 'email' ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-600" />
+                                <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>{pick({ id: 'Salin', en: 'Copy', zh: '复制', ms: 'Salin' })}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Generated Password */}
+                        <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border-2 border-[#090D16]">
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-black uppercase text-neutral-500 block">
+                              Password
+                            </span>
+                            <span className="text-xs font-black text-[#DC2626] font-mono truncate block">
+                              {generatedAccount.password}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyAccountField('password', generatedAccount.password)}
+                            className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                          >
+                            {copiedField === 'password' ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-600" />
+                                <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>{pick({ id: 'Salin', en: 'Copy', zh: '复制', ms: 'Salin' })}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-[10px] font-bold text-amber-900">
+                        {pick({
+                          id: 'Simpan email & password di atas untuk login ke akun Anda.',
+                          en: 'Save the email & password above to log into your account.',
+                          zh: '请保存上方随机生成的邮箱与密码以便登录。',
+                          ms: 'Simpan e-mel & kata laluan di atas untuk log masuk ke akaun anda.',
+                        })}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div>
