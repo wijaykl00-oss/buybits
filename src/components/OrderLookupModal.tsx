@@ -242,7 +242,7 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                   )}
                   {searchedOrder.uniqueCode > 0 && (
                     <span className="text-[9px] text-amber-800 font-bold block font-space">
-                      (kode unik: {searchedOrder.uniqueCode})
+                      (biaya layanan: {searchedOrder.uniqueCode})
                     </span>
                   )}
                 </div>

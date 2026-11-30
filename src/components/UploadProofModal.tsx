@@ -391,7 +391,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   )}
                   {activeOrder?.uniqueCode ? (
                     <span className="text-[9px] text-amber-800 font-bold block font-space">
-                      (kode unik: {activeOrder.uniqueCode})
+                      (biaya layanan: {activeOrder.uniqueCode})
                     </span>
                   ) : null}
                 </div>

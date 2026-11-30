@@ -481,10 +481,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span className="flex items-center gap-1.5">
                     <span>
                       {pick({
-                        id: 'Kode Unik (3 Angka Belakang):',
-                        en: 'Unique Code (Last 3 Digits):',
-                        zh: '3位末尾唯一识别码:',
-                        ms: 'Kod Unik (3 Angka Akhir):',
+                        id: 'Biaya Layanan:',
+                        en: 'Service Fee:',
+                        zh: '服务费:',
+                        ms: 'Caj Perkhidmatan:',
                       })}
                     </span>
                     <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-600 px-1.5 py-0.5 rounded font-mono font-bold">
@@ -542,10 +542,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                     <span className="text-[10px] text-amber-800 font-bold block font-space">
                       {pick({
-                        id: `✓ Termasuk 3 angka unik: +${uniqueCode}`,
-                        en: `✓ Includes 3-digit code: +${uniqueCode}`,
-                        zh: `✓ 包含末尾3位识别码：+${uniqueCode}`,
-                        ms: `✓ Termasuk 3 angka unik: +${uniqueCode}`,
+                        id: `✓ Termasuk biaya layanan: +${uniqueCode}`,
+                        en: `✓ Includes service fee: +${uniqueCode}`,
+                        zh: `✓ 包含服务费：+${uniqueCode}`,
+                        ms: `✓ Termasuk caj perkhidmatan: +${uniqueCode}`,
                       })}
                     </span>
                   </div>
@@ -715,10 +715,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   })}
                   <b>{formatIdr(activeOrder?.finalTotalIdr || 0)}</b>
                   {pick({
-                    id: ` saat scan QRIS (termasuk 3 angka unik: ${activeOrder?.uniqueCode || ''} untuk verifikasi otomatis).`,
-                    en: ` when scanning QRIS (including 3-digit unique code: ${activeOrder?.uniqueCode || ''} for instant verification).`,
-                    zh: `（包含末尾3位识别码：${activeOrder?.uniqueCode || ''}，用于系统自动核验到账）。`,
-                    ms: ` semasa imbas QRIS (termasuk 3 angka unik: ${activeOrder?.uniqueCode || ''} untuk pengesahan pantas).`,
+                    id: ` saat scan QRIS (termasuk biaya layanan: ${activeOrder?.uniqueCode || ''} untuk verifikasi otomatis).`,
+                    en: ` when scanning QRIS (including service fee: ${activeOrder?.uniqueCode || ''} for instant verification).`,
+                    zh: `（包含服务费：${activeOrder?.uniqueCode || ''}，用于系统自动核验到账）。`,
+                    ms: ` semasa imbas QRIS (termasuk caj perkhidmatan: ${activeOrder?.uniqueCode || ''} untuk pengesahan pantas).`,
                   })}
                 </span>
               </div>
