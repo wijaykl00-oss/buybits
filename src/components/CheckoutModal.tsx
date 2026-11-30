@@ -55,14 +55,8 @@ const PAYMENT_SOURCES = [
 const STORAGE_KEY_GENERATED_ACCOUNT = 'buybits_generated_account_v1';
 
 function generateRandomAccount(): { email: string; password: string } {
-  const prefixes = ['user', 'member', 'akun', 'pro', 'ai'];
-  const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let randPart = '';
-  for (let i = 0; i < 6; i++) {
-    randPart += chars[Math.floor(Math.random() * chars.length)];
-  }
-  const email = `${prefix}.${randPart}@gmail.com`;
+  const num = Math.floor(Math.random() * 99) + 1;
+  const email = `bitspur${num}@gmail.com`;
 
   const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const lower = 'abcdefghijkmnopqrstuvwxyz';
@@ -91,7 +85,7 @@ function getOrCreateGeneratedAccount(): { email: string; password: string } {
       const saved = localStorage.getItem(STORAGE_KEY_GENERATED_ACCOUNT);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed?.email && parsed?.password && parsed.email.endsWith('@gmail.com')) {
+        if (parsed?.email && parsed?.password && /^bitspur\d{1,2}@gmail\.com$/.test(parsed.email)) {
           return parsed;
         }
       }
