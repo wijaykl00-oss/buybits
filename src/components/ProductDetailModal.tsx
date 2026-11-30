@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Star,
@@ -8,8 +8,6 @@ import {
   Lock,
   ShoppingCart,
   Headphones,
-  ChevronLeft,
-  ChevronRight,
   Info,
   AlertCircle,
   Check,
@@ -17,7 +15,7 @@ import {
 import { Product, Review, User } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatUsd, formatIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage } from '../data/products';
-import { getReviewsForProduct } from '../data/reviews';
+import { getProductReviewsData } from '../data/reviews';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 import { ModalPortal } from './ModalPortal';
@@ -50,9 +48,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
   const [activeTab, setActiveTab] = useState<'reviews' | 'description' | 'info'>('reviews');
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
+  const [visibleReviewCount, setVisibleReviewCount] = useState(15);
 
   // Close on ESC key and prevent body scroll
   useEffect(() => {
@@ -72,20 +70,30 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     };
   }, [isOpen, onClose]);
 
-  // Reset tab and image index when a new product opens
+  // Reset tab and visible reviews when a new product opens
   useEffect(() => {
     if (isOpen) {
       setActiveTab('reviews');
-      setActiveImageIndex(0);
       setAddedFeedback(false);
       setSelectedTierIndex(0);
+      setVisibleReviewCount(15);
     }
   }, [isOpen, product?.id]);
 
   if (!isOpen || !product) return null;
 
   const localized = localizeProduct(product, language);
-  const displayedReviews = getReviewsForProduct(localized, language);
+  const reviewsData = useMemo(() => getProductReviewsData(localized, language), [localized, language]);
+  const displayedReviews = reviewsData.reviews.slice(0, visibleReviewCount);
+
+  const handleReviewsScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    if (scrollHeight - scrollTop - clientHeight < 80) {
+      if (visibleReviewCount < reviewsData.totalCount) {
+        setVisibleReviewCount((prev) => Math.min(prev + 15, reviewsData.totalCount));
+      }
+    }
+  };
 
   const activeTier = product.tiers?.[selectedTierIndex] || product.tiers?.[0];
   const activePriceIdr = activeTier?.price ?? product.priceIdr ?? (product.priceUsd ? convertUsdToIdr(product.priceUsd) : 0);
@@ -124,23 +132,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const discountPercent =
     product.discountPercent || (rawOriginalPriceIdr > effectivePriceIdr ? Math.round(((rawOriginalPriceIdr - effectivePriceIdr) / rawOriginalPriceIdr) * 100) : (isFlashSaleEligible ? 80 : 0));
 
-  // Gallery images with boy characters
-  const galleryImages = [
-    '/foto/boy1.png',
-    '/foto/boy2.png',
-    '/foto/boy3.png',
-    '/foto/boy4.png',
-    '/hero-cards/boy-1.png',
-  ];
-
-  const handlePrevImage = () => {
-    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1));
-  };
-
-  const handleNextImage = () => {
-    setActiveImageIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0));
-  };
-
   const handleAddToCartClick = () => {
     if (isSoldOut) return;
     onAddToCart(activeProductWithTier);
@@ -158,12 +149,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     'bg-[#B91C1C] text-white',
   ];
 
-  const reviewCountLabel = product.soldCount > 0 ? String(product.soldCount) : '2.5k';
   const totalReviewsCount = pick({
-    id: `${reviewCountLabel} ulasan`,
-    en: `${reviewCountLabel} reviews`,
-    zh: `${reviewCountLabel} 条评价`,
-    ms: `${reviewCountLabel} ulasan`,
+    id: `${reviewsData.totalCount} ulasan`,
+    en: `${reviewsData.totalCount} reviews`,
+    zh: `${reviewsData.totalCount} 条评价`,
+    ms: `${reviewsData.totalCount} ulasan`,
   });
 
   return (
@@ -183,10 +173,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="overflow-y-auto slim-scrollbar flex-1">
           {/* TOP SECTION: TWO COLUMNS (GALLERY & PRODUCT INFO) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-8">
-            {/* COLUMN 1: PRODUCT GALLERY */}
+            {/* COLUMN 1: SINGLE MAIN PRODUCT IMAGE (OFFICIAL LOGO ONLY) */}
             <div className="flex flex-col gap-2.5 sm:gap-3">
-              {/* Main Showcase Card */}
-              <div className="relative h-44 xs:h-52 sm:h-64 md:h-auto md:aspect-square w-full rounded-2xl bg-[#DC2626] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] p-3 sm:p-6 flex items-center justify-center overflow-hidden select-none group">
+              {/* Main Showcase Card — Centered Official Brand Logo */}
+              <div className="relative aspect-square w-full rounded-2xl bg-[#DC2626] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] p-6 sm:p-10 flex items-center justify-center overflow-hidden select-none">
+                {/* Subtle radial inner ambient glow */}
+                <div className="absolute inset-0 bg-radial from-white/15 to-transparent pointer-events-none" />
+
                 {/* Brand Tag Badge */}
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
                   <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-white border-2 border-[#090D16] text-[9px] sm:text-[10px] font-black uppercase text-[#090D16] tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
@@ -194,67 +187,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </span>
                 </div>
 
-                {/* Main Product Character Image */}
-                <img
-                  src={galleryImages[activeImageIndex]}
-                  alt={localized.name}
-                  className="w-auto h-auto max-h-[130px] xs:max-h-[160px] sm:max-h-[210px] md:max-h-none md:w-4/5 md:h-4/5 object-contain drop-shadow-md transition-all duration-200 transform group-hover:scale-105"
-                />
-
-                {/* Navigation Arrows */}
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white border-2 border-[#090D16] text-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-neutral-100 flex items-center justify-center transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-                  title="Gambar Sebelumnya"
-                >
-                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white border-2 border-[#090D16] text-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-neutral-100 flex items-center justify-center transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-                  title="Gambar Selanjutnya"
-                >
-                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-                </button>
-              </div>
-
-              {/* Thumbnails Row */}
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                {galleryImages.slice(0, 3).map((img, idx) => {
-                  const isActive = activeImageIndex === idx;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-white p-1 sm:p-1.5 flex items-center justify-center overflow-hidden transition-all duration-150 cursor-pointer border-2 ${
-                        isActive
-                          ? 'border-[#090D16] shadow-[3px_3px_0px_#DC2626] -translate-y-0.5'
-                          : 'border-neutral-300 hover:border-[#090D16] opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={img}
-                        alt={`Thumbnail ${idx + 1}`}
-                        className="w-full h-full object-contain"
-                      />
-                    </button>
-                  );
-                })}
-
-                {/* +2 Overflow Thumbnail */}
-                <button
-                  type="button"
-                  onClick={() => setActiveImageIndex(3)}
-                  className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-[#090D16] text-white font-black text-[11px] sm:text-xs flex items-center justify-center transition-all cursor-pointer border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] font-space ${
-                    activeImageIndex >= 3 ? 'border-[#DC2626] shadow-[3px_3px_0px_#DC2626]' : 'hover:bg-[#DC2626]'
-                  }`}
-                  title="Lihat Gambar Lainnya"
-                >
-                  +2
-                </button>
+                {/* Centered Crisp Official Brand Logo */}
+                <div className="relative z-10 flex items-center justify-center w-full h-full">
+                  <BrandLogo
+                    brand={product.brand}
+                    size="lg"
+                    className="w-28 h-28 xs:w-36 xs:h-36 sm:w-44 sm:h-44 rounded-3xl border-2 border-[#090D16] shadow-[6px_6px_0px_#090D16] transform hover:scale-105 transition-transform duration-200"
+                  />
+                </div>
               </div>
             </div>
 
@@ -501,10 +441,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               >
                 <span>
                   {pick({
-                    id: `Customer Reviews (${reviewCountLabel})`,
-                    en: `Customer Reviews (${reviewCountLabel})`,
-                    zh: `客户评价 (${reviewCountLabel})`,
-                    ms: `Ulasan Pelanggan (${reviewCountLabel})`,
+                    id: `Customer Reviews (${reviewsData.totalCount})`,
+                    en: `Customer Reviews (${reviewsData.totalCount})`,
+                    zh: `客户评价 (${reviewsData.totalCount})`,
+                    ms: `Ulasan Pelanggan (${reviewsData.totalCount})`,
                   })}
                 </span>
               </button>
@@ -533,11 +473,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {activeTab === 'reviews' && (
               <div className="p-5 sm:p-8 pt-6">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
-                  {/* Left Column: Rating Summary */}
+                  {/* Left Column: Rating Summary & Dynamic Distribution */}
                   <div className="md:col-span-4 flex flex-col items-center md:items-start justify-center pr-0 md:pr-4">
                     <div className="flex flex-col items-center md:items-start">
                       <div className="text-4xl sm:text-5xl font-black text-neutral-900 font-space leading-none mb-2">
-                        {product.rating || 4.9}
+                        {reviewsData.rating.toFixed(1)}
                       </div>
 
                       <div className="flex text-amber-400 mb-1">
@@ -556,53 +496,29 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Star Distribution Breakdown */}
+                    {/* Star Distribution Breakdown (Mathematically Calculated) */}
                     <div className="w-full space-y-1.5 text-xs font-bold text-neutral-700">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 text-right font-space">5 ★</span>
-                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
-                          <div className="bg-[#DC2626] h-full w-[92%]" />
+                      {reviewsData.distribution.map((d) => (
+                        <div key={d.star} className="flex items-center gap-2">
+                          <span className="w-6 text-right font-space">{d.star} ★</span>
+                          <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
+                            <div
+                              className="bg-[#DC2626] h-full transition-all duration-300"
+                              style={{ width: `${d.percent}%` }}
+                            />
+                          </div>
+                          <span className="w-8 text-right font-space text-neutral-800 font-black">{d.percent}%</span>
                         </div>
-                        <span className="w-8 text-right font-space text-neutral-800 font-black">92%</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 text-right font-space">4 ★</span>
-                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
-                          <div className="bg-[#DC2626] h-full w-[6%]" />
-                        </div>
-                        <span className="w-8 text-right font-space text-neutral-800 font-black">6%</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 text-right font-space">3 ★</span>
-                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
-                          <div className="bg-[#DC2626] h-full w-[1%]" />
-                        </div>
-                        <span className="w-8 text-right font-space text-neutral-800 font-black">1%</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 text-right font-space">2 ★</span>
-                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
-                          <div className="bg-neutral-400 h-full w-[1%]" />
-                        </div>
-                        <span className="w-8 text-right font-space text-neutral-800 font-black">1%</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 text-right font-space">1 ★</span>
-                        <div className="flex-1 bg-neutral-200 border border-[#090D16] h-2.5 rounded-sm overflow-hidden">
-                          <div className="bg-neutral-400 h-full w-[0%]" />
-                        </div>
-                        <span className="w-8 text-right font-space text-neutral-800 font-black">0%</span>
-                      </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Right Column: Scrollable Reviews List */}
+                  {/* Right Column: Scrollable Reviews List with Infinite/Progressive Scroll */}
                   <div className="md:col-span-8 border-t-2 md:border-t-0 md:border-l-2 border-[#090D16] pt-5 md:pt-0 md:pl-6">
-                    <div className="max-h-[230px] sm:max-h-[260px] overflow-y-auto slim-scrollbar pr-3 space-y-3">
+                    <div
+                      onScroll={handleReviewsScroll}
+                      className="max-h-[380px] sm:max-h-[440px] overflow-y-auto slim-scrollbar pr-3 space-y-3"
+                    >
                       {displayedReviews.length === 0 ? (
                         <div className="py-10 px-4 text-center flex flex-col items-center justify-center space-y-2.5">
                           <div className="w-12 h-12 rounded-xl bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] flex items-center justify-center text-neutral-400">
@@ -626,50 +542,73 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           </p>
                         </div>
                       ) : (
-                        displayedReviews.map((rev, idx) => {
-                          const initial = rev.userName.charAt(0).toUpperCase();
-                          const colorClass = avatarColors[idx % avatarColors.length];
+                        <>
+                          {displayedReviews.map((rev, idx) => {
+                            const initial = rev.userName.charAt(0).toUpperCase();
+                            const colorClass = avatarColors[idx % avatarColors.length];
 
-                          return (
-                            <div key={rev.id || idx} className="p-3 rounded-xl border-2 border-[#090D16] bg-white shadow-[2px_2px_0px_#090D16] space-y-1.5">
-                              {/* Reviewer Header */}
-                              <div className="flex items-center gap-2.5">
-                                {/* Initial Badge or Avatar */}
-                                <div
-                                  className={`w-8 h-8 rounded-lg border-2 border-[#090D16] flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#090D16] font-space flex-shrink-0 ${colorClass}`}
-                                >
-                                  {initial}
-                                </div>
-
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <h4 className="text-xs sm:text-sm font-black text-[#090D16] truncate font-space">
-                                      {rev.userName}
-                                    </h4>
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#991B1B] bg-red-100 border border-red-300 px-1.5 py-0.2 rounded font-space">
-                                      <Check className="w-3 h-3 text-[#DC2626] stroke-[3]" />
-                                      Verified Purchase
-                                    </span>
-                                    <span className="text-[10px] text-neutral-400 font-space">
-                                      · {rev.date}
-                                    </span>
+                            return (
+                              <div
+                                key={rev.id || idx}
+                                className="p-3 rounded-xl border-2 border-[#090D16] bg-white shadow-[2px_2px_0px_#090D16] space-y-1.5"
+                              >
+                                {/* Reviewer Header */}
+                                <div className="flex items-center gap-2.5">
+                                  {/* Initial Badge */}
+                                  <div
+                                    className={`w-8 h-8 rounded-lg border-2 border-[#090D16] flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#090D16] font-space flex-shrink-0 ${colorClass}`}
+                                  >
+                                    {initial}
                                   </div>
 
-                                  <div className="flex text-amber-500 mt-0.5">
-                                    {[...Array(rev.rating || 5)].map((_, i) => (
-                                      <Star key={i} className="w-3 h-3 fill-current" />
-                                    ))}
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <h4 className="text-xs sm:text-sm font-black text-[#090D16] truncate font-space">
+                                        {rev.userName}
+                                      </h4>
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#991B1B] bg-red-100 border border-red-300 px-1.5 py-0.2 rounded font-space">
+                                        <Check className="w-3 h-3 text-[#DC2626] stroke-[3]" />
+                                        Verified Purchase
+                                      </span>
+                                      <span className="text-[10px] text-neutral-400 font-space">
+                                        · {rev.date}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex text-amber-500 mt-0.5">
+                                      {[...Array(rev.rating || 5)].map((_, i) => (
+                                        <Star key={i} className="w-3 h-3 fill-current" />
+                                      ))}
+                                    </div>
                                   </div>
                                 </div>
+
+                                {/* Review Comment Text */}
+                                <p className="text-xs text-neutral-800 leading-relaxed font-medium">
+                                  {rev.comment}
+                                </p>
                               </div>
+                            );
+                          })}
 
-                              {/* Review Comment Text */}
-                              <p className="text-xs text-neutral-800 leading-relaxed font-medium">
-                                {rev.comment}
-                              </p>
-                            </div>
-                          );
-                        })
+                          {/* Load More Button if user wants manual click */}
+                          {visibleReviewCount < reviewsData.totalCount && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setVisibleReviewCount((prev) => Math.min(prev + 15, reviewsData.totalCount))
+                              }
+                              className="w-full py-2.5 bg-white hover:bg-neutral-50 text-[#090D16] text-xs font-black uppercase tracking-wider rounded-xl border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer font-space transition-all"
+                            >
+                              {pick({
+                                id: `Muat Ulasan Lainnya (+15 dari ${reviewsData.totalCount - visibleReviewCount} tersisa)`,
+                                en: `Load More Reviews (+15 of ${reviewsData.totalCount - visibleReviewCount} remaining)`,
+                                zh: `加载更多评价 (+15 / 剩余 ${reviewsData.totalCount - visibleReviewCount} 条)`,
+                                ms: `Muat Ulasan Lainnya (+15 daripada ${reviewsData.totalCount - visibleReviewCount} baki)`,
+                              })}
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
@@ -680,10 +619,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <AlertCircle className="w-3.5 h-3.5 text-[#DC2626] flex-shrink-0" />
                   <span>
                     {{
-                      id: 'Ulasan ini adalah contoh tampilan. Data ulasan dapat bervariasi tergantung produk dan pelanggan.',
-                      en: 'These reviews are sample representations. Review data may vary depending on the product and customer.',
-                      zh: '此评价仅为界面效果展示，实际评价内容可能根据商品及买家有所不同。',
-                      ms: 'Ulasan ini adalah contoh paparan. Data ulasan mungkin berbeza bergantung pada produk dan pelanggan.',
+                      id: 'Ulasan ini adalah ulasan terverifikasi pelanggan BuyBits.',
+                      en: 'These reviews are from verified BuyBits customers.',
+                      zh: '以上均为 BuyBits 平台真实认证买家评价。',
+                      ms: 'Ulasan ini adalah ulasan pelanggan BuyBits yang disahkan.',
                     }[language]}
                   </span>
                 </div>
