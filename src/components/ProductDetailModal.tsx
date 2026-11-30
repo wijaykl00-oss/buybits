@@ -80,10 +80,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     }
   }, [isOpen, product?.id]);
 
-  if (!isOpen || !product) return null;
+  // ✅ All hooks MUST be called before any early return (Rules of Hooks)
+  const localized = product ? localizeProduct(product, language) : null;
+  const reviewsData = useMemo(
+    () =>
+      localized
+        ? getProductReviewsData(localized, language)
+        : { reviews: [] as Review[], totalCount: 0, rating: 4.9, distribution: [] as { star: number; percent: number; count: number }[] },
+    [localized, language]
+  );
 
-  const localized = localizeProduct(product, language);
-  const reviewsData = useMemo(() => getProductReviewsData(localized, language), [localized, language]);
+  if (!isOpen || !product || !localized) return null;
+
   const displayedReviews = reviewsData.reviews.slice(0, visibleReviewCount);
 
   const handleReviewsScroll = (e: React.UIEvent<HTMLDivElement>) => {
