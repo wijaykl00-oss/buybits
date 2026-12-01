@@ -47,24 +47,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
+      <div className="modal-content bg-[#FFFDF8] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[6px_6px_0px_#171717] border-2 border-[#171717] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white p-1.5 rounded-lg transition-all duration-150 cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="absolute top-5 right-5 bg-[#F5F0E6] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] text-[#171717] hover:bg-[#D9252A] hover:text-white p-1.5 rounded-lg transition-colors duration-150 cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           <X className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-[#DC2626] border-2 border-[#090D16] text-white flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#090D16]">
+          <div className="w-12 h-12 rounded-xl bg-[#F28C28] border-2 border-[#171717] text-white flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#171717]">
             <ShieldCheck className="w-6 h-6 stroke-[2.5]" />
           </div>
-          <h3 className="text-xl font-black text-[#090D16] uppercase tracking-tight font-display">
+          <h3 className="text-xl font-black text-[#101321] uppercase tracking-tight font-display">
             {isRegister ? t('auth.register_title') : t('auth.signin_title')}
           </h3>
-          <p className="text-xs text-neutral-600 mt-1 max-w-xs mx-auto font-medium">
+          <p className="text-xs text-[#171717]/75 mt-1 max-w-xs mx-auto font-medium">
             {isRegister ? t('auth.register_subtitle') : t('auth.signin_subtitle')}
           </p>
         </div>
@@ -145,13 +145,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs font-black uppercase tracking-wider transition-all duration-150 mt-4 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#F28C28] hover:bg-[#DF7918] text-white text-xs font-black uppercase tracking-wider transition-colors duration-150 mt-4 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-2 cursor-pointer"
           >
             {isLoading ? (
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-yellow-300" />
+                <Sparkles className="w-4 h-4 text-[#FFFDF8]" />
                 <span>{isRegister ? t('auth.register_btn') : t('auth.signin_btn')}</span>
               </>
             )}
@@ -159,12 +159,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </form>
 
         {/* Switch between Login and Register */}
-        <div className="text-center mt-5 pt-4 border-t-2 border-[#090D16] text-xs text-neutral-700">
+        <div className="text-center mt-5 pt-4 border-t-2 border-[#171717] text-xs text-neutral-700">
           {isRegister ? (
             <button
               type="button"
               onClick={() => setIsRegister(false)}
-              className="font-black text-[#DC2626] hover:underline cursor-pointer uppercase font-space"
+              className="font-black text-[#D9252A] hover:underline cursor-pointer uppercase font-space"
             >
               {t('auth.have_account')}
             </button>
@@ -172,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => setIsRegister(true)}
-              className="font-black text-[#DC2626] hover:underline cursor-pointer uppercase font-space"
+              className="font-black text-[#D9252A] hover:underline cursor-pointer uppercase font-space"
             >
               {t('auth.no_account')}
             </button>

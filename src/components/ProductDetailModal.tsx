@@ -210,12 +210,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      {/* Main Modal Card — Neobrutalism */}
-      <div className="modal-content relative w-full max-w-4xl bg-[#FDFBF7] rounded-2xl shadow-[8px_8px_0px_#090D16] overflow-hidden border-2 border-[#090D16] flex flex-col font-space z-10">
+      {/* Main Modal Card — Konoha Editorial */}
+      <div className="modal-content relative w-full max-w-4xl bg-[#FFFDF8] rounded-2xl shadow-[6px_6px_0px_#171717] overflow-hidden border-2 border-[#171717] flex flex-col font-space z-10">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-5 sm:right-5 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center cursor-pointer z-30"
+          className="absolute top-3 right-3 sm:top-5 sm:right-5 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#F5F0E6] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] text-[#171717] hover:bg-[#D9252A] hover:text-white transition-colors duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center cursor-pointer z-30"
           title="Tutup"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
@@ -225,16 +225,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="overflow-y-auto slim-scrollbar flex-1">
           {/* TOP SECTION: TWO COLUMNS (GALLERY & PRODUCT INFO) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-8">
-            {/* COLUMN 1: SINGLE MAIN PRODUCT IMAGE (OFFICIAL LOGO ONLY) */}
+            {/* COLUMN 1: SINGLE MAIN PRODUCT IMAGE */}
             <div className="flex flex-col gap-2.5 sm:gap-3">
-              {/* Main Showcase Card — Centered Official Brand Logo */}
-              <div className="relative aspect-square w-full rounded-2xl bg-[#DC2626] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] p-6 sm:p-10 flex items-center justify-center overflow-hidden select-none">
-                {/* Subtle radial inner ambient glow */}
-                <div className="absolute inset-0 bg-radial from-white/15 to-transparent pointer-events-none" />
-
+              {/* Main Showcase Card */}
+              <div className="relative aspect-square w-full rounded-2xl bg-[#D9252A] border-2 border-[#171717] shadow-[4px_4px_0px_#171717] p-6 sm:p-10 flex items-center justify-center overflow-hidden select-none">
                 {/* Brand Tag Badge */}
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
-                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-white border-2 border-[#090D16] text-[9px] sm:text-[10px] font-black uppercase text-[#090D16] tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
+                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-[#FFFDF8] border-2 border-[#171717] text-[9px] sm:text-[10px] font-black uppercase text-[#171717] tracking-wider font-space shadow-[2px_2px_0px_#171717]">
                     {product.categoryBadgeText || product.brand.toUpperCase()}
                   </span>
                 </div>
@@ -244,7 +241,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <BrandLogo
                     brand={product.brand}
                     size="lg"
-                    className="w-28 h-28 xs:w-36 xs:h-36 sm:w-44 sm:h-44 rounded-3xl border-2 border-[#090D16] shadow-[6px_6px_0px_#090D16] transform hover:scale-105 transition-transform duration-200"
+                    className="w-28 h-28 xs:w-36 xs:h-36 sm:w-44 sm:h-44 rounded-3xl border-2 border-[#171717] shadow-[6px_6px_0px_#171717] transform hover:scale-105 transition-transform duration-200"
                   />
                 </div>
               </div>
@@ -256,31 +253,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {/* Brand Logo & Product Name */}
                 <div className="flex items-center gap-2.5 mb-2">
                   <BrandLogo brand={product.brand} size="md" />
-                  <h2 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight font-display uppercase">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#101321] tracking-tight font-display uppercase">
                     {localized.name}
                   </h2>
                 </div>
 
                 {/* Short Description */}
-                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed font-medium mb-3">
+                <p className="text-xs sm:text-sm text-[#171717]/75 leading-relaxed font-medium mb-3">
                   {localized.description}
                 </p>
 
                 {/* Rating Row */}
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="flex text-amber-400">
+                  <div className="flex text-[#F28C28]">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-current" />
                     ))}
                   </div>
-                  <span className="text-xs font-bold text-neutral-800 font-space">
+                  <span className="text-xs font-bold text-[#101321] font-space">
                     {product.rating || 4.9} ({totalReviewsCount})
                   </span>
                 </div>
 
-                {/* Price Row: Large Red IDR, Strikethrough Original, Discount Pill */}
+                {/* Price Row */}
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
-                  <span className="text-3xl sm:text-4xl font-black text-red-600 font-space tracking-tight">
+                  <span className="text-3xl sm:text-4xl font-black text-[#D9252A] font-space tracking-tight">
                     {displayPrice}
                   </span>
 
@@ -393,7 +390,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         onBuyNow(activeProductWithTier);
                         onClose();
                       }}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space"
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-[#F28C28] hover:bg-[#DF7918] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-colors duration-150 cursor-pointer font-space"
                     >
                       <Zap className="w-4 h-4 fill-current" />
                       <span>BUY NOW</span>
@@ -403,7 +400,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddToCartClick}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-white hover:bg-neutral-50 text-[#090D16] border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space relative"
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-[#101321] hover:bg-[#D9252A] text-[#FFFDF8] border-2 border-[#171717] shadow-[4px_4px_0px_#171717] text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-colors duration-150 cursor-pointer font-space relative"
                     >
                       {addedFeedback ? (
                         <>

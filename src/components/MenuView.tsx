@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useDeferredValue } from 'react';
 import { Search, Filter, Sparkles, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
 import { CategoryType, Product, BrandType } from '../types';
 import { ProductCard } from './ProductCard';
@@ -17,7 +17,7 @@ interface MenuViewProps {
   onSearchChange: (q: string) => void;
 }
 
-export const MenuView: React.FC<MenuViewProps> = ({
+export const MenuView: React.FC<MenuViewProps> = React.memo(({
   products,
   onQuickView,
   onBuyNow,
@@ -31,6 +31,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<CategoryType>('ALL');
   const [selectedBrand, setSelectedBrand] = useState<BrandType | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<'recommended' | 'price_low' | 'price_high' | 'sold' | 'rating'>('recommended');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const categories: CategoryType[] = [
     'ALL',
@@ -82,9 +83,9 @@ export const MenuView: React.FC<MenuViewProps> = ({
         if (selectedBrand !== 'ALL' && p.brand !== selectedBrand) {
           return false;
         }
-        // Search filter
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
+        // Search filter (deferred to keep input typing crisp)
+        if (deferredSearchQuery.trim()) {
+          const q = deferredSearchQuery.toLowerCase();
           const matchName = p.name.toLowerCase().includes(q);
           const matchDesc = p.description.toLowerCase().includes(q);
           const matchCat = p.category.toLowerCase().includes(q);
@@ -102,14 +103,14 @@ export const MenuView: React.FC<MenuViewProps> = ({
         if (sortBy === 'rating') return b.rating - a.rating;
         return 0;
       });
-  }, [products, selectedCategory, selectedBrand, searchQuery, sortBy]);
+  }, [products, selectedCategory, selectedBrand, deferredSearchQuery, sortBy]);
 
   return (
     <div className="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page Header */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 text-red-600 text-xs font-black uppercase tracking-wider mb-1 font-space">
-          <Sparkles className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-[#D9252A] text-xs font-black uppercase tracking-wider mb-1 font-space">
+          <Sparkles className="w-4 h-4 text-[#F28C28]" />
           <span>
             {pick({
               id: 'Katalog Lengkap Produk & Akun AI',
@@ -119,7 +120,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             })}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-black text-neutral-900 uppercase tracking-tight font-display">
+        <h1 className="text-2xl sm:text-4xl font-black text-[#101321] uppercase tracking-tight font-display">
           {pick({
             id: 'MENU PRODUK & LAYANAN AI',
             en: 'PRODUCT CATALOG & AI SERVICES',
@@ -127,7 +128,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             ms: 'MENU PRODUK & PERKHIDMATAN AI',
           })}
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-600 mt-1 max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#171717]/75 mt-1 max-w-2xl leading-relaxed">
           {pick({
             id: 'Pilih akun AI resmi personal private untuk kebutuhan coding, riset skripsi, copywriting, image generator, hingga token API backend.',
             en: 'Explore official personal private AI accounts for coding, research, copywriting, image generation, and API tokens.',
@@ -137,8 +138,8 @@ export const MenuView: React.FC<MenuViewProps> = ({
         </p>
       </div>
 
-      {/* Filter and Control Bar — Neobrutalism (Red, Black & Dark Red) */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] mb-8 space-y-4">
+      {/* Filter and Control Bar — Konoha Editorial Style */}
+      <div className="bg-[#FFFDF8] rounded-2xl p-4 sm:p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] mb-8 space-y-4">
         {/* Category Buttons */}
         <div>
           <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block mb-2 font-space">
@@ -172,13 +173,13 @@ export const MenuView: React.FC<MenuViewProps> = ({
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer font-space flex items-center gap-1.5 border-2 ${
                     isSelected
-                      ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[3px_3px_0px_#7F1D1D]'
-                      : 'bg-white hover:bg-red-50 text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#DC2626] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                      ? 'bg-[#F28C28] text-white border-[#171717] shadow-[3px_3px_0px_#171717]'
+                      : 'bg-[#F5F0E6] hover:bg-white text-[#171717] border-[#171717] shadow-[2px_2px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
                   }`}
                 >
                   <span>{displayLabel}</span>
                   <span className={`text-[10px] px-1.5 py-0.2 rounded font-black border ${
-                    isSelected ? 'bg-[#7F1D1D] text-white border-white' : 'bg-[#090D16] text-white border-[#090D16]'
+                    isSelected ? 'bg-[#101321] text-white border-[#171717]' : 'bg-[#101321] text-white border-[#171717]'
                   }`}>
                     {count}
                   </span>
@@ -189,17 +190,17 @@ export const MenuView: React.FC<MenuViewProps> = ({
         </div>
 
         {/* Brand Selector and Sort Selector */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#090D16]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t-2 border-[#171717]">
           {/* Brand Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-2xl no-scrollbar font-space">
             {brands.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setSelectedBrand(b.id)}
-                className={`px-3 py-1 rounded-md text-[11px] font-black whitespace-nowrap transition-all duration-150 cursor-pointer border-2 ${
+                className={`px-3 py-1 rounded-lg text-[11px] font-black whitespace-nowrap transition-colors duration-150 cursor-pointer border-2 ${
                   selectedBrand === b.id
-                    ? 'bg-[#7F1D1D] text-white border-[#090D16] shadow-[2px_2px_0px_#DC2626]'
-                    : 'bg-white text-neutral-800 border-neutral-300 hover:border-[#DC2626]'
+                    ? 'bg-[#D9252A] text-white border-[#171717] shadow-[2px_2px_0px_#171717]'
+                    : 'bg-white text-[#171717] border-neutral-300 hover:border-[#F28C28]'
                 }`}
               >
                 {b.name}
@@ -209,11 +210,11 @@ export const MenuView: React.FC<MenuViewProps> = ({
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2 flex-shrink-0 font-space">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#DC2626]" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#F28C28]" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-white border-2 border-[#090D16] rounded-lg px-3 py-1.5 font-black text-[#090D16] shadow-[2px_2px_0px_#7F1D1D] focus:outline-hidden cursor-pointer"
+              className="text-xs bg-white border-2 border-[#171717] rounded-lg px-3 py-1.5 font-black text-[#171717] shadow-[2px_2px_0px_#171717] focus:outline-hidden cursor-pointer"
             >
               <option value="recommended">{t('store.sort_recommended')}</option>
               <option value="sold">{t('store.sort_sold')}</option>
@@ -292,4 +293,4 @@ export const MenuView: React.FC<MenuViewProps> = ({
       )}
     </div>
   );
-};
+});

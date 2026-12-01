@@ -101,25 +101,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10 h-full">
-        <div className="w-screen max-w-md bg-[#F5F2EA] border-l-2 border-[#090D16] shadow-[-6px_0px_0px_#090D16] flex flex-col h-full">
-          {/* Cart Header — Neobrutalist */}
-          <div className="p-5 border-b-2 border-[#090D16] flex items-center justify-between bg-[#DC2626]">
+        <div className="w-screen max-w-md bg-[#F5F0E6] border-l-2 border-[#171717] shadow-[-6px_0px_0px_#171717] flex flex-col h-full">
+          {/* Cart Header */}
+          <div className="p-5 border-b-2 border-[#171717] flex items-center justify-between bg-[#D9252A]">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-white text-[#DC2626] border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-[#FFFDF8] text-[#D9252A] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] flex items-center justify-center">
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-black text-white uppercase tracking-tight font-display">
+                <h3 className="text-base font-black text-[#FFFDF8] uppercase tracking-tight font-display">
                   {t('cart.title')}
                 </h3>
-                <p className="text-[11px] text-red-100 font-bold">
+                <p className="text-[11px] text-[#FFFDF8]/85 font-bold">
                   {t('cart.selected_items', { count: items.length })}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg border-2 border-white text-white hover:bg-white hover:text-[#DC2626] transition-all duration-150 cursor-pointer shadow-[2px_2px_0px_#ffffff] hover:shadow-none active:shadow-none"
+              className="p-1.5 rounded-lg border-2 border-[#171717] bg-[#FFFDF8] text-[#171717] hover:bg-[#101321] hover:text-white transition-colors duration-150 cursor-pointer shadow-[2px_2px_0px_#171717] active:shadow-none"
             >
               <X className="w-5 h-5" />
             </button>
@@ -129,18 +129,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-16 h-16 rounded-xl bg-white border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] flex items-center justify-center text-neutral-400">
+                <div className="w-16 h-16 rounded-xl bg-[#FFFDF8] border-2 border-[#171717] shadow-[3px_3px_0px_#171717] flex items-center justify-center text-[#F28C28]">
                   <ShoppingBag className="w-8 h-8" />
                 </div>
-                <h4 className="text-sm font-black text-[#090D16] uppercase font-display">
+                <h4 className="text-sm font-black text-[#101321] uppercase font-display">
                   {t('cart.empty_title')}
                 </h4>
-                <p className="text-xs text-neutral-600 max-w-xs">
+                <p className="text-xs text-[#171717]/75 max-w-xs">
                   {t('cart.empty_desc')}
                 </p>
                 <button
                   onClick={onClose}
-                  className="px-5 py-2.5 rounded-xl bg-[#090D16] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[3px_3px_0px_#DC2626] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#DC2626] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#DC2626] transition-all duration-150 cursor-pointer mt-2 font-space"
+                  className="px-5 py-2.5 rounded-xl bg-[#F28C28] hover:bg-[#DF7918] text-white text-xs font-black uppercase tracking-wider border-2 border-[#171717] shadow-[3px_3px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-150 cursor-pointer mt-2 font-space"
                 >
                   {t('cart.start_shopping')}
                 </button>

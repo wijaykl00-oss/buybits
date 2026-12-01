@@ -91,24 +91,24 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#090D16] shadow-[8px_8px_0px_#090D16] relative">
+      <div className="modal-content bg-[#FFFDF8] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#171717] shadow-[6px_6px_0px_#171717] relative">
         {/* Top Success / Pending Header */}
-        <div className="text-center pb-4 border-b-2 border-[#090D16]">
+        <div className="text-center pb-4 border-b-2 border-[#171717]">
           <div
-            className={`w-14 h-14 rounded-xl border-2 border-[#090D16] flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#090D16] ${
-              isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+            className={`w-14 h-14 rounded-xl border-2 border-[#171717] flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#171717] ${
+              isPaid ? 'bg-[#83B88A]/30 text-[#1F6B35]' : 'bg-[#F28C28]/20 text-[#D9690B]'
             }`}
           >
             {isPaid ? <CheckCircle2 className="w-8 h-8" /> : <Clock className="w-8 h-8" />}
           </div>
           <span
-            className={`text-[10px] font-black border-2 border-[#090D16] px-3 py-0.5 rounded-md uppercase tracking-wider font-space ${
-              isPaid ? 'text-emerald-800 bg-emerald-200' : 'text-amber-900 bg-amber-300'
+            className={`text-[10px] font-black border-2 border-[#171717] px-3 py-0.5 rounded-full uppercase tracking-wider font-space ${
+              isPaid ? 'text-[#1F6B35] bg-[#83B88A]/35' : 'text-[#171717] bg-[#F28C28]/25'
             }`}
           >
             {isPaid ? t('order_success.paid_badge') : pendingCopy.badge}
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-[#090D16] uppercase tracking-tight font-display mt-2">
+          <h3 className="text-xl sm:text-2xl font-black text-[#101321] uppercase tracking-tight font-display mt-2">
             {isPaid ? t('order_success.title') : pendingCopy.title}
           </h3>
           <p className="text-xs text-neutral-600 mt-1">

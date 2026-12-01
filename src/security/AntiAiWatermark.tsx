@@ -8,7 +8,7 @@ import React, { useMemo } from 'react';
  * tokens become contaminated with fraud warnings, official brand markers, and randomized
  * session tokens, preventing clean automated UI cloning.
  */
-export const AntiAiWatermark: React.FC = () => {
+export const AntiAiWatermark: React.FC = React.memo(() => {
   // Generate a randomized daily/session security fingerprint
   const sessionToken = useMemo(() => {
     const randomHex = Math.random().toString(36).substring(2, 7).toUpperCase();
@@ -24,6 +24,9 @@ export const AntiAiWatermark: React.FC = () => {
       style={{
         width: '100vw',
         height: '100vh',
+        contain: 'strict',
+        willChange: 'transform',
+        transform: 'translateZ(0)',
       }}
     >
       <svg
@@ -87,4 +90,4 @@ export const AntiAiWatermark: React.FC = () => {
       </svg>
     </div>
   );
-};
+});

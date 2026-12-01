@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useDeferredValue } from 'react';
 import {
   Search,
   ShoppingCart,
@@ -36,7 +36,7 @@ interface SubCategoryGroup {
   icon?: React.ReactNode;
 }
 
-export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
+export const ProdukAkunView: React.FC<ProdukAkunViewProps> = React.memo(({
   products,
   onQuickView,
   onBuyNow,
@@ -47,6 +47,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'STREAMING' | 'SOSMED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   // Extract Entertainment, Cloud, Creative, and Produk Akun items
   const produkAkunList = useMemo(() => {
@@ -70,7 +71,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
   // Group products by subCategory
   const groupedProducts = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
+    const q = deferredSearchQuery.toLowerCase().trim();
 
     return subCategoryGroups.map((group) => {
       const groupItems = produkAkunList.filter((p) => {
@@ -94,19 +95,15 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
         items: groupItems,
       };
     }).filter((group) => group.items.length > 0);
-  }, [produkAkunList, activeFilter, searchQuery]);
+  }, [produkAkunList, deferredSearchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] paper-bg text-neutral-900 py-8 sm:py-12 relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(#dfd9cd_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none opacity-60" />
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-red-500/5 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen bg-[#F5F0E6] paper-bg text-[#171717] py-8 sm:py-12 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header Title Section (Red & White Theme) */}
+        {/* Header Title Section */}
         <div className="mb-8 sm:mb-10 text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white border-2 border-[#090D16] text-[#DC2626] text-xs font-black tracking-wider uppercase mb-3 font-space shadow-[2px_2px_0px_#090D16]">
-            <Sparkles className="w-3.5 h-3.5 text-[#DC2626]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFDF8] border-2 border-[#171717] text-[#D9252A] text-xs font-black tracking-wider uppercase mb-3 font-space shadow-[2px_2px_0px_#171717]">
+            <Sparkles className="w-3.5 h-3.5 text-[#F28C28]" />
             <span>
               {pick({
                 id: 'Katalog Resmi Produk Akun',
@@ -117,18 +114,18 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#090D16] uppercase font-display">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#101321] uppercase font-display">
             {t('produk_akun.title')}
           </h1>
 
-          <p className="text-neutral-700 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed font-medium">
+          <p className="text-[#171717]/75 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed font-medium">
             {t('produk_akun.subtitle')}
           </p>
 
           {/* Quick Trust Badges */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4 text-xs font-black text-[#090D16] font-space">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
-              <CheckCircle2 className="w-4 h-4 text-[#DC2626]" />
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4 text-xs font-black text-[#171717] font-space">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFDF8] border-2 border-[#171717] shadow-[2px_2px_0px_#171717]">
+              <CheckCircle2 className="w-4 h-4 text-[#83B88A]" />
               <span>
                 {pick({
                   id: '100% Private & Legal',
@@ -138,12 +135,12 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                 })}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
-              <ShieldCheck className="w-4 h-4 text-[#DC2626]" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFDF8] border-2 border-[#171717] shadow-[2px_2px_0px_#171717]">
+              <ShieldCheck className="w-4 h-4 text-[#D9252A]" />
               <span>{t('footer.warranty_badge')}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16]">
-              <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFDF8] border-2 border-[#171717] shadow-[2px_2px_0px_#171717]">
+              <Zap className="w-4 h-4 text-[#F28C28] fill-[#F28C28]" />
               <span>
                 {pick({
                   id: 'Pengiriman Instan 1-3 Menit',
@@ -156,16 +153,16 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
           </div>
         </div>
 
-        {/* Filter Pills & Search Bar (Neobrutalism Container) */}
-        <div className="bg-white rounded-2xl p-4 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        {/* Filter Pills & Search Bar */}
+        <div className="bg-[#FFFDF8] rounded-2xl p-4 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Category Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar font-space">
             <button
               onClick={() => setActiveFilter('ALL')}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-2 ${
+              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap border-2 ${
                 activeFilter === 'ALL'
-                  ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[2px_2px_0px_#090D16]'
-                  : 'bg-white text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                  ? 'bg-[#F28C28] text-white border-[#171717] shadow-[2px_2px_0px_#171717]'
+                  : 'bg-[#F5F0E6] text-[#171717] border-[#171717] shadow-[2px_2px_0px_#171717]'
               }`}
             >
               {t('produk_akun.all')}
@@ -173,10 +170,10 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
             <button
               onClick={() => setActiveFilter('STREAMING')}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-2 ${
+              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap border-2 ${
                 activeFilter === 'STREAMING'
-                  ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[2px_2px_0px_#090D16]'
-                  : 'bg-white text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                  ? 'bg-[#F28C28] text-white border-[#171717] shadow-[2px_2px_0px_#171717]'
+                  : 'bg-[#F5F0E6] text-[#171717] border-[#171717] shadow-[2px_2px_0px_#171717]'
               }`}
             >
               {t('produk_akun.streaming')}
@@ -184,10 +181,10 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
             <button
               onClick={() => setActiveFilter('SOSMED')}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-2 ${
+              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-colors duration-150 cursor-pointer whitespace-nowrap border-2 ${
                 activeFilter === 'SOSMED'
-                  ? 'bg-[#DC2626] text-white border-[#090D16] shadow-[2px_2px_0px_#090D16]'
-                  : 'bg-white text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                  ? 'bg-[#F28C28] text-white border-[#171717] shadow-[2px_2px_0px_#171717]'
+                  : 'bg-[#F5F0E6] text-[#171717] border-[#171717] shadow-[2px_2px_0px_#171717]'
               }`}
             >
               {t('produk_akun.sosmed')}
@@ -202,7 +199,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('produk_akun.search_placeholder')}
-              className="w-full bg-white border-2 border-[#090D16] rounded-xl pl-9 pr-3.5 py-2 text-xs text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16] transition-all"
+              className="w-full bg-white border-2 border-[#171717] rounded-xl pl-9 pr-3.5 py-2 text-xs text-[#171717] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#171717] transition-all"
             />
           </div>
         </div>
@@ -241,13 +238,13 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
           <div className="space-y-10 sm:space-y-12">
             {groupedProducts.map((group) => (
               <section key={group.id} className="space-y-4">
-                {/* Neobrutalist Category Header */}
-                <div className="flex items-center gap-3 pb-2 border-b-2 border-[#090D16]">
-                  <h2 className="text-base sm:text-lg font-black tracking-wider text-[#DC2626] uppercase font-display">
+                {/* Konoha Editorial Category Header */}
+                <div className="flex items-center gap-3 pb-2 border-b-2 border-[#171717]">
+                  <h2 className="text-base sm:text-lg font-black tracking-wider text-[#D9252A] uppercase font-display">
                     {group.title}
                   </h2>
                   {group.badge && (
-                    <span className="text-[10px] font-black text-[#090D16] bg-white px-2.5 py-0.5 rounded-md border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] font-space uppercase">
+                    <span className="text-[10px] font-black text-[#171717] bg-[#FFFDF8] px-2.5 py-0.5 rounded-md border-2 border-[#171717] shadow-[2px_2px_0px_#171717] font-space uppercase">
                       {group.badge}
                     </span>
                   )}
@@ -274,13 +271,13 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                         onClick={() => onQuickView(product)}
                         className={`rounded-2xl p-5 border-2 flex flex-col justify-between group relative overflow-hidden cursor-pointer select-none transition-all duration-150 ${
                           isSoldOut
-                            ? 'bg-[#F2EFE8] border-neutral-400 shadow-[4px_4px_0px_#6b7280] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#6b7280] active:translate-x-1 active:translate-y-1 active:shadow-none'
-                            : 'bg-white border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:shadow-[6px_6px_0px_#DC2626] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none'
+                            ? 'bg-[#EAE4D7] border-neutral-400 shadow-[4px_4px_0px_#6b7280]'
+                            : 'bg-[#FFFDF8] border-[#171717] shadow-[4px_4px_0px_#171717] hover:shadow-[6px_6px_0px_#F28C28] hover:-translate-x-0.5 hover:-translate-y-0.5'
                         }`}
                       >
                         {/* Sold Out Tag on Top Right */}
                         {isSoldOut && (
-                          <div className="absolute top-0 right-0 bg-neutral-600 text-white text-[10px] font-black px-3 py-1 rounded-bl-lg z-10 uppercase tracking-wider font-space border-l-2 border-b-2 border-neutral-800">
+                          <div className="absolute top-0 right-0 bg-[#101321] text-white text-[10px] font-black px-3 py-1 rounded-bl-lg z-10 uppercase tracking-wider font-space border-l-2 border-b-2 border-[#171717]">
                             {soldOutLabel}
                           </div>
                         )}
@@ -303,10 +300,10 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                                 e.stopPropagation();
                                 onQuickView(product);
                               }}
-                              className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
+                              className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-colors cursor-pointer ${
                                 isSoldOut
                                   ? 'bg-neutral-200 text-neutral-600 border-neutral-400 shadow-[2px_2px_0px_#9ca3af]'
-                                  : 'bg-white text-[#090D16] border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626]'
+                                  : 'bg-[#F5F0E6] text-[#171717] border-[#171717] shadow-[2px_2px_0px_#171717] hover:bg-[#F28C28] hover:text-white'
                               }`}
                               title={t('product.view_details')}
                             >
@@ -320,7 +317,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                               onQuickView(product);
                             }}
                             className={`text-sm sm:text-[15px] font-black leading-snug cursor-pointer transition-colors uppercase font-display line-clamp-2 ${
-                              isSoldOut ? 'text-neutral-600' : 'text-[#090D16] group-hover:text-[#DC2626]'
+                              isSoldOut ? 'text-neutral-600' : 'text-[#101321] group-hover:text-[#D9252A]'
                             }`}
                           >
                             {localizeProduct(product, language).name}
@@ -336,7 +333,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                           >
                             <span
                               className={`text-lg sm:text-xl font-black tracking-tight font-space ${
-                                isSoldOut ? 'text-neutral-500' : 'text-[#DC2626]'
+                                isSoldOut ? 'text-neutral-500' : 'text-[#D9252A]'
                               }`}
                             >
                               {displayPrice}
@@ -354,14 +351,14 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
 
                           {/* Minimal Purchase Alert Box */}
                           {product.minOrderNote && (
-                            <div className="mt-3 px-2.5 py-1.5 rounded-lg bg-amber-100 border-2 border-amber-600 text-[11px] font-black text-amber-900 font-space shadow-[2px_2px_0px_#d97706]">
+                            <div className="mt-3 px-2.5 py-1.5 rounded-lg bg-[#F28C28]/15 border-2 border-[#F28C28] text-[11px] font-black text-[#171717] font-space">
                               {product.minOrderNote}
                             </div>
                           )}
                         </div>
 
                         {/* Bottom Actions */}
-                        <div className="pt-4 mt-3 border-t-2 border-[#090D16] flex items-center gap-2">
+                        <div className="pt-4 mt-3 border-t-2 border-[#171717] flex items-center gap-2">
                           {isSoldOut ? (
                             <button
                               type="button"
@@ -381,7 +378,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                                   e.stopPropagation();
                                   onBuyNow(product);
                                 }}
-                                className="flex-1 py-2.5 rounded-lg bg-[#DC2626] text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 cursor-pointer font-space"
+                                className="flex-1 py-2.5 rounded-lg bg-[#101321] hover:bg-[#D9252A] text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#171717] shadow-[3px_3px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-colors duration-150 cursor-pointer font-space"
                               >
                                 <ShoppingCart className="w-3.5 h-3.5" />
                                 <span>{t('product.buy')}</span>
@@ -393,7 +390,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
                                   e.stopPropagation();
                                   onAddToCart(product);
                                 }}
-                                className="p-2.5 rounded-lg bg-white border-2 border-[#090D16] text-[#090D16] shadow-[3px_3px_0px_#090D16] hover:bg-[#090D16] hover:text-white transition-all cursor-pointer flex items-center justify-center"
+                                className="p-2.5 rounded-lg bg-[#F28C28] hover:bg-[#DF7918] border-2 border-[#171717] text-white shadow-[3px_3px_0px_#171717] transition-colors cursor-pointer flex items-center justify-center"
                                 title={t('product.add_cart')}
                               >
                                 <ShoppingCart className="w-4 h-4" />
@@ -412,4 +409,4 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = ({
       </div>
     </div>
   );
-};
+});

@@ -203,7 +203,8 @@ export class Database {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-      fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
+      // Compact JSON reduces db.json size and synchronous serialization overhead
+      fs.writeFileSync(DB_FILE, JSON.stringify(this.data), 'utf-8');
     } catch (err) {
       console.error('[DB] Failed to save database file', err);
     }
@@ -243,9 +244,26 @@ export class Database {
   }
 
   getAvailableStockForProduct(productId: string): number {
-    return this.data.inventory.filter(
-      (item) => item.productId === productId && item.status === 'AVAILABLE'
-    ).length;
+    let count = 0;
+    for (const item of this.data.inventory) {
+      if (item.productId === productId && item.status === 'AVAILABLE') {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /**
+   * Single-pass O(M) inventory tally for all products (avoids N*M nested scans on /api/products).
+   */
+  getAvailableStockMap(): Map<string, number> {
+    const map = new Map<string, number>();
+    for (const item of this.data.inventory) {
+      if (item.status === 'AVAILABLE') {
+        map.set(item.productId, (map.get(item.productId) || 0) + 1);
+      }
+    }
+    return map;
   }
 
   addInventoryItems(newItems: InventoryItem[]): void {

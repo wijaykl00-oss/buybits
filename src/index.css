@@ -73,26 +73,59 @@
     background: #94a3b8;
   }
 
-  /* Realistic Paper Utilities */
+  :root {
+    --konoha-cream: #F5F0E6;
+    --naruto-orange: #F28C28;
+    --akatsuki-red: #D9252A;
+    --midnight-navy: #101321;
+    --konoha-green: #83B88A;
+    --soft-white: #FFFDF8;
+    --dark-outline: #171717;
+  }
+
+  /* Realistic Konoha Paper & Washi Editorial Utilities */
   .paper-bg {
-    background-color: #F6F3EC;
-    background-image: 
-      radial-gradient(#E0DACF 0.65px, transparent 0.65px),
-      radial-gradient(#E0DACF 0.65px, #F6F3EC 0.65px);
+    background-color: #F5F0E6;
+    background-image:
+      radial-gradient(rgba(23, 23, 23, 0.06) 0.75px, transparent 0.75px);
     background-size: 24px 24px;
-    background-position: 0 0, 12px 12px;
+    background-position: 0 0;
   }
 
   .paper-sheet {
-    background-color: #FCFAF5;
-    border-color: #E2DDD2;
-    box-shadow: 0 1px 3px rgba(45, 35, 25, 0.05), 0 6px 16px -4px rgba(45, 35, 25, 0.04);
+    background-color: #FFFDF8;
+    border-color: #171717;
+    box-shadow: 0 2px 6px rgba(16, 19, 33, 0.06);
   }
 
   .paper-card-soldout {
-    background-color: #ECE8E0;
-    border-color: #D6D0C3;
-    box-shadow: 0 1px 2px rgba(45, 35, 25, 0.03);
+    background-color: #EAE4D7;
+    border-color: #B8B0A0;
+    box-shadow: 0 1px 2px rgba(16, 19, 33, 0.04);
+  }
+
+  .konoha-card {
+    background-color: #FFFDF8;
+    border: 2px solid #171717;
+    box-shadow: 4px 4px 0px #171717;
+  }
+
+  .konoha-card:hover {
+    box-shadow: 5px 5px 0px #F28C28;
+  }
+
+  .konoha-leaf-drift {
+    animation: konoha-leaf-float 9s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes konoha-leaf-float {
+    0%, 100% {
+      transform: translate3d(0, 0, 0) rotate(-6deg);
+    }
+    50% {
+      transform: translate3d(6px, -8px, 0) rotate(8deg);
+    }
   }
 }
 
@@ -238,4 +271,59 @@
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* GPU-composited Hero animations (replaces heavy JS RAF loops) */
+@keyframes zg-bubble-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    transform: translate3d(6px, -45px, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(-6px, -110px, 0) scale(1.06);
+    opacity: 0.85;
+  }
+  80% {
+    transform: translate3d(5px, -175px, 0) scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-4px, -220px, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes zg-boy-float {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0) rotate(3deg) scale(1.02);
+  }
+}
+
+.zg-bubble {
+  animation-name: zg-bubble-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.zg-boy {
+  animation-name: zg-boy-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .zg-bubble,
+  .zg-boy {
+    animation: none !important;
+  }
 }

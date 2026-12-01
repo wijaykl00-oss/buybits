@@ -22,7 +22,78 @@ interface FlashSaleSectionProps {
 
 type FlashSaleCategory = 'Semua' | 'ChatGPT' | 'Claude' | 'Gemini' | 'Cursor' | 'Higgsfield' | 'Kiro';
 
-export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
+interface FlashSaleCountdownProps {
+  initialSeconds: number;
+  onBoundaryReached: () => void;
+}
+
+const FlashSaleCountdown: React.FC<FlashSaleCountdownProps> = React.memo(({
+  initialSeconds,
+  onBoundaryReached,
+}) => {
+  const { language, t } = useLanguage();
+  const [timeLeft, setTimeLeft] = useState(initialSeconds);
+
+  useEffect(() => {
+    setTimeLeft(initialSeconds);
+  }, [initialSeconds]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          onBoundaryReached();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [onBoundaryReached]);
+
+  const hours = Math.floor(timeLeft / 3600);
+  const minutes = Math.floor((timeLeft % 3600) / 60);
+  const seconds = timeLeft % 60;
+  const format2 = (n: number) => n.toString().padStart(2, '0');
+
+  return (
+    <div className="bg-[#101321] rounded-2xl p-4 sm:p-5 border-2 border-[#171717] self-start lg:self-center shadow-[4px_4px_0px_#171717] font-space min-w-[260px] sm:min-w-[280px]">
+      <div className="flex items-center gap-1.5 text-xs font-black text-[#F28C28] uppercase tracking-wide mb-3">
+        <Clock className="w-4 h-4 text-[#F28C28]" />
+        <span>
+          {language === 'zh' ? '下次轮换倒计时：'
+            : language === 'en' ? 'Next Rotation In:'
+            : language === 'ms' ? 'Putaran Seterusnya Dalam:'
+            : 'Rotasi Berikutnya Dalam:'}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-1.5">
+        <div className="flex flex-col items-center flex-1">
+          <span className="w-full bg-[#171717] text-[#F28C28] font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-2 border-[#FFFDF8]/15 text-center">
+            {format2(hours)}
+          </span>
+          <span className="text-[9px] font-bold text-[#FFFDF8]/75 uppercase mt-1">{t('flash.hours')}</span>
+        </div>
+        <span className="text-xl font-black text-[#FFFDF8]/60 -mt-4">:</span>
+        <div className="flex flex-col items-center flex-1">
+          <span className="w-full bg-[#171717] text-[#F28C28] font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-2 border-[#FFFDF8]/15 text-center">
+            {format2(minutes)}
+          </span>
+          <span className="text-[9px] font-bold text-[#FFFDF8]/75 uppercase mt-1">{t('flash.minutes')}</span>
+        </div>
+        <span className="text-xl font-black text-[#FFFDF8]/60 -mt-4">:</span>
+        <div className="flex flex-col items-center flex-1">
+          <span className="w-full bg-[#171717] text-[#F28C28] font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-2 border-[#FFFDF8]/15 text-center">
+            {format2(seconds)}
+          </span>
+          <span className="text-[9px] font-bold text-[#FFFDF8]/75 uppercase mt-1">{t('flash.seconds')}</span>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const FlashSaleSection: React.FC<FlashSaleSectionProps> = React.memo(({
   products,
   onQuickView,
   onBuyNow,
@@ -33,37 +104,16 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   const { language, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<FlashSaleCategory>('Semua');
 
-  // ---- Rotation state (homepage only) ----
+  // ---- Rotation state (recalculates only at 6h boundary or products update) ----
   const [rotationInfo, setRotationInfo] = useState(() => getFlashSaleRotation(products));
-  const [timeLeft, setTimeLeft] = useState(rotationInfo.secondsRemaining);
 
-  // Recalculate rotation every second (cost-free: pure math, no network)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          // Rotation boundary: recalculate which 6 products to show
-          const fresh = getFlashSaleRotation(products);
-          setRotationInfo(fresh);
-          return fresh.secondsRemaining;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+    setRotationInfo(getFlashSaleRotation(products));
   }, [products]);
 
-  // Resync when products list changes (e.g., stock changes)
-  useEffect(() => {
-    const fresh = getFlashSaleRotation(products);
-    setRotationInfo(fresh);
-    setTimeLeft(fresh.secondsRemaining);
+  const handleRotationBoundary = React.useCallback(() => {
+    setRotationInfo(getFlashSaleRotation(products));
   }, [products]);
-
-  const hours = Math.floor(timeLeft / 3600);
-  const minutes = Math.floor((timeLeft % 3600) / 60);
-  const seconds = timeLeft % 60;
-  const format2 = (n: number) => n.toString().padStart(2, '0');
 
   const categories: FlashSaleCategory[] = [
     'Semua', 'ChatGPT', 'Claude', 'Gemini', 'Cursor', 'Higgsfield', 'Kiro',
@@ -97,22 +147,31 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   }, [compactMode, rotationInfo.displayedProducts, products, selectedCategory]);
 
   return (
-    <section id="flash-sale-section" className="py-8 sm:py-12 bg-[#18191C] text-white">
+    <section id="flash-sale-section" className="py-8 sm:py-14 bg-[#101321] text-[#FFFDF8] border-b-2 border-[#171717]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* ======================================================= */}
-        {/* MEGA FLASH SALE BANNER (NEO-BRUTALISM)                   */}
-        {/* ======================================================= */}
-        <div className="relative rounded-[28px] sm:rounded-[36px] bg-gradient-to-r from-[#D91B2B] via-[#E52332] to-[#B91C1C] p-6 sm:p-9 border-[3px] border-black shadow-[6px_6px_0px_#000000] overflow-hidden mb-8">
-          {/* Ambient glow */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+        {/* MEGA FLASH SALE BANNER (Konoha Akatsuki Red Editorial Card) */}
+        <div className="relative rounded-3xl bg-[#D9252A] p-6 sm:p-9 border-2 border-[#171717] shadow-[6px_6px_0px_#171717] overflow-hidden mb-8">
+          {/* Subtle Konoha Swirl Accent (No blurred blobs) */}
+          <svg
+            viewBox="0 0 160 160"
+            fill="none"
+            className="w-40 h-40 absolute -bottom-8 -right-6 text-[#9F181D]/45 pointer-events-none"
+          >
+            <path
+              d="M80 80m-60 0a60 60 0 1 0 120 0a45 45 0 1 0 -90 0a30 30 0 1 0 60 0a15 15 0 1 0 -30 0"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          </svg>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
             {/* Left: Badge + Heading */}
             <div className="space-y-4 max-w-2xl">
               {/* Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0A0D14] text-amber-300 text-[11px] sm:text-xs font-black tracking-wider uppercase font-space border-2 border-black shadow-[2px_2px_0px_#000000]">
-                <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#101321] text-[#F28C28] text-[11px] sm:text-xs font-black tracking-wider uppercase font-space border-2 border-[#171717] shadow-[2px_2px_0px_#171717]">
+                <Flame className="w-3.5 h-3.5 fill-[#F28C28] text-[#F28C28]" />
                 <span>
                   {compactMode
                     ? (language === 'zh' ? '每 6 小时轮换 • 全场直降 80%'
@@ -128,13 +187,13 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               </div>
 
               {/* Main Heading */}
-              <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-display leading-tight drop-shadow-sm">
+              <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#FFFDF8] font-display leading-tight">
                 {t('flash.title')}
               </h2>
 
               {/* Subtitle info */}
               {!compactMode && (
-                <p className="text-sm font-bold text-white/80">
+                <p className="text-sm font-bold text-[#FFFDF8]/85">
                   {language === 'zh' ? `共 ${products.length} 款产品`
                     : language === 'en' ? `${products.length} products available`
                     : language === 'ms' ? `${products.length} produk tersedia`
@@ -143,51 +202,17 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               )}
             </div>
 
-            {/* Right: Countdown Timer (hanya tampil di homepage compactMode) */}
+            {/* Right: Isolated Countdown Timer */}
             {compactMode && (
-              <div className="bg-[#0B0D13] rounded-[22px] p-4 sm:p-5 border-[2.5px] border-black self-start lg:self-center shadow-[4px_4px_0px_#000000] font-space min-w-[260px] sm:min-w-[280px]">
-                <div className="flex items-center gap-1.5 text-xs font-black text-amber-300 uppercase tracking-wide mb-3">
-                  <Clock className="w-4 h-4 text-amber-400" />
-                  <span>
-                    {language === 'zh' ? '下次轮换倒计时：'
-                      : language === 'en' ? 'Next Rotation In:'
-                      : language === 'ms' ? 'Putaran Seterusnya Dalam:'
-                      : 'Rotasi Berikutnya Dalam:'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-1.5">
-                  {/* Hours */}
-                  <div className="flex flex-col items-center flex-1">
-                    <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
-                      {format2(hours)}
-                    </span>
-                    <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.hours')}</span>
-                  </div>
-                  <span className="text-xl font-black text-white/60 -mt-4">:</span>
-                  {/* Minutes */}
-                  <div className="flex flex-col items-center flex-1">
-                    <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
-                      {format2(minutes)}
-                    </span>
-                    <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.minutes')}</span>
-                  </div>
-                  <span className="text-xl font-black text-white/60 -mt-4">:</span>
-                  {/* Seconds */}
-                  <div className="flex flex-col items-center flex-1">
-                    <span className="w-full bg-black text-amber-300 font-mono text-xl sm:text-2xl font-black py-2 rounded-xl border-[2px] border-neutral-800 text-center shadow-[2px_2px_0px_#000000]">
-                      {format2(seconds)}
-                    </span>
-                    <span className="text-[9px] font-bold text-white/70 uppercase mt-1">{t('flash.seconds')}</span>
-                  </div>
-                </div>
-              </div>
+              <FlashSaleCountdown
+                initialSeconds={rotationInfo.secondsRemaining}
+                onBoundaryReached={handleRotationBoundary}
+              />
             )}
           </div>
         </div>
 
-        {/* ======================================================= */}
-        {/* CATEGORY FILTER BAR                                      */}
-        {/* ======================================================= */}
+        {/* CATEGORY FILTER BAR */}
         <div className="flex items-center gap-2.5 overflow-x-auto pb-3 mb-6 no-scrollbar font-space">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
@@ -196,10 +221,10 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-[2.5px] border-black ${
+                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap border-2 border-[#171717] ${
                   isSelected
-                    ? 'bg-[#E52332] text-white shadow-[3px_3px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
-                    : 'bg-[#18191C] text-neutral-200 shadow-[3px_3px_0px_#000000] hover:bg-[#252830] hover:text-white hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
+                    ? 'bg-[#F28C28] text-white shadow-[3px_3px_0px_#171717]'
+                    : 'bg-[#191E33] text-[#FFFDF8]/85 shadow-[2px_2px_0px_#171717] hover:bg-[#232A45] hover:text-white'
                 }`}
               >
                 {translateCategoryLabel(cat, language)}
@@ -208,9 +233,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
           })}
         </div>
 
-        {/* ======================================================= */}
-        {/* PRODUCT CARDS GRID                                       */}
-        {/* ======================================================= */}
+        {/* PRODUCT CARDS GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {displayList.map((product) => (
             <FlashSaleProductCard
@@ -226,8 +249,8 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
         {/* Empty State */}
         {displayList.length === 0 && (
-          <div className="bg-[#222428] rounded-2xl p-8 text-center mt-8 border border-neutral-700">
-            <p className="text-sm font-bold text-neutral-300 uppercase font-space">
+          <div className="bg-[#191E33] rounded-2xl p-8 text-center mt-8 border-2 border-[#171717]">
+            <p className="text-sm font-bold text-[#FFFDF8]/80 uppercase font-space">
               {t('flash.empty', { category: translateCategoryLabel(selectedCategory, language) })}
             </p>
             <button
@@ -242,4 +265,4 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
       </div>
     </section>
   );
-};
+});

@@ -58,13 +58,12 @@ export const AnnouncementBar: React.FC = () => {
   const items = itemsByLang[language] ?? itemsByLang.id;
 
   return (
-    <div className="w-full bg-[#DC2626] text-white py-2.5 border-y-2 border-[#090D16] overflow-hidden relative select-none">
+    <div className="w-full bg-[#D9252A] text-[#FFFDF8] py-2.5 border-y-2 border-[#171717] overflow-hidden relative select-none">
       <div className="flex items-center gap-6 sm:gap-8 whitespace-nowrap animate-marquee">
         {items.map((item, idx) => (
           <div key={idx} className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-black tracking-widest uppercase font-space">
-            {/* Solid diamond separator */}
-            <span className="text-white font-black text-base sm:text-lg">◆</span>
-            <span className="text-white">{item}</span>
+            <span className="text-[#F28C28] font-black text-base sm:text-lg">✦</span>
+            <span className="text-[#FFFDF8]">{item}</span>
           </div>
         ))}
       </div>

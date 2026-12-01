@@ -3,6 +3,7 @@ import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { db, dbMutex } from './db.js';
 import { generateDynamicQRIS } from './qris.js';
@@ -52,6 +53,52 @@ app.use((req, res, next) => {
 // ==========================================
 const rateLimitWindowMs = 60 * 1000; // 1 minute
 const ipRequestHistory = new Map<string, number[]>();
+const MAX_RATE_LIMIT_IPS = 10000;
+
+// Periodically evict stale IPs so ipRequestHistory never leaks RAM unboundedly
+setInterval(() => {
+  const cutoff = Date.now() - rateLimitWindowMs;
+  for (const [ip, timestamps] of ipRequestHistory.entries()) {
+    const active = timestamps.filter((t) => t > cutoff);
+    if (active.length === 0) {
+      ipRequestHistory.delete(ip);
+    } else if (active.length !== timestamps.length) {
+      ipRequestHistory.set(ip, active);
+    }
+  }
+}, 5 * 60 * 1000).unref();
+
+// Lightweight zero-dependency gzip middleware for JSON/API responses > 2 KB
+app.use((req, res, next) => {
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (!acceptEncoding.includes('gzip') || !req.path.startsWith('/api')) {
+    return next();
+  }
+
+  const origJson = res.json.bind(res);
+  res.json = (body: any) => {
+    try {
+      const jsonStr = JSON.stringify(body);
+      if (Buffer.byteLength(jsonStr, 'utf-8') <= 2048 || res.headersSent) {
+        return origJson(body);
+      }
+      zlib.gzip(jsonStr, (err, compressed) => {
+        if (err || res.headersSent) {
+          return origJson(body);
+        }
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Length', compressed.length.toString());
+        res.end(compressed);
+      });
+      return res;
+    } catch {
+      return origJson(body);
+    }
+  };
+  next();
+});
 
 // In-memory sliding window rate limiter
 const apiRateLimiter = (maxRequestsPerMinute: number) => {
@@ -65,6 +112,11 @@ const apiRateLimiter = (maxRequestsPerMinute: number) => {
         success: false,
         error: 'Terlalu banyak permintaan (Rate limit exceeded). Silakan coba lagi dalam 1 menit.',
       });
+    }
+
+    if (!ipRequestHistory.has(rawIp) && ipRequestHistory.size >= MAX_RATE_LIMIT_IPS) {
+      const oldestKey = ipRequestHistory.keys().next().value;
+      if (oldestKey) ipRequestHistory.delete(oldestKey);
     }
 
     timestamps.push(now);
@@ -118,20 +170,18 @@ app.use('/api/orders/checkout', apiRateLimiter(20)); // Strict 20 req/min for ch
 
 
 // ==========================================
-// 1. GET /api/products - Live catalog with stock
+// 1. GET /api/products - Live catalog with stock (single-pass O(M) lookup + short cache)
 // ==========================================
-app.get('/api/products', (req, res) => {
+app.get('/api/products', (_req, res) => {
   const cycle = getFlashSaleCycleInfo();
-  const productsWithStock = ALL_PRODUCTS.map((prod) => {
-    const availableStock = db.getAvailableStockForProduct(prod.id);
-    const isFlashSale = prod.inFlashSaleBatch === cycle.currentBatch;
-    return {
-      ...prod,
-      availableStock,
-      isFlashSaleActive: isFlashSale,
-    };
-  });
+  const stockByProduct = db.getAvailableStockMap();
+  const productsWithStock = ALL_PRODUCTS.map((prod) => ({
+    ...prod,
+    availableStock: stockByProduct.get(prod.id) || 0,
+    isFlashSaleActive: prod.inFlashSaleBatch === cycle.currentBatch,
+  }));
 
+  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
   res.json({
     success: true,
     products: productsWithStock,
@@ -143,8 +193,9 @@ app.get('/api/products', (req, res) => {
 // ==========================================
 // 1.5 GET /api/exchange-rate - Realtime USD to IDR rate
 // ==========================================
-app.get('/api/exchange-rate', (req, res) => {
+app.get('/api/exchange-rate', (_req, res) => {
   const details = getExchangeRateDetails();
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
   res.json({
     success: true,
     rate: details.rate,
@@ -953,9 +1004,22 @@ const isStandaloneEntry =
   !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if ((isStandaloneEntry || process.env.NODE_ENV === 'production') && fs.existsSync(distIndexHtml)) {
-  app.use(express.static(distDir));
+  app.use(
+    express.static(distDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (/\.(png|jpg|jpeg|webp|svg|ico)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        } else if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    })
+  );
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(distIndexHtml);
   });
 }

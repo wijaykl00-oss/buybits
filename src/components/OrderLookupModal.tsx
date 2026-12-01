@@ -119,24 +119,24 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-2xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
+      <div className="modal-content bg-[#FFFDF8] rounded-2xl max-w-2xl w-full p-4 sm:p-7 shadow-[6px_6px_0px_#171717] border-2 border-[#171717] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 sm:top-5 right-4 sm:right-5 bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] text-[#090D16] hover:bg-[#DC2626] hover:text-white p-1.5 rounded-lg transition-all duration-150 cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="absolute top-4 sm:top-5 right-4 sm:right-5 bg-[#F5F0E6] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] text-[#171717] hover:bg-[#D9252A] hover:text-white p-1.5 rounded-lg transition-colors duration-150 cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           <X className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         {/* Header */}
         <div className="mb-5 sm:mb-6">
-          <div className="inline-flex items-center gap-1.5 text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 py-0.5 rounded-md mb-2">
-            <Package className="w-4 h-4" />
+          <div className="inline-flex items-center gap-1.5 text-[#D9252A] bg-[#F5F0E6] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] px-2.5 py-0.5 rounded-full mb-2">
+            <Package className="w-4 h-4 text-[#F28C28]" />
             <span className="text-[11px] font-black uppercase tracking-wider font-space">
               {t('order_lookup.badge')}
             </span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-black text-[#090D16] uppercase tracking-tight font-display">
+          <h3 className="text-xl sm:text-2xl font-black text-[#101321] uppercase tracking-tight font-display">
             {t('order_lookup.title')}
           </h3>
           <p className="text-xs text-neutral-600 mt-1 font-medium">

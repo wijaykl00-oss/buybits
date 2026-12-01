@@ -48,24 +48,24 @@ export const TopBar: React.FC<TopBarProps> = ({
   const currentMeta = languageMeta[language];
 
   return (
-    <div className="w-full bg-[#090D16] text-neutral-200 text-[11px] sm:text-xs border-b-2 border-neutral-900 z-50 select-none">
+    <div className="w-full bg-[#101321] text-[#FFFDF8] text-[11px] sm:text-xs border-b-2 border-[#171717] z-50 select-none">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
         {/* Left Side: Guarantees & Notice */}
         <div className="flex items-center gap-2 sm:gap-4 truncate">
-          <div className="flex items-center gap-1.5 text-neutral-100 font-bold font-space">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+          <div className="flex items-center gap-1.5 text-[#FFFDF8] font-bold font-space">
+            <span className="w-2 h-2 rounded-full bg-[#83B88A] flex-shrink-0" />
             <span className="tracking-wide truncate">
               {t('topbar.trust_badge')}
             </span>
           </div>
 
-          <span className="hidden md:inline text-neutral-700 font-black">|</span>
+          <span className="hidden md:inline text-neutral-600 font-black">|</span>
 
           <a
             href="https://t.me/buybitsofficial"
             target="_blank"
             rel="noreferrer"
-            className="hidden lg:flex items-center gap-1.5 text-neutral-300 hover:text-[#2AABEE] font-medium transition-colors"
+            className="hidden lg:flex items-center gap-1.5 text-neutral-300 hover:text-[#F28C28] font-medium transition-colors"
           >
             <Send className="w-3 h-3 text-[#2AABEE]" />
             <span>{t('topbar.telegram_support')}</span>
@@ -78,22 +78,22 @@ export const TopBar: React.FC<TopBarProps> = ({
           {onOpenOrderLookup && (
             <button
               onClick={onOpenOrderLookup}
-              className="hidden sm:inline-flex text-[11px] text-neutral-300 hover:text-white font-bold transition-colors cursor-pointer mr-1 font-space uppercase"
+              className="hidden sm:inline-flex text-[11px] text-neutral-300 hover:text-[#F28C28] font-bold transition-colors cursor-pointer mr-1 font-space uppercase"
             >
               {t('topbar.track_order')}
             </button>
           )}
 
           {/* Quick Pill Toggle for 1-Click Fast Switch */}
-          <div className="hidden md:flex items-center bg-black border-2 border-neutral-700 rounded-lg p-0.5 shadow-[2px_2px_0px_#000]">
+          <div className="hidden md:flex items-center bg-[#171717] border border-neutral-700 rounded-lg p-0.5">
             {(['id', 'en', 'zh', 'ms'] as Language[]).map((langCode) => (
               <button
                 key={langCode}
                 onClick={() => handleSelectLanguage(langCode)}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-black flex items-center gap-1 transition-all cursor-pointer font-space ${
+                className={`px-2 py-0.5 rounded-md text-[10px] font-black flex items-center gap-1 transition-colors cursor-pointer font-space ${
                   language === langCode
-                    ? 'bg-[#DC2626] text-white border border-[#991b1b] shadow-xs'
-                    : 'text-neutral-400 hover:text-white'
+                    ? 'bg-[#D9252A] text-white'
+                    : 'text-neutral-400 hover:text-[#FFFDF8]'
                 }`}
                 title={languageMeta[langCode].label}
               >
@@ -108,11 +108,11 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               id="top-language-menu-btn"
               onClick={() => setDropdownOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-black hover:bg-neutral-900 border-2 border-neutral-700 text-white text-[11px] sm:text-xs font-black transition-all shadow-[2px_2px_0px_#000] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer focus:outline-none font-space"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-[#171717] hover:bg-[#1E2235] border border-neutral-700 text-[#FFFDF8] text-[11px] sm:text-xs font-black transition-colors cursor-pointer focus:outline-none font-space"
               aria-label="Pilih Bahasa / Select Language"
               aria-expanded={dropdownOpen}
             >
-              <Globe className="w-3.5 h-3.5 text-[#DC2626]" />
+              <Globe className="w-3.5 h-3.5 text-[#F28C28]" />
               <span className="flex items-center gap-1 font-bold">
                 <span>{currentMeta.flag}</span>
                 <span className="hidden sm:inline">{currentMeta.label}</span>
@@ -120,7 +120,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               </span>
               <ChevronDown
                 className={`w-3 h-3 text-neutral-400 transition-transform duration-150 ${
-                  dropdownOpen ? 'rotate-180 text-[#DC2626]' : ''
+                  dropdownOpen ? 'rotate-180 text-[#F28C28]' : ''
                 }`}
               />
             </button>
@@ -129,9 +129,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             {dropdownOpen && (
               <div
                 id="top-language-dropdown"
-                className="absolute right-0 mt-2 w-60 sm:w-64 bg-[#090D16] border-2 border-neutral-700 rounded-xl shadow-[4px_4px_0px_#000000] p-1.5 z-50 animate-in fade-in duration-100"
+                className="absolute right-0 mt-2 w-60 sm:w-64 bg-[#101321] border-2 border-[#171717] rounded-xl shadow-[4px_4px_0px_#171717] p-1.5 z-50 animate-in fade-in duration-100"
               >
-                <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-neutral-400 border-b-2 border-neutral-800 font-space">
+                <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-neutral-400 border-b border-neutral-800 font-space">
                   {t('topbar.select_language')}
                 </div>
 
@@ -143,10 +143,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                       <button
                         key={langCode}
                         onClick={() => handleSelectLanguage(langCode)}
-                        className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between transition-all cursor-pointer font-space border-2 ${
+                        className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between transition-colors cursor-pointer font-space border ${
                           isActive
-                            ? 'bg-[#DC2626] border-[#DC2626] text-white font-black shadow-[2px_2px_0px_#000]'
-                            : 'border-transparent text-neutral-300 hover:bg-neutral-800 hover:border-neutral-600 hover:text-white'
+                            ? 'bg-[#D9252A] border-[#171717] text-white font-black'
+                            : 'border-transparent text-neutral-300 hover:bg-[#1B2036] hover:text-white'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -155,7 +155,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                             <div className="text-xs font-black text-white flex items-center gap-1.5">
                               <span>{meta.label}</span>
                               {isActive && (
-                                <span className="bg-white text-[#DC2626] text-[9px] font-black px-1.5 py-0.2 rounded-md">
+                                <span className="bg-[#FFFDF8] text-[#D9252A] text-[9px] font-black px-1.5 py-0.2 rounded-md">
                                   {meta.activeLabel}
                                 </span>
                               )}

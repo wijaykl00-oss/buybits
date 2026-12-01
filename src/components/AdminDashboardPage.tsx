@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useDeferredValue, useRef } from 'react';
 import {
   ShieldCheck,
   FileImage,
@@ -59,8 +59,11 @@ export const AdminDashboardPage: React.FC = () => {
 
   const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [visibleLimit, setVisibleLimit] = useState(25);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const inFlightFetchRef = useRef(false);
 
   // Image Zoom / Lightbox State
   const [zoomScale, setZoomScale] = useState(1);
@@ -107,7 +110,8 @@ export const AdminDashboardPage: React.FC = () => {
   }, []);
 
   const fetchOrders = useCallback(async () => {
-    if (!adminUser) return;
+    if (!adminUser || inFlightFetchRef.current) return;
+    inFlightFetchRef.current = true;
     setIsLoadingData(true);
     setDataError(null);
     try {
@@ -141,6 +145,7 @@ export const AdminDashboardPage: React.FC = () => {
     } catch (err: any) {
       setDataError(err?.message || 'Gagal menghubungi server admin.');
     } finally {
+      inFlightFetchRef.current = false;
       setIsLoadingData(false);
     }
   }, [adminUser]);
@@ -152,8 +157,21 @@ export const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     if (!adminUser) return;
     fetchOrders();
-    const timer = setInterval(fetchOrders, 10000); // Auto-refresh every 10s
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        fetchOrders();
+      }
+    }, 10000); // Auto-refresh every 10s only when tab is active
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchOrders();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [adminUser, fetchOrders]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -274,26 +292,40 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   // Only show orders that have uploaded payment proof
-  const proofOrders = orders.filter((o) => Boolean(o.paymentProof));
+  const proofOrders = useMemo(
+    () => orders.filter((o) => Boolean(o.paymentProof)),
+    [orders]
+  );
 
-  const filteredOrders = proofOrders.filter((order) => {
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      order.orderNumber.toLowerCase().includes(q) ||
-      order.id.toLowerCase().includes(q) ||
-      (order.customerName || '').toLowerCase().includes(q);
+  const filteredOrders = useMemo(() => {
+    const q = deferredSearchQuery.trim().toLowerCase();
+    return proofOrders.filter((order) => {
+      const matchesSearch =
+        !q ||
+        order.orderNumber.toLowerCase().includes(q) ||
+        order.id.toLowerCase().includes(q) ||
+        (order.customerName || '').toLowerCase().includes(q);
 
-    if (!matchesSearch) return false;
+      if (!matchesSearch) return false;
 
-    const valStatus = order.paymentProof?.validation?.status;
-    if (filterTab === 'ALL') return true;
-    if (filterTab === 'PENDING') return order.status === 'PENDING';
-    if (filterTab === 'REVIEW') return order.status === 'PENDING' && valStatus === 'REVIEW';
-    if (filterTab === 'PAID') return order.status === 'PAID' || order.status === 'FULFILLED';
-    if (filterTab === 'REJECTED') return order.status === 'REJECTED';
-    return true;
-  });
+      const valStatus = order.paymentProof?.validation?.status;
+      if (filterTab === 'ALL') return true;
+      if (filterTab === 'PENDING') return order.status === 'PENDING';
+      if (filterTab === 'REVIEW') return order.status === 'PENDING' && valStatus === 'REVIEW';
+      if (filterTab === 'PAID') return order.status === 'PAID' || order.status === 'FULFILLED';
+      if (filterTab === 'REJECTED') return order.status === 'REJECTED';
+      return true;
+    });
+  }, [proofOrders, deferredSearchQuery, filterTab]);
+
+  useEffect(() => {
+    setVisibleLimit(25);
+  }, [filterTab, deferredSearchQuery]);
+
+  const visibleOrders = useMemo(
+    () => filteredOrders.slice(0, visibleLimit),
+    [filteredOrders, visibleLimit]
+  );
 
   const renderStatusBadge = (order: Order) => {
     const valStatus = order.paymentProof?.validation?.status;
@@ -660,7 +692,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y-2 divide-neutral-200 text-xs">
-                  {filteredOrders.map((order) => (
+                  {visibleOrders.map((order) => (
                     <tr
                       key={order.id}
                       onClick={() => {
@@ -674,6 +706,8 @@ export const AdminDashboardPage: React.FC = () => {
                           <img
                             src={order.paymentProof?.imageUrl}
                             alt={`Bukti ${order.orderNumber}`}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -724,6 +758,17 @@ export const AdminDashboardPage: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              {filteredOrders.length > visibleLimit && (
+                <div className="p-4 border-t-2 border-neutral-200 bg-[#F5F2EA] flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((prev) => prev + 25)}
+                    className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] text-xs font-black uppercase cursor-pointer"
+                  >
+                    Muat Lebih Banyak ({filteredOrders.length - visibleOrders.length} tersisa)
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
