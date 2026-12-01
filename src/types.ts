@@ -191,7 +191,15 @@ export interface PaymentProof {
   notes?: string;
   uploadedAt: string;
   fileHash?: string;
-  mimeType?: 'image/jpeg' | 'image/png';
+  mimeType?:
+    | 'image/jpeg'
+    | 'image/png'
+    | 'image/webp'
+    | 'image/heic'
+    | 'image/heif'
+    | 'image/gif'
+    | 'image/bmp'
+    | 'image/avif';
   fileSizeBytes?: number;
   storedFilePath?: string;
   validation?: PaymentProofValidation;

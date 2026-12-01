@@ -204,6 +204,38 @@ export function fulfillOrder(orderId: string): Order | null {
   return order;
 }
 
+export const MAX_PROOF_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const PROOF_FILE_INPUT_ACCEPT =
+  'image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.gif,.bmp';
+
+/**
+ * Shared client-side check before reading/uploading a payment proof photo.
+ * Accepts any raster photo/screenshot format up to 5 MB; rejects non-images and SVGs.
+ */
+export function validateProofImageFileClient(
+  file: File
+): { valid: boolean; reason?: 'SVG_NOT_ALLOWED' | 'NOT_IMAGE' | 'TOO_LARGE' } {
+  const mime = (file.type || '').toLowerCase();
+  const lowerName = (file.name || '').toLowerCase();
+
+  if (mime === 'image/svg+xml' || /\.svg$/i.test(lowerName)) {
+    return { valid: false, reason: 'SVG_NOT_ALLOWED' };
+  }
+
+  const isRasterMime = mime.startsWith('image/');
+  const isKnownPhotoExt = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(lowerName);
+
+  if (!isRasterMime && !isKnownPhotoExt) {
+    return { valid: false, reason: 'NOT_IMAGE' };
+  }
+
+  if (file.size > MAX_PROOF_UPLOAD_BYTES) {
+    return { valid: false, reason: 'TOO_LARGE' };
+  }
+
+  return { valid: true };
+}
+
 export function saveOrderToLocalStore(order: Order): void {
   const orders = getStoredOrders();
   const updated = orders.some((o) => o.id === order.id || o.orderNumber === order.orderNumber)

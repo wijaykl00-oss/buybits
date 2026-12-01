@@ -19,7 +19,12 @@ import {
 } from 'lucide-react';
 import { Order } from '../types';
 import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
-import { lookupOrder, submitPaymentProof } from '../services/orderService';
+import {
+  lookupOrder,
+  submitPaymentProof,
+  validateProofImageFileClient,
+  PROOF_FILE_INPUT_ACCEPT,
+} from '../services/orderService';
 import { ModalPortal } from './ModalPortal';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
@@ -172,31 +177,22 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
   };
 
   const processFile = (file: File) => {
-    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png'];
-    const lowerName = (file.name || '').toLowerCase();
-    const hasExtension = lowerName.includes('.');
-    const allowedExt = /\.(jpe?g|png)$/i.test(lowerName);
-
-    if (!allowedMimes.includes(file.type.toLowerCase()) || (hasExtension && !allowedExt)) {
+    const check = validateProofImageFileClient(file);
+    if (!check.valid) {
       setSubmitError(
-        pick({
-          id: 'Hanya file gambar JPG, JPEG, atau PNG yang diperbolehkan.',
-          en: 'Only JPG, JPEG, or PNG image files are allowed.',
-          zh: '仅允许上传 JPG、JPEG 或 PNG 格式的图片文件。',
-          ms: 'Hanya fail imej JPG, JPEG, atau PNG dibenarkan.',
-        })
-      );
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setSubmitError(
-        pick({
-          id: 'Ukuran gambar terlalu besar. Maksimal 5MB.',
-          en: 'Image file size is too large. Maximum 5MB.',
-          zh: '图片过大，最大限制 5MB。',
-          ms: 'Saiz fail imej terlalu besar. Maksimum 5MB.',
-        })
+        check.reason === 'TOO_LARGE'
+          ? pick({
+              id: 'Ukuran foto terlalu besar. Maksimal 5MB.',
+              en: 'Photo file size is too large. Maximum 5MB.',
+              zh: '照片文件过大，最大限制 5MB。',
+              ms: 'Saiz fail foto terlalu besar. Maksimum 5MB.',
+            })
+          : pick({
+              id: 'Hanya file foto atau screenshot gambar transaksi yang diperbolehkan (bukan SVG/dokumen).',
+              en: 'Only photo or screenshot image files of your transaction are allowed.',
+              zh: '仅允许上传交易截图或照片文件（不支持 SVG/文档）。',
+              ms: 'Hanya fail foto atau tangkap layar transaksi dibenarkan.',
+            })
       );
       return;
     }
@@ -579,7 +575,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileInputChange}
-                  accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
+                  accept={PROOF_FILE_INPUT_ACCEPT}
                   className="hidden"
                 />
 
@@ -655,10 +651,10 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       </span>
                       <span className="text-[11px] text-neutral-600 block mt-0.5 font-space">
                         {pick({
-                          id: 'Mendukung format JPG, JPEG, PNG maks. 5MB (Bisa juga ',
-                          en: 'Supports JPG, JPEG, PNG max 5MB (Or press ',
-                          zh: '支持 JPG、JPEG、PNG，最大 5MB（或按 ',
-                          ms: 'Menyokong JPG, JPEG, PNG maks. 5MB (Boleh juga ',
+                          id: 'Semua format foto/SS transaksi maks. 5MB (Bisa juga ',
+                          en: 'Any photo/receipt screenshot max 5MB (Or press ',
+                          zh: '支持任意格式交易截图/照片，最大 5MB（或按 ',
+                          ms: 'Semua format foto/SS transaksi maks. 5MB (Boleh juga ',
                         })}
                         <kbd className="px-1.5 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[10px] font-mono">Ctrl+V</kbd>
                         {pick({

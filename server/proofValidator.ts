@@ -10,15 +10,25 @@ const __dirname = path.dirname(__filename);
 const PROOFS_DIR = path.join(__dirname, '../data_store/payment_proofs');
 
 export const MAX_PROOF_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
-export const ALLOWED_PROOF_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const ALLOWED_PROOF_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/gif',
+  'image/bmp',
+  'image/avif',
+] as const;
 export type AllowedProofMime = (typeof ALLOWED_PROOF_MIME_TYPES)[number];
+export type AllowedProofExtension = 'jpg' | 'png' | 'webp' | 'heic' | 'heif' | 'gif' | 'bmp' | 'avif';
 const AI_VISION_TIMEOUT_MS = 12000;
 
 export interface ParsedImageResult {
   valid: boolean;
   error?: string;
   mimeType?: AllowedProofMime;
-  extension?: 'jpg' | 'png';
+  extension?: AllowedProofExtension;
   buffer?: Buffer;
   fileSizeBytes?: number;
   width?: number;
@@ -145,34 +155,116 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
   return { valid: true, width, height };
 }
 
+function inspectWebpBuffer(buffer: Buffer): { valid: boolean; width?: number; height?: number; error?: string } {
+  if (
+    buffer.length < 16 ||
+    buffer.subarray(0, 4).toString('ascii') !== 'RIFF' ||
+    buffer.subarray(8, 12).toString('ascii') !== 'WEBP'
+  ) {
+    return { valid: false, error: 'Signature file bukan WEBP asli.' };
+  }
+  const chunkHeader = buffer.subarray(12, 16).toString('ascii');
+  if (chunkHeader === 'VP8X' && buffer.length >= 30) {
+    const width = 1 + buffer.readUIntLE(24, 3);
+    const height = 1 + buffer.readUIntLE(27, 3);
+    return { valid: true, width, height };
+  }
+  if (chunkHeader === 'VP8L' && buffer.length >= 25) {
+    const bits = buffer.readUInt32LE(21);
+    const width = (bits & 0x3fff) + 1;
+    const height = ((bits >> 14) & 0x3fff) + 1;
+    return { valid: true, width, height };
+  }
+  if (chunkHeader === 'VP8 ' && buffer.length >= 30) {
+    const width = buffer.readUInt16LE(26) & 0x3fff;
+    const height = buffer.readUInt16LE(28) & 0x3fff;
+    return { valid: true, width, height };
+  }
+  return { valid: true };
+}
+
+function inspectGifBuffer(buffer: Buffer): { valid: boolean; width?: number; height?: number; error?: string } {
+  if (buffer.length < 10) {
+    return { valid: false, error: 'File GIF tidak lengkap atau rusak.' };
+  }
+  const header = buffer.subarray(0, 6).toString('ascii');
+  if (header !== 'GIF87a' && header !== 'GIF89a') {
+    return { valid: false, error: 'Signature file bukan GIF asli.' };
+  }
+  const width = buffer.readUInt16LE(6);
+  const height = buffer.readUInt16LE(8);
+  return { valid: true, width, height };
+}
+
+function inspectBmpBuffer(buffer: Buffer): { valid: boolean; width?: number; height?: number; error?: string } {
+  if (buffer.length < 26 || buffer[0] !== 0x42 || buffer[1] !== 0x4d) {
+    return { valid: false, error: 'Signature file bukan BMP asli.' };
+  }
+  const width = buffer.readInt32LE(18);
+  const height = Math.abs(buffer.readInt32LE(22));
+  if (width <= 0 || height <= 0) {
+    return { valid: false, error: 'Dimensi gambar BMP tidak valid.' };
+  }
+  return { valid: true, width, height };
+}
+
+function detectIsobmffImage(buffer: Buffer): { mime: 'image/heic' | 'image/heif' | 'image/avif'; ext: 'heic' | 'heif' | 'avif' } | null {
+  if (buffer.length < 16 || buffer.subarray(4, 8).toString('ascii') !== 'ftyp') {
+    return null;
+  }
+  const brand = buffer.subarray(8, 12).toString('ascii').toLowerCase();
+  if (['avif', 'avis'].includes(brand)) {
+    return { mime: 'image/avif', ext: 'avif' };
+  }
+  if (['heic', 'heix', 'hevc', 'hevx'].includes(brand)) {
+    return { mime: 'image/heic', ext: 'heic' };
+  }
+  if (['mif1', 'msf1', 'heif', 'heis', 'hevs'].includes(brand)) {
+    return { mime: 'image/heif', ext: 'heif' };
+  }
+  return null;
+}
+
+const RAW_MIME_MAP: Record<string, AllowedProofMime> = {
+  'image/jpeg': 'image/jpeg',
+  'image/jpg': 'image/jpeg',
+  'image/pjpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/x-png': 'image/png',
+  'image/webp': 'image/webp',
+  'image/heic': 'image/heic',
+  'image/heif': 'image/heif',
+  'image/gif': 'image/gif',
+  'image/bmp': 'image/bmp',
+  'image/x-ms-bmp': 'image/bmp',
+  'image/avif': 'image/avif',
+};
+
 /**
- * Strictly validate data URL format, MIME type, file size (<= 5MB), magic bytes, and dimensions.
+ * Validate data URL format, photo MIME type, file size (<= 5MB), and real image magic bytes.
+ * Accepts all raster photo/screenshot formats while rejecting spoofed non-images and SVGs.
  */
 export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageResult {
   if (!imageDataUrl || typeof imageDataUrl !== 'string') {
-    return { valid: false, error: 'Bukti pembayaran (gambar) wajib diunggah.' };
+    return { valid: false, error: 'Bukti pembayaran (foto/screenshot) wajib diunggah.' };
   }
 
-  const match = /^data:([^;]+);base64,([A-Za-z0-9+/=\s]+)$/.exec(imageDataUrl.trim());
+  const match = /^data:([^;]*);base64,([A-Za-z0-9+/=\s]+)$/.exec(imageDataUrl.trim());
   if (!match) {
     return {
       valid: false,
-      error: 'Format unggahan tidak valid. Gunakan file gambar JPG, JPEG, atau PNG.',
+      error: 'Format unggahan tidak valid. Gunakan file foto atau screenshot transaksi (maksimal 5 MB).',
     };
   }
 
   const rawMime = match[1].toLowerCase().trim();
-  const normalizedMime: AllowedProofMime | null =
-    rawMime === 'image/jpeg' || rawMime === 'image/jpg'
-      ? 'image/jpeg'
-      : rawMime === 'image/png'
-      ? 'image/png'
-      : null;
+  const isGenericBinaryMime = rawMime === '' || rawMime === 'application/octet-stream';
+  const normalizedDeclaredMime = RAW_MIME_MAP[rawMime] || null;
 
-  if (!normalizedMime) {
+  if (!isGenericBinaryMime && !normalizedDeclaredMime) {
     return {
       valid: false,
-      error: `Format file "${rawMime}" tidak diizinkan. Hanya file JPG, JPEG, dan PNG yang diperbolehkan.`,
+      error: `Format file "${rawMime}" tidak diizinkan. Hanya file foto/gambar transaksi yang diperbolehkan.`,
     };
   }
 
@@ -199,65 +291,92 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     buffer[3] === 0x47;
   const isJpegMagic =
     buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isWebpMagic =
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+  const isGifMagic =
+    buffer.length >= 6 &&
+    (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' ||
+      buffer.subarray(0, 6).toString('ascii') === 'GIF89a');
+  const isBmpMagic = buffer.length >= 26 && buffer[0] === 0x42 && buffer[1] === 0x4d;
+  const isobmff = detectIsobmffImage(buffer);
 
-  if (!isPngMagic && !isJpegMagic) {
+  let detectedMime: AllowedProofMime | null = null;
+  let extension: AllowedProofExtension | null = null;
+  let inspection: { valid: boolean; width?: number; height?: number; error?: string } = { valid: true };
+
+  if (isPngMagic) {
+    detectedMime = 'image/png';
+    extension = 'png';
+    inspection = inspectPngBuffer(buffer);
+  } else if (isJpegMagic) {
+    detectedMime = 'image/jpeg';
+    extension = 'jpg';
+    inspection = inspectJpegBuffer(buffer);
+  } else if (isWebpMagic) {
+    detectedMime = 'image/webp';
+    extension = 'webp';
+    inspection = inspectWebpBuffer(buffer);
+  } else if (isGifMagic) {
+    detectedMime = 'image/gif';
+    extension = 'gif';
+    inspection = inspectGifBuffer(buffer);
+  } else if (isBmpMagic) {
+    detectedMime = 'image/bmp';
+    extension = 'bmp';
+    inspection = inspectBmpBuffer(buffer);
+  } else if (isobmff) {
+    detectedMime = isobmff.mime;
+    extension = isobmff.ext;
+    if (buffer.length < 64) {
+      inspection = { valid: false, error: 'File gambar HEIC/AVIF terlalu kecil atau rusak.' };
+    }
+  } else {
     return {
       valid: false,
-      error: 'File ditolak: isi file bukan gambar JPG/JPEG/PNG asli (kemungkinan file lain yang diubah ekstensinya).',
+      error:
+        'File ditolak: isi file bukan foto atau gambar asli (kemungkinan dokumen, PDF, atau file lain yang diubah ekstensinya).',
     };
   }
 
-  if (normalizedMime === 'image/png' && !isPngMagic) {
-    return {
-      valid: false,
-      error: 'File ditolak: header menyatakan PNG tetapi isi file bukan PNG asli.',
-    };
-  }
-
-  if (normalizedMime === 'image/jpeg' && !isJpegMagic) {
-    return {
-      valid: false,
-      error: 'File ditolak: header menyatakan JPG/JPEG tetapi isi file bukan JPEG asli.',
-    };
-  }
-
-  const inspection = isPngMagic ? inspectPngBuffer(buffer) : inspectJpegBuffer(buffer);
-  if (!inspection.valid || !inspection.width || !inspection.height) {
+  if (!inspection.valid) {
     return {
       valid: false,
       error: inspection.error || 'Struktur file gambar rusak atau tidak valid.',
     };
   }
 
-  // Tolerate low-res screenshots and cropped camera photos while rejecting tiny 1x1 pixels
-  if (inspection.width < 40 || inspection.height < 40) {
-    return {
-      valid: false,
-      error: 'Resolusi gambar terlalu kecil (minimal 40x40 piksel). Unggah gambar bukti transfer yang terlihat.',
-    };
-  }
+  if (inspection.width !== undefined && inspection.height !== undefined) {
+    if (inspection.width < 40 || inspection.height < 40) {
+      return {
+        valid: false,
+        error: 'Resolusi gambar terlalu kecil (minimal 40x40 piksel). Unggah foto atau screenshot transaksi yang terlihat.',
+      };
+    }
 
-  if (inspection.width > 12000 || inspection.height > 12000) {
-    return {
-      valid: false,
-      error: 'Resolusi gambar terlalu besar untuk diproses.',
-    };
-  }
+    if (inspection.width > 16000 || inspection.height > 16000) {
+      return {
+        valid: false,
+        error: 'Resolusi gambar terlalu besar untuk diproses.',
+      };
+    }
 
-  const pixelCount = inspection.width * inspection.height;
-  if (buffer.length < 500 && pixelCount >= 10000) {
-    return {
-      valid: false,
-      error: 'Gambar terdeteksi kosong atau rusak.',
-    };
+    const pixelCount = inspection.width * inspection.height;
+    if (buffer.length < 500 && pixelCount >= 10000) {
+      return {
+        valid: false,
+        error: 'Gambar terdeteksi kosong atau rusak.',
+      };
+    }
   }
 
   const fileHash = crypto.createHash('sha256').update(buffer).digest('hex');
 
   return {
     valid: true,
-    mimeType: normalizedMime,
-    extension: isPngMagic ? 'png' : 'jpg',
+    mimeType: detectedMime,
+    extension,
     buffer,
     fileSizeBytes: buffer.length,
     width: inspection.width,
@@ -272,6 +391,14 @@ export type AiAnalyzerFn = (
   expectedAmountIdr: number
 ) => Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }>;
 
+const GEMINI_SUPPORTED_MIMES = new Set<AllowedProofMime>([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+]);
+
 /**
  * Call Gemini Vision API with timeout protection to inspect payment receipts flexibly.
  * Tolerates mobile banking, internet banking, e-wallet, QRIS, screenshots, and camera photos.
@@ -282,6 +409,13 @@ export async function analyzeReceiptWithGeminiVision(
   expectedAmountIdr: number,
   timeoutMs: number = AI_VISION_TIMEOUT_MS
 ): Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }> {
+  if (!GEMINI_SUPPORTED_MIMES.has(mimeType)) {
+    return {
+      analysis: null,
+      error: `Format ${mimeType} dialihkan ke pemeriksaan manual admin.`,
+    };
+  }
+
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return { analysis: null, error: 'GEMINI_API_KEY belum dikonfigurasi' };
@@ -300,10 +434,10 @@ export async function analyzeReceiptWithGeminiVision(
       '',
       `Total tagihan pesanan: ${formatIdrPlain(expectedAmountIdr)} (${Math.round(expectedAmountIdr)}).`,
       '',
-      'PENTING (Toleransi Bukti Asli):',
+      'PENTING (Toleransi Bukti Asli & Filter Ketat Non-Transaksi):',
       '- Berikan toleransi terhadap perbedaan layout bank, font, warna, resolusi rendah, foto kamera agak miring/sedikit buram, atau sebagian teks tidak terbaca.',
-      '- Jika gambar tampak seperti struk/layar transaksi pembayaran meski sebagian teks buram atau terpotong, tetap klasifikasikan sebagai PAYMENT_RECEIPT dan isPaymentReceipt=true.',
-      '- Hanya klasifikasikan non-PAYMENT_RECEIPT jika gambar JELAS bukan bukti transaksi (anime, meme, screenshot game, selfie/foto pribadi/pemandangan, gambar kosong polos, atau gambar random lain).',
+      '- Jika gambar tampak seperti foto/screenshot struk atau bukti transaksi pembayaran meski sebagian teks buram atau terpotong, klasifikasikan sebagai PAYMENT_RECEIPT dan isPaymentReceipt=true.',
+      '- HANYA terima foto atau screenshot bukti transaksi pembayaran. Tolak (isPaymentReceipt=false) jika gambar BUKAN bukti transaksi (misalnya anime, meme, screenshot game, screenshot aplikasi/website/dashboard biasa, selfie/foto pribadi/pemandangan, gambar kosong polos, dokumen teks non-transfer, atau gambar random lain).',
       '',
       'Ekstrak informasi yang terbaca (isi null jika tidak terbaca jelas, jangan mengarang):',
       '- transferAmountIdr: angka integer Rupiah (contoh: 110987), atau null jika ragu/tidak terbaca.',

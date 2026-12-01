@@ -216,15 +216,54 @@ async function main() {
     assert.equal(out.validation.status, 'REJECTED');
   });
 
-  // 10: Corrupted / spoofed / >5MB / non-JPG-PNG rejected
-  await runTest('10. File gambar rusak, spoofed ekstensi, >5MB, atau format WEBP ditolak', () => {
+  // 10: Universal photo formats (WEBP, GIF, BMP, HEIC) accepted <=5MB; SVG/spoofed/corrupt/>5MB rejected
+  await runTest('10. Semua format foto (WEBP, GIF, BMP, HEIC) <=5MB diterima; SVG, file rusak, spoofed, & >5MB ditolak', () => {
+    // Fake HTML renamed as JPEG -> rejected
     assert.equal(parseAndValidateImageDataUrl('data:image/jpeg;base64,PGh0bWw+PC9odG1sPg==').valid, false);
-    assert.equal(parseAndValidateImageDataUrl('data:image/webp;base64,UklGRh4AAABXRUJQ').valid, false);
+    // SVG rejected
+    assert.equal(
+      parseAndValidateImageDataUrl(
+        `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>').toString('base64')}`
+      ).valid,
+      false
+    );
+
+    // Valid WEBP (VP8X 200x200, >= 500 bytes) -> accepted
+    const webp = Buffer.alloc(600, 1);
+    webp.write('RIFF', 0, 'ascii');
+    webp.writeUInt32LE(592, 4);
+    webp.write('WEBP', 8, 'ascii');
+    webp.write('VP8X', 12, 'ascii');
+    webp.writeUIntLE(199, 24, 3);
+    webp.writeUIntLE(199, 27, 3);
+    const webpParsed = parseAndValidateImageDataUrl(`data:image/webp;base64,${webp.toString('base64')}`);
+    assert.equal(webpParsed.valid, true);
+    assert.equal(webpParsed.mimeType, 'image/webp');
+
+    // Valid GIF89a 200x200 -> accepted
+    const gif = Buffer.alloc(600, 1);
+    gif.write('GIF89a', 0, 'ascii');
+    gif.writeUInt16LE(200, 6);
+    gif.writeUInt16LE(200, 8);
+    assert.equal(parseAndValidateImageDataUrl(`data:image/gif;base64,${gif.toString('base64')}`).valid, true);
+
+    // Valid HEIC ISOBMFF (with generic octet-stream MIME like some mobile browsers) -> accepted
+    const heic = Buffer.alloc(80, 0);
+    heic.writeUInt32BE(24, 0);
+    heic.write('ftyp', 4, 'ascii');
+    heic.write('heic', 8, 'ascii');
+    const heicParsed = parseAndValidateImageDataUrl(`data:application/octet-stream;base64,${heic.toString('base64')}`);
+    assert.equal(heicParsed.valid, true);
+    assert.equal(heicParsed.mimeType, 'image/heic');
+
+    // Corrupted PNG -> rejected
     const corruptedPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
     assert.equal(
       parseAndValidateImageDataUrl(`data:image/png;base64,${corruptedPng.toString('base64')}`).valid,
       false
     );
+
+    // >5MB -> rejected
     const tooBig = Buffer.alloc(MAX_PROOF_FILE_SIZE_BYTES + 100, 0xff);
     tooBig[0] = 0xff;
     tooBig[1] = 0xd8;

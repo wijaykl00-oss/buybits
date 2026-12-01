@@ -23,7 +23,13 @@ import {
 import { CartItem, Order, User } from '../types';
 import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLanguage, ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../data/products';
 import { useExchangeRate } from '../services/currencyService';
-import { createCheckoutOrder, fulfillOrder, submitPaymentProof } from '../services/orderService';
+import {
+  createCheckoutOrder,
+  fulfillOrder,
+  submitPaymentProof,
+  validateProofImageFileClient,
+  PROOF_FILE_INPUT_ACCEPT,
+} from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
@@ -278,31 +284,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const handleProcessProofFile = (file: File) => {
-    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png'];
-    const lowerName = (file.name || '').toLowerCase();
-    const hasExtension = lowerName.includes('.');
-    const allowedExt = /\.(jpe?g|png)$/i.test(lowerName);
-
-    if (!allowedMimes.includes(file.type.toLowerCase()) || (hasExtension && !allowedExt)) {
+    const check = validateProofImageFileClient(file);
+    if (!check.valid) {
       setProofError(
-        pick({
-          id: 'Hanya file gambar JPG, JPEG, atau PNG yang diperbolehkan.',
-          en: 'Only JPG, JPEG, or PNG image files are allowed.',
-          zh: '仅允许上传 JPG、JPEG 或 PNG 格式的图片文件。',
-          ms: 'Hanya fail imej JPG, JPEG, atau PNG dibenarkan.',
-        })
-      );
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setProofError(
-        pick({
-          id: 'Ukuran gambar terlalu besar. Maksimal 5MB.',
-          en: 'Image size too large. Maximum 5MB.',
-          zh: '图片文件过大，最大限制 5MB。',
-          ms: 'Saiz imej terlalu besar. Maksimum 5MB.',
-        })
+        check.reason === 'TOO_LARGE'
+          ? pick({
+              id: 'Ukuran foto terlalu besar. Maksimal 5MB.',
+              en: 'Photo size is too large. Maximum 5MB.',
+              zh: '照片文件过大，最大限制 5MB。',
+              ms: 'Saiz foto terlalu besar. Maksimum 5MB.',
+            })
+          : pick({
+              id: 'Hanya file foto atau screenshot gambar transaksi yang diperbolehkan (bukan SVG/dokumen).',
+              en: 'Only photo or screenshot image files of your transaction are allowed.',
+              zh: '仅允许上传交易截图或照片文件（不支持 SVG/文档）。',
+              ms: 'Hanya fail foto atau tangkap layar transaksi dibenarkan.',
+            })
       );
       return;
     }
@@ -943,7 +940,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 type="file"
                 ref={proofFileInputRef}
                 onChange={handleFileInputChange}
-                accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
+                accept={PROOF_FILE_INPUT_ACCEPT}
                 className="hidden"
               />
 
@@ -1018,10 +1015,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                     <span className="text-[10px] text-neutral-600 block font-space">
                       {pick({
-                        id: 'JPG, JPEG, PNG (Maks. 5MB) atau bisa ',
-                        en: 'JPG, JPEG, PNG (Max 5MB) or press ',
-                        zh: '支持 JPG、JPEG、PNG（最大 5MB）或按 ',
-                        ms: 'JPG, JPEG, PNG (Maks. 5MB) atau tekan ',
+                        id: 'Semua format foto/SS transaksi (Maks. 5MB) atau ',
+                        en: 'Any photo/receipt screenshot (Max 5MB) or press ',
+                        zh: '支持任意格式交易截图/照片（最大 5MB）或按 ',
+                        ms: 'Semua format foto/SS transaksi (Maks. 5MB) atau tekan ',
                       })}
                       <kbd className="px-1 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[9px] font-mono">Ctrl+V</kbd>
                       {pick({
