@@ -1039,32 +1039,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            {activeOrder?.paymentMethodCode !== 'USDT_BEP20' ? (
-              <div className="px-3 py-2 bg-emerald-50 border-2 border-[#090D16] rounded-xl text-[10px] font-bold text-emerald-900 flex items-center justify-between gap-2">
-                <span>
-                  {pick({
-                    id: '💾 Pesanan belum selesai otomatis tersimpan di Keranjang agar aman saat keluar ke aplikasi bayar.',
-                    en: '💾 Unpaid order is saved in Cart so you can safely switch apps to pay and return anytime.',
-                    zh: '💾 未支付订单已自动保存至购物车，切换支付应用后再返回也不会丢失。',
-                    ms: '💾 Pesanan belum selesai disimpan automatik di Troli supaya selamat apabila beralih ke aplikasi bayaran.',
-                  })}
-                </span>
-                {timeLeft === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveOrder(null);
-                      setQrisPayload('');
-                      setUniqueCode(Math.floor(100 + Math.random() * 900));
-                      setStep('form');
-                    }}
-                    className="px-2 py-1 rounded bg-[#DC2626] text-white font-black uppercase border border-[#090D16] flex-shrink-0 cursor-pointer"
-                  >
-                    {pick({ id: 'Buat Ulang', en: 'Recreate', zh: '重新生成', ms: 'Buat Semula' })}
-                  </button>
-                )}
-              </div>
-            ) : timeLeft === 0 ? (
+            {timeLeft === 0 && (
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -1076,10 +1051,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   }}
                   className="px-2.5 py-1 rounded bg-[#DC2626] text-white text-[10px] font-black uppercase border border-[#090D16] cursor-pointer"
                 >
-                  {pick({ id: 'Waktu Habis • Buat Ulang', en: 'Expired • Recreate', zh: '已过期 • 重新生成', ms: 'Tamat Masa • Buat Semula' })}
+                  {pick({
+                    id: 'Waktu Habis • Buat Ulang',
+                    en: 'Expired • Recreate',
+                    zh: '已过期 • 重新生成',
+                    ms: 'Tamat Masa • Buat Semula',
+                  })}
                 </button>
               </div>
-            ) : null}
+            )}
 
             {/* Payment Card: USDT (BEP20) OR Official Indonesian Dynamic QRIS */}
             {activeOrder?.paymentMethodCode === 'USDT_BEP20' ? (
