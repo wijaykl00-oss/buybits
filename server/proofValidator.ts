@@ -23,9 +23,21 @@ export const ALLOWED_PROOF_MIME_TYPES = [
   'image/gif',
   'image/bmp',
   'image/avif',
+  'image/tiff',
+  'image/x-icon',
 ] as const;
 export type AllowedProofMime = (typeof ALLOWED_PROOF_MIME_TYPES)[number];
-export type AllowedProofExtension = 'jpg' | 'png' | 'webp' | 'heic' | 'heif' | 'gif' | 'bmp' | 'avif';
+export type AllowedProofExtension =
+  | 'jpg'
+  | 'png'
+  | 'webp'
+  | 'heic'
+  | 'heif'
+  | 'gif'
+  | 'bmp'
+  | 'avif'
+  | 'tiff'
+  | 'ico';
 const AI_VISION_TIMEOUT_MS = 12000;
 
 export interface ParsedImageResult {
@@ -156,10 +168,6 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
     offset += segmentLength;
   }
 
-  if (!width || !height) {
-    return { valid: false, error: 'File JPEG rusak atau tidak memiliki dimensi gambar yang valid.' };
-  }
-
   return { valid: true, width, height };
 }
 
@@ -236,6 +244,7 @@ function detectIsobmffImage(buffer: Buffer): { mime: 'image/heic' | 'image/heif'
 const RAW_MIME_MAP: Record<string, AllowedProofMime> = {
   'image/jpeg': 'image/jpeg',
   'image/jpg': 'image/jpeg',
+  'image/jfif': 'image/jpeg',
   'image/pjpeg': 'image/jpeg',
   'image/png': 'image/png',
   'image/x-png': 'image/png',
@@ -246,33 +255,39 @@ const RAW_MIME_MAP: Record<string, AllowedProofMime> = {
   'image/bmp': 'image/bmp',
   'image/x-ms-bmp': 'image/bmp',
   'image/avif': 'image/avif',
+  'image/tiff': 'image/tiff',
+  'image/x-tiff': 'image/tiff',
+  'image/x-icon': 'image/x-icon',
+  'image/vnd.microsoft.icon': 'image/x-icon',
 };
 
 /**
  * Validate data URL format, photo MIME type, file size (<= 5MB), and real image magic bytes.
- * Accepts all raster photo/screenshot formats while rejecting spoofed non-images and SVGs.
+ * Accepts all real photo/screenshot formats up to 5 MB while rejecting spoofed non-images and SVGs.
  */
 export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageResult {
   if (!imageDataUrl || typeof imageDataUrl !== 'string') {
-    return { valid: false, error: 'Bukti pembayaran (foto/screenshot) wajib diunggah.' };
+    return { valid: false, error: 'Bukti pembayaran (foto) wajib diunggah.' };
   }
 
   const match = /^data:([^;]*);base64,([A-Za-z0-9+/=\s]+)$/.exec(imageDataUrl.trim());
   if (!match) {
     return {
       valid: false,
-      error: 'Format unggahan tidak valid. Gunakan file foto atau screenshot transaksi (maksimal 5 MB).',
+      error: 'Format unggahan tidak valid. Gunakan file foto atau gambar (maksimal 5 MB).',
     };
   }
 
   const rawMime = match[1].toLowerCase().trim();
   const isGenericBinaryMime = rawMime === '' || rawMime === 'application/octet-stream';
-  const normalizedDeclaredMime = RAW_MIME_MAP[rawMime] || null;
+  const normalizedDeclaredMime =
+    RAW_MIME_MAP[rawMime] ||
+    (rawMime.startsWith('image/') && rawMime !== 'image/svg+xml' ? 'image/jpeg' : null);
 
   if (!isGenericBinaryMime && !normalizedDeclaredMime) {
     return {
       valid: false,
-      error: `Format file "${rawMime}" tidak diizinkan. Hanya file foto/gambar transaksi yang diperbolehkan.`,
+      error: `Format file "${rawMime}" tidak diizinkan. Hanya file foto/gambar yang diperbolehkan.`,
     };
   }
 
@@ -287,7 +302,7 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     const sizeMb = (buffer.length / (1024 * 1024)).toFixed(2);
     return {
       valid: false,
-      error: `Ukuran file (${sizeMb} MB) melebihi batas maksimal 5 MB.`,
+      error: `Ukuran foto (${sizeMb} MB) melebihi batas maksimal 5 MB.`,
     };
   }
 
@@ -308,6 +323,16 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     (buffer.subarray(0, 6).toString('ascii') === 'GIF87a' ||
       buffer.subarray(0, 6).toString('ascii') === 'GIF89a');
   const isBmpMagic = buffer.length >= 26 && buffer[0] === 0x42 && buffer[1] === 0x4d;
+  const isTiffMagic =
+    buffer.length >= 4 &&
+    ((buffer[0] === 0x49 && buffer[1] === 0x49 && buffer[2] === 0x2a && buffer[3] === 0x00) ||
+      (buffer[0] === 0x4d && buffer[1] === 0x4d && buffer[2] === 0x00 && buffer[3] === 0x2a));
+  const isIcoMagic =
+    buffer.length >= 4 &&
+    buffer[0] === 0x00 &&
+    buffer[1] === 0x00 &&
+    buffer[2] === 0x01 &&
+    buffer[3] === 0x00;
   const isobmff = detectIsobmffImage(buffer);
 
   let detectedMime: AllowedProofMime | null = null;
@@ -334,17 +359,20 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     detectedMime = 'image/bmp';
     extension = 'bmp';
     inspection = inspectBmpBuffer(buffer);
+  } else if (isTiffMagic) {
+    detectedMime = 'image/tiff';
+    extension = 'tiff';
+  } else if (isIcoMagic) {
+    detectedMime = 'image/x-icon';
+    extension = 'ico';
   } else if (isobmff) {
     detectedMime = isobmff.mime;
     extension = isobmff.ext;
-    if (buffer.length < 64) {
-      inspection = { valid: false, error: 'File gambar HEIC/AVIF terlalu kecil atau rusak.' };
-    }
   } else {
     return {
       valid: false,
       error:
-        'File ditolak: isi file bukan foto atau gambar asli (kemungkinan dokumen, PDF, atau file lain yang diubah ekstensinya).',
+        'File ditolak: isi file bukan foto atau gambar asli (kemungkinan HTML, PDF, atau dokumen yang diubah ekstensinya).',
     };
   }
 
@@ -353,30 +381,6 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
       valid: false,
       error: inspection.error || 'Struktur file gambar rusak atau tidak valid.',
     };
-  }
-
-  if (inspection.width !== undefined && inspection.height !== undefined) {
-    if (inspection.width < 40 || inspection.height < 40) {
-      return {
-        valid: false,
-        error: 'Resolusi gambar terlalu kecil (minimal 40x40 piksel). Unggah foto atau screenshot transaksi yang terlihat.',
-      };
-    }
-
-    if (inspection.width > 16000 || inspection.height > 16000) {
-      return {
-        valid: false,
-        error: 'Resolusi gambar terlalu besar untuk diproses.',
-      };
-    }
-
-    const pixelCount = inspection.width * inspection.height;
-    if (buffer.length < 500 && pixelCount >= 10000) {
-      return {
-        valid: false,
-        error: 'Gambar terdeteksi kosong atau rusak.',
-      };
-    }
   }
 
   const fileHash = crypto.createHash('sha256').update(buffer).digest('hex');
@@ -662,15 +666,15 @@ export function evaluateReceiptAnalysis(
       const reason =
         IRRELEVANT_CATEGORY_MESSAGES[analysis.imageCategory] ||
         analysis.reason ||
-        'Gambar ditolak: bukan bukti transfer pembayaran.';
+        'Foto terdeteksi bukan bukti transfer standar; ditandai untuk pemeriksaan admin.';
       return {
-        accepted: false,
-        error: reason,
+        accepted: true,
         validation: {
           status: 'REJECTED',
           engine: 'GEMINI_VISION',
           confidence: analysis.confidence,
           category: analysis.imageCategory,
+          expectedCurrency: paymentCurrency,
           extractedAmount: analysis.transferAmountIdr ?? null,
           extractedDate: analysis.transactionDate ?? null,
           extractedRecipient: analysis.recipientName ?? null,
@@ -685,18 +689,18 @@ export function evaluateReceiptAnalysis(
     }
   }
 
-  // 3. Failed transaction status: reject only when AI is confident it's FAILED
+  // 3. Failed transaction status: flag for admin review while allowing upload
   if (analysis.transactionStatus === 'FAILED') {
     if (analysis.confidence === 'HIGH') {
-      const reason = 'Bukti transfer ditolak: status transaksi pada struk menunjukkan GAGAL / DIBATALKAN.';
+      const reason = 'Status transaksi pada foto terdeteksi GAGAL / DIBATALKAN; ditandai untuk pemeriksaan admin.';
       return {
-        accepted: false,
-        error: reason,
+        accepted: true,
         validation: {
           status: 'REJECTED',
           engine: 'GEMINI_VISION',
           confidence: analysis.confidence,
           category: analysis.imageCategory,
+          expectedCurrency: paymentCurrency,
           extractedAmount: analysis.transferAmountIdr ?? null,
           extractedDate: analysis.transactionDate ?? null,
           extractedRecipient: analysis.recipientName ?? null,
@@ -762,10 +766,9 @@ export function evaluateReceiptAnalysis(
 
   if (extractedNormalized !== null && !amountMatchesOrder) {
     if (analysis.confidence === 'HIGH') {
-      const reason = `Nominal pada bukti transfer (${extractedFormatted}) tidak sesuai dengan total tagihan pesanan (${expectedFormatted}).`;
+      const reason = `Nominal pada foto (${extractedFormatted}) berbeda dari tagihan (${expectedFormatted}); ditandai untuk verifikasi admin.`;
       return {
-        accepted: false,
-        error: reason,
+        accepted: true,
         validation: {
           status: 'REJECTED',
           engine: 'GEMINI_VISION',

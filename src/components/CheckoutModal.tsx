@@ -36,6 +36,10 @@ import {
   submitPaymentProof,
   validateProofImageFileClient,
   PROOF_FILE_INPUT_ACCEPT,
+  computeCartSignature,
+  getPendingCheckoutDraft,
+  savePendingCheckoutDraft,
+  getRemainingSecondsFromIso,
 } from '../services/orderService';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
@@ -158,26 +162,101 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [proofError, setProofError] = useState<string | null>(null);
   const [isDraggingProof, setIsDraggingProof] = useState(false);
   const proofFileInputRef = useRef<HTMLInputElement | null>(null);
+  const hasHydratedRef = useRef(false);
 
-  // Reset modal state whenever modal opens or cart items change to prevent order bleeding
+  const cartSignature = computeCartSignature(items);
+
+  // Restore saved checkout draft / unpaid order when opening or when returning from payment app reload
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) {
+      hasHydratedRef.current = false;
+      return;
+    }
+
+    const draft = getPendingCheckoutDraft();
+    setCheckoutError(null);
+    setIsVerifyingPayment(false);
+    setProofImage('');
+    setProofFileName('');
+    setProofError(null);
+    setCopiedField(null);
+
+    if (draft) {
+      if (draft.customerName) setCustomerName(draft.customerName);
+      if (draft.customerEmail) setCustomerEmail(draft.customerEmail);
+      if (draft.emailMode) setEmailMode(draft.emailMode);
+      if (draft.customerWhatsApp) setCustomerWhatsApp(draft.customerWhatsApp);
+      if (draft.paymentMethod) setPaymentMethod(draft.paymentMethod);
+      setSenderAccountName(draft.customerName || currentUser?.name || '');
+
+      if (draft.cartSignature === cartSignature) {
+        if (draft.uniqueCode >= 100 && draft.uniqueCode <= 999) {
+          setUniqueCode(draft.uniqueCode);
+        }
+        if (draft.step === 'payment' && draft.activeOrder) {
+          setActiveOrder(draft.activeOrder);
+          setQrisPayload(draft.qrisPayload || draft.activeOrder.qrisPayload || '');
+          setTimeLeft(getRemainingSecondsFromIso(draft.activeOrder.expiresAt, 900));
+          setStep('payment');
+        } else {
+          setActiveOrder(draft.activeOrder || null);
+          setQrisPayload(draft.qrisPayload || '');
+          setStep('form');
+          setTimeLeft(900);
+        }
+      } else {
+        // Cart items changed: keep customer contact info & method, reset order invoice
+        setStep('form');
+        setActiveOrder(null);
+        setQrisPayload('');
+        setTimeLeft(900);
+        setUniqueCode(Math.floor(100 + Math.random() * 900));
+      }
+    } else {
       setStep('form');
       setActiveOrder(null);
       setQrisPayload('');
-      setCheckoutError(null);
       setTimeLeft(900);
-      setIsVerifyingPayment(false);
-      setProofImage('');
-      setProofFileName('');
       setSenderAccountName(customerName || currentUser?.name || '');
-      setProofError(null);
       setUniqueCode(Math.floor(100 + Math.random() * 900));
       setEmailMode('use_mine');
       setPaymentMethod('QRIS');
-      setCopiedField(null);
     }
-  }, [isOpen, items]);
+
+    hasHydratedRef.current = true;
+  }, [isOpen, cartSignature]);
+
+  // Persist form inputs & unpaid order continuously so phone browser reloads never lose progress
+  useEffect(() => {
+    if (!isOpen || !hasHydratedRef.current || items.length === 0) return;
+
+    savePendingCheckoutDraft({
+      cartSignature,
+      step,
+      customerName,
+      customerEmail,
+      emailMode,
+      customerWhatsApp,
+      paymentMethod,
+      uniqueCode,
+      activeOrder,
+      qrisPayload,
+      updatedAt: Date.now(),
+    });
+  }, [
+    isOpen,
+    cartSignature,
+    step,
+    customerName,
+    customerEmail,
+    emailMode,
+    customerWhatsApp,
+    paymentMethod,
+    uniqueCode,
+    activeOrder,
+    qrisPayload,
+    items.length,
+  ]);
 
   useEffect(() => {
     if (currentUser) {
@@ -211,12 +290,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     return () => window.removeEventListener('paste', handlePaste);
   }, [isOpen, step]);
 
-  // Payment Countdown Timer
+  // Payment Countdown Timer derived from real expiresAt timestamp (accurate even after switching apps)
   useEffect(() => {
     if (step !== 'payment' || !activeOrder) return;
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    const syncRemaining = () => {
+      setTimeLeft(getRemainingSecondsFromIso(activeOrder.expiresAt, 900));
+    };
+    syncRemaining();
+    const timer = setInterval(syncRemaining, 1000);
     return () => clearInterval(timer);
   }, [step, activeOrder]);
 
@@ -281,7 +362,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       setActiveOrder(result.order);
       setQrisPayload(result.qrisPayload);
+      setTimeLeft(getRemainingSecondsFromIso(result.order.expiresAt, 900));
       setStep('payment');
+
+      // Persist immediately so leaving the app/tab on mobile keeps this unpaid order
+      savePendingCheckoutDraft({
+        cartSignature,
+        step: 'payment',
+        customerName,
+        customerEmail,
+        emailMode,
+        customerWhatsApp,
+        paymentMethod,
+        uniqueCode: result.order.uniqueCode,
+        activeOrder: result.order,
+        qrisPayload: result.qrisPayload,
+        updatedAt: Date.now(),
+      });
     } catch (err: any) {
       console.error('Checkout error:', err);
       setCheckoutError(
@@ -939,7 +1036,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         ) : (
           /* STEP 2: Real-time Dynamic QRIS Payment Screen + Mandatory Proof Upload */
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <button
                 onClick={() => setStep('form')}
                 className="flex items-center gap-1 text-xs font-black text-[#090D16] hover:text-[#DC2626] cursor-pointer font-space uppercase"
@@ -966,6 +1063,31 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {formatTime}
                 </span>
               </div>
+            </div>
+
+            <div className="px-3 py-2 bg-emerald-50 border-2 border-[#090D16] rounded-xl text-[10px] font-bold text-emerald-900 flex items-center justify-between gap-2">
+              <span>
+                {pick({
+                  id: '💾 Pesanan belum selesai otomatis tersimpan di Keranjang agar aman saat keluar ke aplikasi bayar.',
+                  en: '💾 Unpaid order is saved in Cart so you can safely switch apps to pay and return anytime.',
+                  zh: '💾 未支付订单已自动保存至购物车，切换支付应用后再返回也不会丢失。',
+                  ms: '💾 Pesanan belum selesai disimpan automatik di Troli supaya selamat apabila beralih ke aplikasi bayaran.',
+                })}
+              </span>
+              {timeLeft === 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveOrder(null);
+                    setQrisPayload('');
+                    setUniqueCode(Math.floor(100 + Math.random() * 900));
+                    setStep('form');
+                  }}
+                  className="px-2 py-1 rounded bg-[#DC2626] text-white font-black uppercase border border-[#090D16] flex-shrink-0 cursor-pointer"
+                >
+                  {pick({ id: 'Buat Ulang', en: 'Recreate', zh: '重新生成', ms: 'Buat Semula' })}
+                </button>
+              )}
             </div>
 
             {/* Payment Card: USDT (BEP20) OR Official Indonesian Dynamic QRIS */}
@@ -1275,10 +1397,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </span>
                     <span className="text-[10px] text-neutral-600 block font-space">
                       {pick({
-                        id: 'Semua format foto/SS transaksi (Maks. 5MB) atau ',
-                        en: 'Any photo/receipt screenshot (Max 5MB) or press ',
-                        zh: '支持任意格式交易截图/照片（最大 5MB）或按 ',
-                        ms: 'Semua format foto/SS transaksi (Maks. 5MB) atau tekan ',
+                        id: 'Semua foto bisa diupload (Maks. 5MB) atau ',
+                        en: 'Any photo format allowed (Max 5MB) or press ',
+                        zh: '支持上传任意照片（最大 5MB）或按 ',
+                        ms: 'Semua foto boleh dimuat naik (Maks. 5MB) atau tekan ',
                       })}
                       <kbd className="px-1 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[9px] font-mono">Ctrl+V</kbd>
                       {pick({

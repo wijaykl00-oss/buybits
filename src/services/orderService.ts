@@ -11,6 +11,106 @@ import { getActiveExchangeRate, convertIdrToUsdt } from './currencyService';
 import { generateDynamicQRIS } from './qrisEngine';
 
 const STORAGE_KEY_ORDERS = 'buybits_orders_v1';
+const STORAGE_KEY_CHECKOUT_DRAFT = 'buybits_active_checkout_v1';
+const STORAGE_KEY_CHECKOUT_OPEN = 'buybits_checkout_open_v1';
+
+export interface PendingCheckoutDraft {
+  cartSignature: string;
+  step: 'form' | 'payment';
+  customerName: string;
+  customerEmail: string;
+  emailMode: 'use_mine' | 'create_new';
+  customerWhatsApp: string;
+  paymentMethod: PaymentMethodCode;
+  uniqueCode: number;
+  activeOrder: Order | null;
+  qrisPayload: string;
+  updatedAt: number;
+}
+
+export function computeCartSignature(items: CartItem[]): string {
+  return [...items]
+    .map((it) => {
+      const tier = it.product.selectedTier?.label || it.selectedTier?.label || '';
+      return `${it.product.id}:${tier}:${it.quantity}`;
+    })
+    .sort()
+    .join('|');
+}
+
+export function getRemainingSecondsFromIso(expiresAt?: string, fallbackSeconds = 900): number {
+  if (!expiresAt) return fallbackSeconds;
+  const target = Date.parse(expiresAt);
+  if (Number.isNaN(target)) return fallbackSeconds;
+  return Math.max(0, Math.floor((target - Date.now()) / 1000));
+}
+
+export function getPendingCheckoutDraft(): PendingCheckoutDraft | null {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CHECKOUT_DRAFT);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PendingCheckoutDraft;
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    // Discard stale drafts older than 24 hours or already paid orders
+    if (Date.now() - (parsed.updatedAt || 0) > 24 * 60 * 60 * 1000) {
+      localStorage.removeItem(STORAGE_KEY_CHECKOUT_DRAFT);
+      return null;
+    }
+    if (
+      parsed.activeOrder &&
+      (parsed.activeOrder.status === 'PAID' || parsed.activeOrder.status === 'FULFILLED')
+    ) {
+      localStorage.removeItem(STORAGE_KEY_CHECKOUT_DRAFT);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingCheckoutDraft(draft: PendingCheckoutDraft): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY_CHECKOUT_DRAFT, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearPendingCheckoutDraft(): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(STORAGE_KEY_CHECKOUT_DRAFT);
+    localStorage.removeItem(STORAGE_KEY_CHECKOUT_OPEN);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function setCheckoutModalOpenFlag(isOpen: boolean): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    if (isOpen) {
+      localStorage.setItem(STORAGE_KEY_CHECKOUT_OPEN, '1');
+    } else {
+      localStorage.removeItem(STORAGE_KEY_CHECKOUT_OPEN);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getCheckoutModalOpenFlag(): boolean {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return false;
+  try {
+    return localStorage.getItem(STORAGE_KEY_CHECKOUT_OPEN) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function getStoredOrders(): Order[] {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];
@@ -233,12 +333,11 @@ export function fulfillOrder(orderId: string): Order | null {
 }
 
 export const MAX_PROOF_UPLOAD_BYTES = 5 * 1024 * 1024;
-export const PROOF_FILE_INPUT_ACCEPT =
-  'image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.gif,.bmp';
+export const PROOF_FILE_INPUT_ACCEPT = 'image/*';
 
 /**
  * Shared client-side check before reading/uploading a payment proof photo.
- * Accepts any raster photo/screenshot format up to 5 MB; rejects non-images and SVGs.
+ * Accepts any photo/image file up to 5 MB; rejects non-images and SVGs.
  */
 export function validateProofImageFileClient(
   file: File
@@ -251,7 +350,7 @@ export function validateProofImageFileClient(
   }
 
   const isRasterMime = mime.startsWith('image/');
-  const isKnownPhotoExt = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(lowerName);
+  const isKnownPhotoExt = /\.(jpe?g|jfif|png|webp|heic|heif|avif|gif|bmp|tiff?|ico)$/i.test(lowerName);
 
   if (!isRasterMime && !isKnownPhotoExt) {
     return { valid: false, reason: 'NOT_IMAGE' };
@@ -382,6 +481,12 @@ export async function submitPaymentProof(
 
   // Never auto-mark as PAID or FULFILLED on proof upload; preserve PENDING status from server
   saveOrderToLocalStore(serverOrder);
+
+  // If this uploaded proof belongs to the active pending checkout draft, clear the draft
+  const draft = getPendingCheckoutDraft();
+  if (draft?.activeOrder && (draft.activeOrder.id === serverOrder.id || draft.activeOrder.orderNumber === serverOrder.orderNumber)) {
+    clearPendingCheckoutDraft();
+  }
 
   return serverOrder;
 }

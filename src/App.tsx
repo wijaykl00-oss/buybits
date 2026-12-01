@@ -16,6 +16,11 @@ import {
 import { Product, CartItem, User, Order, Review } from './types';
 import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, CUSTOMER_FAVORITE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
 import { convertUsdToIdr, convertIdrToUsd } from './services/currencyService';
+import {
+  clearPendingCheckoutDraft,
+  getCheckoutModalOpenFlag,
+  setCheckoutModalOpenFlag,
+} from './services/orderService';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { AnnouncementBar } from './components/AnnouncementBar';
@@ -86,7 +91,16 @@ export default function App() {
   const [selectedQuickViewProduct, setSelectedQuickViewProduct] = useState<Product | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const saved = localStorage.getItem('aistore_cart');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return getCheckoutModalOpenFlag() && Array.isArray(parsed) && parsed.length > 0;
+    } catch {
+      return false;
+    }
+  });
   const [isOrderLookupOpen, setIsOrderLookupOpen] = useState(false);
   const [isUploadProofOpen, setIsUploadProofOpen] = useState(false);
   const [proofTargetOrder, setProofTargetOrder] = useState<Order | null>(null);
@@ -115,10 +129,18 @@ export default function App() {
     fetchLiveProducts();
   }, []);
 
-  // Save cart to local storage
+  // Save cart to local storage & clear draft if cart becomes empty
   useEffect(() => {
     localStorage.setItem('aistore_cart', JSON.stringify(cartItems));
+    if (cartItems.length === 0) {
+      clearPendingCheckoutDraft();
+    }
   }, [cartItems]);
+
+  // Track open checkout state so mobile browser tab reloads return straight to payment screen
+  useEffect(() => {
+    setCheckoutModalOpenFlag(isCheckoutOpen);
+  }, [isCheckoutOpen]);
 
   // Save user to local storage
   useEffect(() => {
@@ -281,6 +303,7 @@ export default function App() {
   const handleOrderSuccess = (order: Order) => {
     setActiveOrder(order);
     setCartItems([]);
+    clearPendingCheckoutDraft();
     setIsCheckoutOpen(false);
     fetchLiveProducts();
   };

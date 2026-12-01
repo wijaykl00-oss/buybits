@@ -164,8 +164,8 @@ async function main() {
     assert.equal(blurryPartial.validation.status, 'REVIEW');
   });
 
-  // 8: Random non-receipt images rejected
-  await runTest('8. Gambar random bukan bukti transfer (anime, meme, game, selfie, kosong) ditolak (REJECTED)', () => {
+  // 8: Flagged non-receipt photos still allowed to upload <=5MB (PENDING) with REJECTED flag for Admin
+  await runTest('8. Semua foto <=5MB tetap bisa diupload (accepted) & ditandai REJECTED untuk admin jika bukan bukti standar', () => {
     const categories: AiVisionReceiptAnalysis['imageCategory'][] = [
       'ANIME',
       'MEME',
@@ -190,13 +190,13 @@ async function main() {
         },
         110987
       );
-      assert.equal(out.accepted, false);
+      assert.equal(out.accepted, true);
       assert.equal(out.validation.status, 'REJECTED');
     }
   });
 
-  // 9: Nominal mismatch rejected when HIGH confidence
-  await runTest('9. Nominal transfer tidak sesuai (HIGH confidence) ditolak (REJECTED)', () => {
+  // 9: Nominal mismatch flagged REJECTED for admin while allowing upload into PENDING
+  await runTest('9. Nominal berbeda tetap bisa diupload (accepted) & ditandai REJECTED untuk verifikasi admin', () => {
     const out = evaluateReceiptAnalysis(
       {
         analysis: {
@@ -212,7 +212,7 @@ async function main() {
       },
       110987
     );
-    assert.equal(out.accepted, false);
+    assert.equal(out.accepted, true);
     assert.equal(out.validation.status, 'REJECTED');
   });
 
@@ -514,7 +514,7 @@ async function main() {
         45000,
         { paymentCurrency: 'USDT', expectedAmountUsdt: 2.5 }
       );
-      assert.equal(usdtEvalMismatch.accepted, false);
+      assert.equal(usdtEvalMismatch.accepted, true);
       assert.equal(usdtEvalMismatch.validation.status, 'REJECTED');
 
       // HTTP Checkout USDT (BEP20)

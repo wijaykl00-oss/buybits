@@ -206,7 +206,9 @@ export interface PaymentProof {
     | 'image/heif'
     | 'image/gif'
     | 'image/bmp'
-    | 'image/avif';
+    | 'image/avif'
+    | 'image/tiff'
+    | 'image/x-icon';
   fileSizeBytes?: number;
   storedFilePath?: string;
   validation?: PaymentProofValidation;

@@ -675,10 +675,10 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       </span>
                       <span className="text-[11px] text-neutral-600 block mt-0.5 font-space">
                         {pick({
-                          id: 'Semua format foto/SS transaksi maks. 5MB (Bisa juga ',
-                          en: 'Any photo/receipt screenshot max 5MB (Or press ',
-                          zh: '支持任意格式交易截图/照片，最大 5MB（或按 ',
-                          ms: 'Semua format foto/SS transaksi maks. 5MB (Boleh juga ',
+                          id: 'Semua foto bisa diupload maks. 5MB (Bisa juga ',
+                          en: 'Any photo format allowed max 5MB (Or press ',
+                          zh: '支持上传任意照片，最大 5MB（或按 ',
+                          ms: 'Semua foto boleh dimuat naik maks. 5MB (Boleh juga ',
                         })}
                         <kbd className="px-1.5 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[10px] font-mono">Ctrl+V</kbd>
                         {pick({

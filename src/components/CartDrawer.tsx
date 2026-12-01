@@ -1,10 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
+import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Plus, Minus, Clock, RotateCcw } from 'lucide-react';
 import { CartItem } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { formatUsd, formatIdr, formatUsdAsIdr, convertUsdToIdr, convertIdrToUsd, formatPriceByLanguage, ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../data/products';
-import { useExchangeRate } from '../services/currencyService';
+import { useExchangeRate, formatUsdt } from '../services/currencyService';
+import {
+  computeCartSignature,
+  getPendingCheckoutDraft,
+  clearPendingCheckoutDraft,
+  getRemainingSecondsFromIso,
+  PendingCheckoutDraft,
+} from '../services/orderService';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeProduct } from '../i18n/productTranslations';
 import { Language } from '../i18n/translations';
@@ -31,6 +38,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const { language, t } = useLanguage();
   const { rate: currentExchangeRate, rates } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
+  const [savedDraft, setSavedDraft] = useState<PendingCheckoutDraft | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const draft = getPendingCheckoutDraft();
+    const currentSig = computeCartSignature(items);
+    if (draft && draft.cartSignature === currentSig) {
+      setSavedDraft(draft);
+    } else {
+      setSavedDraft(null);
+    }
+  }, [isOpen, items]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -281,6 +300,65 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
+              {/* Saved Unpaid Order / Checkout Draft Card */}
+              {savedDraft && (
+                <div className="p-3 rounded-xl bg-amber-100 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] space-y-2 text-xs font-space">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-black text-[#090D16] uppercase text-[11px]">
+                      <Clock className="w-3.5 h-3.5 text-[#DC2626]" />
+                      {savedDraft.activeOrder
+                        ? pick({
+                            id: `Belum Dibayar • #${savedDraft.activeOrder.orderNumber}`,
+                            en: `Unpaid Order • #${savedDraft.activeOrder.orderNumber}`,
+                            zh: `待支付订单 • #${savedDraft.activeOrder.orderNumber}`,
+                            ms: `Belum Dibayar • #${savedDraft.activeOrder.orderNumber}`,
+                          })
+                        : pick({
+                            id: 'Draf Pemesanan Tersimpan',
+                            en: 'Saved Checkout Draft',
+                            zh: '已保存结账草稿',
+                            ms: 'Draf Pesanan Disimpan',
+                          })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearPendingCheckoutDraft();
+                        setSavedDraft(null);
+                      }}
+                      className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-700 hover:text-[#DC2626] cursor-pointer"
+                      title="Hapus draf pesanan"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>{pick({ id: 'Reset', en: 'Reset', zh: '重置', ms: 'Reset' })}</span>
+                    </button>
+                  </div>
+
+                  <div className="text-[11px] text-neutral-800 font-bold space-y-0.5">
+                    {savedDraft.activeOrder ? (
+                      <>
+                        <div>
+                          {savedDraft.activeOrder.paymentCurrency === 'USDT' && savedDraft.activeOrder.totalUsdt
+                            ? `${formatUsdt(savedDraft.activeOrder.totalUsdt)} (USDT BEP20)`
+                            : `${formatIdr(savedDraft.activeOrder.finalTotalIdr)} (QRIS)`}
+                          {' · '}
+                          <span className="text-[#DC2626] font-mono">
+                            {Math.floor(getRemainingSecondsFromIso(savedDraft.activeOrder.expiresAt, 0) / 60)}m tersisa
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-neutral-600 truncate">
+                          {savedDraft.activeOrder.customerName} ({savedDraft.activeOrder.customerEmail})
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-[10px] text-neutral-700 truncate">
+                        {savedDraft.customerName || 'Pelanggan'} • {savedDraft.customerEmail || 'Email tersimpan'} ({savedDraft.paymentMethod === 'USDT_BEP20' ? 'USDT BEP20' : 'QRIS'})
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="bg-red-50 border-2 border-[#7F1D1D] rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-[#991B1B] font-bold shadow-[2px_2px_0px_#7F1D1D]">
                 <ShieldCheck className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
                 <span>
@@ -300,7 +378,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 }}
                 className="w-full py-3.5 rounded-xl bg-[#DC2626] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 font-space"
               >
-                <span>{t('cart.checkout_btn')} ({formatPriceByLanguage(totalIdr, language)})</span>
+                <span>
+                  {savedDraft?.activeOrder
+                    ? pick({
+                        id: `Lanjutkan Pembayaran (#${savedDraft.activeOrder.orderNumber})`,
+                        en: `Resume Payment (#${savedDraft.activeOrder.orderNumber})`,
+                        zh: `继续支付 (#${savedDraft.activeOrder.orderNumber})`,
+                        ms: `Teruskan Pembayaran (#${savedDraft.activeOrder.orderNumber})`,
+                      })
+                    : savedDraft
+                    ? pick({
+                        id: 'Lanjutkan Checkout Tersimpan',
+                        en: 'Resume Saved Checkout',
+                        zh: '继续已保存结账',
+                        ms: 'Teruskan Checkout Disimpan',
+                      })
+                    : `${t('cart.checkout_btn')} (${formatPriceByLanguage(totalIdr, language)})`}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
