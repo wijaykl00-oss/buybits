@@ -19,6 +19,7 @@ import { getProductReviewsData } from '../data/reviews';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 import { ModalPortal } from './ModalPortal';
+import { EphemeralReviewForm } from './EphemeralReviewForm';
 import { localizeProduct, translateCategoryLabel } from '../i18n/productTranslations';
 
 interface ProductDetailModalProps {
@@ -51,6 +52,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
   const [visibleReviewCount, setVisibleReviewCount] = useState(15);
+  // Pure in-memory ephemeral reviews for the active page session (never persisted to DB/API/storage)
+  const [ephemeralReviewsByProduct, setEphemeralReviewsByProduct] = useState<Record<string, Review[]>>({});
 
   // Close on ESC key and prevent body scroll
   useEffect(() => {
@@ -82,7 +85,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   // ✅ All hooks MUST be called before any early return (Rules of Hooks)
   const localized = product ? localizeProduct(product, language) : null;
-  const reviewsData = useMemo(
+  const baseReviewsData = useMemo(
     () =>
       localized
         ? getProductReviewsData(localized, language)
@@ -90,7 +93,48 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     [localized, language]
   );
 
+  const sessionReviews = product ? ephemeralReviewsByProduct[product.id] || [] : [];
+
+  const reviewsData = useMemo(() => {
+    if (sessionReviews.length === 0) return baseReviewsData;
+
+    const mergedReviews = [...sessionReviews, ...baseReviewsData.reviews];
+    const totalCount = baseReviewsData.totalCount + sessionReviews.length;
+
+    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    for (const r of mergedReviews) {
+      const star = Math.min(5, Math.max(1, Math.round(r.rating || 5)));
+      counts[star] = (counts[star] || 0) + 1;
+    }
+
+    const distribution = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: counts[star],
+      percent: totalCount > 0 ? Math.round((counts[star] / totalCount) * 100) : star === 5 ? 100 : 0,
+    }));
+
+    const sessionSum = sessionReviews.reduce((sum, r) => sum + (r.rating || 5), 0);
+    const weightedRating =
+      totalCount > 0
+        ? Math.round(((baseReviewsData.rating * baseReviewsData.totalCount + sessionSum) / totalCount) * 10) / 10
+        : baseReviewsData.rating;
+
+    return {
+      reviews: mergedReviews,
+      totalCount,
+      rating: weightedRating,
+      distribution,
+    };
+  }, [baseReviewsData, sessionReviews]);
+
   if (!isOpen || !product || !localized) return null;
+
+  const handleAddEphemeralReview = (newReview: Review) => {
+    setEphemeralReviewsByProduct((prev) => ({
+      ...prev,
+      [product.id]: [newReview, ...(prev[product.id] || [])],
+    }));
+  };
 
   const displayedReviews = reviewsData.reviews.slice(0, visibleReviewCount);
 
@@ -521,8 +565,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Right Column: Scrollable Reviews List with Infinite/Progressive Scroll */}
+                  {/* Right Column: Ephemeral Review Input + Scrollable Reviews List */}
                   <div className="md:col-span-8 border-t-2 md:border-t-0 md:border-l-2 border-[#090D16] pt-5 md:pt-0 md:pl-6">
+                    <EphemeralReviewForm
+                      language={language}
+                      onSubmitReview={handleAddEphemeralReview}
+                    />
                     <div
                       onScroll={handleReviewsScroll}
                       className="max-h-[380px] sm:max-h-[440px] overflow-y-auto slim-scrollbar pr-3 space-y-3"
@@ -574,10 +622,21 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                       <h4 className="text-xs sm:text-sm font-black text-[#090D16] truncate font-space">
                                         {rev.userName}
                                       </h4>
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#991B1B] bg-red-100 border border-red-300 px-1.5 py-0.2 rounded font-space">
-                                        <Check className="w-3 h-3 text-[#DC2626] stroke-[3]" />
-                                        Verified Purchase
-                                      </span>
+                                      {rev.isVerified ? (
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#991B1B] bg-red-100 border border-red-300 px-1.5 py-0.2 rounded font-space">
+                                          <Check className="w-3 h-3 text-[#DC2626] stroke-[3]" />
+                                          Verified Purchase
+                                        </span>
+                                      ) : (
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-950 bg-amber-200 border border-[#090D16] px-1.5 py-0.2 rounded font-space">
+                                          {pick({
+                                            id: 'Ulasan Baru',
+                                            en: 'New Review',
+                                            zh: '新评论',
+                                            ms: 'Ulasan Baharu',
+                                          })}
+                                        </span>
+                                      )}
                                       <span className="text-[10px] text-neutral-400 font-space">
                                         · {rev.date}
                                       </span>
