@@ -17,8 +17,8 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
-import { Order } from '../types';
-import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
+import { Order, USDT_BEP20_WALLET_ADDRESS } from '../types';
+import { formatIdr, formatPriceByLanguage, formatUsdt } from '../services/currencyService';
 import {
   lookupOrder,
   submitPaymentProof,
@@ -91,7 +91,11 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         setActiveOrder(order);
         setOrderQuery(order.orderNumber);
         setSenderName(order.customerName || '');
-        setTransferAmount(order.finalTotalIdr.toString());
+        setTransferAmount(
+          order.paymentCurrency === 'USDT' && order.totalUsdt
+            ? Number(order.totalUsdt).toFixed(2)
+            : order.finalTotalIdr.toString()
+        );
       } else if (initialOrderNumber) {
         setOrderQuery(initialOrderNumber);
       }
@@ -139,7 +143,11 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
       if (local) {
         setActiveOrder(local);
         setSenderName(local.customerName);
-        setTransferAmount(local.finalTotalIdr.toString());
+        setTransferAmount(
+          local.paymentCurrency === 'USDT' && local.totalUsdt
+            ? Number(local.totalUsdt).toFixed(2)
+            : local.finalTotalIdr.toString()
+        );
         setIsSearchingOrder(false);
         return;
       }
@@ -150,7 +158,11 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
       if (res.ok && data.success && data.order) {
         setActiveOrder(data.order);
         setSenderName(data.order.customerName);
-        setTransferAmount(data.order.finalTotalIdr.toString());
+        setTransferAmount(
+          data.order.paymentCurrency === 'USDT' && data.order.totalUsdt
+            ? Number(data.order.totalUsdt).toFixed(2)
+            : data.order.finalTotalIdr.toString()
+        );
       } else {
         setSearchError(
           pick({
@@ -261,13 +273,16 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const amountVal = parseInt(transferAmount.replace(/[^0-9]/g, ''), 10) || activeOrder.finalTotalIdr;
+    const isUsdtOrder = activeOrder.paymentCurrency === 'USDT' && (activeOrder.totalUsdt ?? 0) > 0;
+    const amountVal = isUsdtOrder
+      ? parseFloat(transferAmount.replace(/[^0-9.]/g, '')) || activeOrder.totalUsdt
+      : parseInt(transferAmount.replace(/[^0-9]/g, ''), 10) || activeOrder.finalTotalIdr;
 
     try {
       const updatedOrder = await submitPaymentProof(activeOrder.id, {
         imageUrl: proofImageBase64,
         senderName: activeOrder.customerName || 'Pelanggan',
-        senderBank: 'QRIS Realtime',
+        senderBank: isUsdtOrder ? 'USDT (BEP20)' : 'QRIS Realtime',
         transferAmount: amountVal,
         notes: notes.trim(),
       });
@@ -397,11 +412,13 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 </span>
                 <div className="text-right">
                   <span className="font-black text-emerald-700 font-mono block">
-                    {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+                    {activeOrder?.paymentCurrency === 'USDT' && activeOrder?.totalUsdt
+                      ? formatUsdt(activeOrder.totalUsdt)
+                      : formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
                   </span>
-                  {language !== 'id' && (
+                  {(activeOrder?.paymentCurrency === 'USDT' || language !== 'id') && (
                     <span className="text-[10px] text-neutral-500 font-bold font-mono block">
-                      = {formatIdr(activeOrder?.finalTotalIdr || 0)}
+                      ≈ {formatIdr(activeOrder?.finalTotalIdr || 0)}
                     </span>
                   )}
                   {activeOrder?.uniqueCode ? (
@@ -552,9 +569,16 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                       })}
                     </span>
                     <span className="font-mono font-black text-[#DC2626] text-sm">
-                      {formatIdr(activeOrder.finalTotalIdr)}
+                      {activeOrder.paymentCurrency === 'USDT' && activeOrder.totalUsdt
+                        ? `${formatUsdt(activeOrder.totalUsdt)} (BEP20)`
+                        : formatIdr(activeOrder.finalTotalIdr)}
                     </span>
                   </div>
+                  {activeOrder.paymentMethodCode === 'USDT_BEP20' && (
+                    <div className="text-[10px] font-mono text-neutral-700 break-all pt-1">
+                      Wallet BEP20: <b>{activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS}</b>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -679,17 +703,24 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
 
               <div>
                 <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
-                  {pick({
-                    id: 'Nominal yang Ditransfer (IDR) *',
-                    en: 'Transferred Amount (IDR) *',
-                    zh: '转账金额 (IDR) *',
-                    ms: 'Jumlah Dipindahkan (IDR) *',
-                  })}
+                  {activeOrder?.paymentCurrency === 'USDT'
+                    ? pick({
+                        id: 'Nominal yang Ditransfer (USDT) *',
+                        en: 'Transferred Amount (USDT) *',
+                        zh: '转账金额 (USDT) *',
+                        ms: 'Jumlah Dipindahkan (USDT) *',
+                      })
+                    : pick({
+                        id: 'Nominal yang Ditransfer (IDR) *',
+                        en: 'Transferred Amount (IDR) *',
+                        zh: '转账金额 (IDR) *',
+                        ms: 'Jumlah Dipindahkan (IDR) *',
+                      })}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: 85240"
+                  placeholder={activeOrder?.paymentCurrency === 'USDT' ? 'Contoh: 5.12' : 'Contoh: 85240'}
                   value={transferAmount}
                   onChange={(e) => setTransferAmount(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-mono font-black shadow-[2px_2px_0px_#090D16] focus:outline-hidden"

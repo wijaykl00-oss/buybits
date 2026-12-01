@@ -207,12 +207,21 @@ export function getActiveExchangeRate(): number {
    ======================================================== */
 
 /**
- * Convert IDR to USD with consistent mathematical rounding
+ * Convert IDR to USD/USDT (1 USDT = 1 USD) with consistent mathematical rounding
  */
 export function convertIdrToUsd(amountIdr: number, customRates?: MultiCurrencyRates): number {
   if (!amountIdr || isNaN(amountIdr)) return 0;
   const rates = customRates || activeRates;
   return Math.round((amountIdr / rates.USD_IDR) * 100) / 100;
+}
+
+export function convertIdrToUsdt(amountIdr: number, customRates?: MultiCurrencyRates): number {
+  const usdt = convertIdrToUsd(amountIdr, customRates);
+  return usdt > 0 ? Math.max(0.01, usdt) : 0;
+}
+
+export function formatUsdt(amountUsdt: number): string {
+  return `${Number(amountUsdt || 0).toFixed(2)} USDT`;
 }
 
 /**

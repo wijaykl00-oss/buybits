@@ -3,7 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
-import { PaymentProofValidation } from '../src/types.js';
+import {
+  PaymentProofValidation,
+  PaymentCurrency,
+  USDT_BEP20_WALLET_ADDRESS,
+} from '../src/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +73,10 @@ export interface ProofValidationOutcome {
 
 function formatIdrPlain(amount: number): string {
   return `Rp ${Math.round(amount).toLocaleString('id-ID')}`;
+}
+
+function formatUsdtPlain(amount: number): string {
+  return `${Number(amount).toFixed(2)} USDT`;
 }
 
 /**
@@ -388,7 +396,8 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
 export type AiAnalyzerFn = (
   buffer: Buffer,
   mimeType: AllowedProofMime,
-  expectedAmountIdr: number
+  expectedAmountIdr: number,
+  options?: { paymentCurrency?: PaymentCurrency; expectedAmountUsdt?: number }
 ) => Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }>;
 
 const GEMINI_SUPPORTED_MIMES = new Set<AllowedProofMime>([
@@ -401,14 +410,27 @@ const GEMINI_SUPPORTED_MIMES = new Set<AllowedProofMime>([
 
 /**
  * Call Gemini Vision API with timeout protection to inspect payment receipts flexibly.
- * Tolerates mobile banking, internet banking, e-wallet, QRIS, screenshots, and camera photos.
+ * Tolerates mobile banking, internet banking, e-wallet, QRIS, crypto USDT (BEP20), screenshots, and camera photos.
  */
 export async function analyzeReceiptWithGeminiVision(
   buffer: Buffer,
   mimeType: AllowedProofMime,
   expectedAmountIdr: number,
-  timeoutMs: number = AI_VISION_TIMEOUT_MS
+  optionsOrTimeout?:
+    | number
+    | { timeoutMs?: number; paymentCurrency?: PaymentCurrency; expectedAmountUsdt?: number }
 ): Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }> {
+  const timeoutMs =
+    typeof optionsOrTimeout === 'number'
+      ? optionsOrTimeout
+      : optionsOrTimeout?.timeoutMs ?? AI_VISION_TIMEOUT_MS;
+  const paymentCurrency: PaymentCurrency =
+    typeof optionsOrTimeout === 'object' && optionsOrTimeout?.paymentCurrency === 'USDT'
+      ? 'USDT'
+      : 'IDR';
+  const expectedAmountUsdt =
+    typeof optionsOrTimeout === 'object' ? optionsOrTimeout?.expectedAmountUsdt : undefined;
+
   if (!GEMINI_SUPPORTED_MIMES.has(mimeType)) {
     return {
       analysis: null,
@@ -423,29 +445,46 @@ export async function analyzeReceiptWithGeminiVision(
 
   try {
     const ai = new GoogleGenAI({ apiKey });
+    const isUsdtOrder = paymentCurrency === 'USDT' && (expectedAmountUsdt ?? 0) > 0;
     const prompt = [
       'Anda adalah asisten auditor pembayaran untuk toko digital Indonesia (BuyBits).',
-      'Periksa gambar ini untuk menentukan apakah ini bukti transfer / struk pembayaran dari:',
-      '- Mobile banking (BCA, Mandiri, BRI, BNI, BSI, SeaBank, Jago, CIMB, Permata, dll)',
-      '- Internet banking',
-      '- E-wallet (GoPay, DANA, OVO, ShopeePay, LinkAja)',
-      '- QRIS',
-      '- Screenshot transaksi atau foto layar/struk dari kamera HP',
+      isUsdtOrder
+        ? 'Pesanan ini menggunakan pembayaran CRYPTO USDT (BEP20 / BNB Smart Chain). Periksa gambar ini untuk menentukan apakah ini foto/screenshot bukti transfer USDT dari:'
+        : 'Periksa gambar ini untuk menentukan apakah ini bukti transfer / struk pembayaran dari:',
+      ...(isUsdtOrder
+        ? [
+            '- Exchange / Wallet Crypto (Binance, Bybit, OKX, Bitget, Trust Wallet, MetaMask, Tokocrypto, Indodax, Pintu, SafePal, BscScan)',
+            `- Tujuan wallet merchant (BEP20): ${USDT_BEP20_WALLET_ADDRESS}`,
+            '- Foto/screenshot bukti pengiriman USDT atau konfirmasi transaksi blockchain BSC/BEP20',
+          ]
+        : [
+            '- Mobile banking (BCA, Mandiri, BRI, BNI, BSI, SeaBank, Jago, CIMB, Permata, dll)',
+            '- Internet banking',
+            '- E-wallet (GoPay, DANA, OVO, ShopeePay, LinkAja)',
+            '- QRIS',
+            '- Screenshot transaksi atau foto layar/struk dari kamera HP',
+          ]),
       '',
-      `Total tagihan pesanan: ${formatIdrPlain(expectedAmountIdr)} (${Math.round(expectedAmountIdr)}).`,
+      isUsdtOrder
+        ? `Total tagihan pesanan: ${formatUsdtPlain(expectedAmountUsdt!)} (setara ~${formatIdrPlain(expectedAmountIdr)}).`
+        : `Total tagihan pesanan: ${formatIdrPlain(expectedAmountIdr)} (${Math.round(expectedAmountIdr)}).`,
       '',
       'PENTING (Toleransi Bukti Asli & Filter Ketat Non-Transaksi):',
-      '- Berikan toleransi terhadap perbedaan layout bank, font, warna, resolusi rendah, foto kamera agak miring/sedikit buram, atau sebagian teks tidak terbaca.',
+      '- Berikan toleransi terhadap perbedaan layout aplikasi, font, warna, resolusi rendah, foto kamera agak miring/sedikit buram, atau sebagian teks tidak terbaca.',
       '- Jika gambar tampak seperti foto/screenshot struk atau bukti transaksi pembayaran meski sebagian teks buram atau terpotong, klasifikasikan sebagai PAYMENT_RECEIPT dan isPaymentReceipt=true.',
       '- HANYA terima foto atau screenshot bukti transaksi pembayaran. Tolak (isPaymentReceipt=false) jika gambar BUKAN bukti transaksi (misalnya anime, meme, screenshot game, screenshot aplikasi/website/dashboard biasa, selfie/foto pribadi/pemandangan, gambar kosong polos, dokumen teks non-transfer, atau gambar random lain).',
       '',
       'Ekstrak informasi yang terbaca (isi null jika tidak terbaca jelas, jangan mengarang):',
-      '- transferAmountIdr: angka integer Rupiah (contoh: 110987), atau null jika ragu/tidak terbaca.',
+      isUsdtOrder
+        ? '- transferAmountIdr: isi dengan angka jumlah USDT yang ditransfer (boleh desimal, contoh: 12.5 atau 2.41), atau null jika ragu/tidak terbaca.'
+        : '- transferAmountIdr: angka integer Rupiah (contoh: 110987), atau null jika ragu/tidak terbaca.',
       '- transactionDate: tanggal/waktu transaksi.',
-      '- recipientName: nama penerima/merchant jika tersedia.',
-      '- senderName: nama pengirim jika tersedia.',
-      '- bankOrProvider: nama bank/e-wallet/QRIS (contoh: BCA, DANA, GoPay, QRIS).',
-      '- transactionStatus: SUCCESS (berhasil/sukses/lunas), PENDING, FAILED (gagal/dibatalkan), atau UNKNOWN.',
+      '- recipientName: nama penerima/merchant/alamat wallet tujuan jika tersedia.',
+      '- senderName: nama/wallet pengirim jika tersedia.',
+      isUsdtOrder
+        ? '- bankOrProvider: nama wallet/exchange/jaringan (contoh: Binance BEP20, Trust Wallet BSC, Tokocrypto).'
+        : '- bankOrProvider: nama bank/e-wallet/QRIS (contoh: BCA, DANA, GoPay, QRIS).',
+      '- transactionStatus: SUCCESS (berhasil/sukses/lunas/completed/confirmed), PENDING (processing/confirming), FAILED (gagal/dibatalkan/failed), atau UNKNOWN.',
       '- confidence: HIGH (sangat yakin & jelas), MEDIUM (bukti transfer tetapi agak buram/sebagian teks hilang), LOW (sangat buram/kurang yakin).',
       '- reason: ringkasan singkat dalam Bahasa Indonesia.',
     ].join('\n');
@@ -550,10 +589,16 @@ const IRRELEVANT_CATEGORY_MESSAGES: Record<string, string> = {
  */
 export function evaluateReceiptAnalysis(
   analysisResult: { analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string },
-  expectedAmountIdr: number
+  expectedAmountIdr: number,
+  options?: { paymentCurrency?: PaymentCurrency; expectedAmountUsdt?: number }
 ): { accepted: boolean; error?: string; validation: PaymentProofValidation } {
   const checkedAt = new Date().toISOString();
   const { analysis, timedOut } = analysisResult;
+  const paymentCurrency: PaymentCurrency =
+    options?.paymentCurrency === 'USDT' && (options?.expectedAmountUsdt ?? 0) > 0
+      ? 'USDT'
+      : 'IDR';
+  const expectedAmountUsdt = options?.expectedAmountUsdt ?? 0;
 
   // 1. If AI is unavailable or timed out -> route safely to REVIEW (never REJECTED)
   if (!analysis) {
@@ -564,6 +609,7 @@ export function evaluateReceiptAnalysis(
         engine: 'HEURISTIC_FALLBACK',
         confidence: 'LOW',
         category: 'UNVERIFIED_IMAGE',
+        expectedCurrency: paymentCurrency,
         extractedAmount: null,
         extractedDate: null,
         extractedRecipient: null,
@@ -690,13 +736,33 @@ export function evaluateReceiptAnalysis(
     Number.isFinite(analysis.transferAmountIdr) &&
     analysis.transferAmountIdr > 0;
 
-  const expectedRounded = Math.round(expectedAmountIdr);
-  const extractedRounded = hasNumericAmount ? Math.round(analysis.transferAmountIdr!) : null;
-  const amountMatchesOrder = extractedRounded !== null && extractedRounded === expectedRounded;
+  const extractedNormalized = hasNumericAmount
+    ? paymentCurrency === 'USDT'
+      ? Math.round(analysis.transferAmountIdr! * 100) / 100
+      : Math.round(analysis.transferAmountIdr!)
+    : null;
 
-  if (extractedRounded !== null && !amountMatchesOrder) {
+  const expectedFormatted =
+    paymentCurrency === 'USDT'
+      ? formatUsdtPlain(expectedAmountUsdt)
+      : formatIdrPlain(Math.round(expectedAmountIdr));
+
+  const extractedFormatted =
+    extractedNormalized !== null
+      ? paymentCurrency === 'USDT'
+        ? formatUsdtPlain(extractedNormalized)
+        : formatIdrPlain(extractedNormalized)
+      : '';
+
+  const amountMatchesOrder =
+    extractedNormalized !== null &&
+    (paymentCurrency === 'USDT'
+      ? Math.abs(extractedNormalized - expectedAmountUsdt) <= 0.05
+      : extractedNormalized === Math.round(expectedAmountIdr));
+
+  if (extractedNormalized !== null && !amountMatchesOrder) {
     if (analysis.confidence === 'HIGH') {
-      const reason = `Nominal pada bukti transfer (${formatIdrPlain(extractedRounded)}) tidak sesuai dengan total tagihan pesanan (${formatIdrPlain(expectedRounded)}).`;
+      const reason = `Nominal pada bukti transfer (${extractedFormatted}) tidak sesuai dengan total tagihan pesanan (${expectedFormatted}).`;
       return {
         accepted: false,
         error: reason,
@@ -705,7 +771,8 @@ export function evaluateReceiptAnalysis(
           engine: 'GEMINI_VISION',
           confidence: analysis.confidence,
           category: analysis.imageCategory,
-          extractedAmount: extractedRounded,
+          expectedCurrency: paymentCurrency,
+          extractedAmount: extractedNormalized,
           extractedDate: analysis.transactionDate ?? null,
           extractedRecipient: analysis.recipientName ?? null,
           extractedSender: analysis.senderName ?? null,
@@ -726,14 +793,15 @@ export function evaluateReceiptAnalysis(
         engine: 'GEMINI_VISION',
         confidence: analysis.confidence,
         category: analysis.imageCategory,
-        extractedAmount: extractedRounded,
+        expectedCurrency: paymentCurrency,
+        extractedAmount: extractedNormalized,
         extractedDate: analysis.transactionDate ?? null,
         extractedRecipient: analysis.recipientName ?? null,
         extractedSender: analysis.senderName ?? null,
         extractedBank: analysis.bankOrProvider ?? null,
         extractedStatus: analysis.transactionStatus,
         amountMatchesOrder: false,
-        reason: `OCR membaca nominal ${formatIdrPlain(extractedRounded)} dengan keyakinan ${analysis.confidence}; perlu pemeriksaan manual admin.`,
+        reason: `OCR membaca nominal ${extractedFormatted} dengan keyakinan ${analysis.confidence}; perlu pemeriksaan manual admin.`,
         checkedAt,
       },
     };
@@ -749,7 +817,8 @@ export function evaluateReceiptAnalysis(
         engine: 'GEMINI_VISION',
         confidence: analysis.confidence,
         category: analysis.imageCategory,
-        extractedAmount: extractedRounded,
+        expectedCurrency: paymentCurrency,
+        extractedAmount: extractedNormalized,
         extractedDate: analysis.transactionDate ?? null,
         extractedRecipient: analysis.recipientName ?? null,
         extractedSender: analysis.senderName ?? null,
@@ -772,7 +841,8 @@ export function evaluateReceiptAnalysis(
       engine: 'GEMINI_VISION',
       confidence: analysis.confidence,
       category: analysis.imageCategory,
-      extractedAmount: extractedRounded,
+      expectedCurrency: paymentCurrency,
+      extractedAmount: extractedNormalized,
       extractedDate: analysis.transactionDate ?? null,
       extractedRecipient: analysis.recipientName ?? null,
       extractedSender: analysis.senderName ?? null,
@@ -793,6 +863,8 @@ export function evaluateReceiptAnalysis(
 export async function validateAndStorePaymentProof(params: {
   orderId: string;
   expectedAmountIdr: number;
+  expectedAmountUsdt?: number;
+  paymentCurrency?: PaymentCurrency;
   imageDataUrl: string;
   findDuplicateOrderByHash: (fileHash: string, currentOrderId: string) => { orderNumber: string } | undefined;
   aiAnalyzer?: AiAnalyzerFn;
@@ -801,6 +873,8 @@ export async function validateAndStorePaymentProof(params: {
   const {
     orderId,
     expectedAmountIdr,
+    expectedAmountUsdt,
+    paymentCurrency = 'IDR',
     imageDataUrl,
     findDuplicateOrderByHash,
     aiAnalyzer = analyzeReceiptWithGeminiVision,
@@ -846,12 +920,18 @@ export async function validateAndStorePaymentProof(params: {
 
   let aiResult: { analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string };
   try {
-    aiResult = await aiAnalyzer(parsed.buffer, parsed.mimeType, expectedAmountIdr);
+    aiResult = await aiAnalyzer(parsed.buffer, parsed.mimeType, expectedAmountIdr, {
+      paymentCurrency,
+      expectedAmountUsdt,
+    });
   } catch (err: any) {
     aiResult = { analysis: null, error: err?.message || 'AI analyzer exception' };
   }
 
-  const evaluation = evaluateReceiptAnalysis(aiResult, expectedAmountIdr);
+  const evaluation = evaluateReceiptAnalysis(aiResult, expectedAmountIdr, {
+    paymentCurrency,
+    expectedAmountUsdt,
+  });
 
   if (!evaluation.accepted) {
     return {

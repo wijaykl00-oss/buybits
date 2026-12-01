@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Order, AdminAuditLog } from '../types';
 import { formatIdr } from '../data/products';
+import { formatUsdt } from '../services/currencyService';
 
 const ADMIN_TOKEN_STORAGE_KEY = 'buybits_admin_session_token';
 
@@ -690,7 +691,16 @@ export const AdminDashboardPage: React.FC = () => {
                           : order.createdAt}
                       </td>
                       <td className="p-3 font-mono font-black text-[#DC2626]">
-                        {formatIdr(order.finalTotalIdr)}
+                        {order.paymentCurrency === 'USDT' && order.totalUsdt ? (
+                          <div>
+                            <div className="text-emerald-700">{formatUsdt(order.totalUsdt)}</div>
+                            <div className="text-[10px] text-neutral-500 font-normal">
+                              ≈ {formatIdr(order.finalTotalIdr)}
+                            </div>
+                          </div>
+                        ) : (
+                          formatIdr(order.finalTotalIdr)
+                        )}
                       </td>
                       <td className="p-3 text-[11px] font-bold">
                         {order.paymentProof?.senderBank || order.paymentMethod}
@@ -798,8 +808,19 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-neutral-600">Nominal Harus Dibayar:</span>
-                    <span className="text-base font-mono font-black text-[#DC2626]">
-                      {formatIdr(selectedOrder.finalTotalIdr)}
+                    <span className="text-base font-mono font-black text-[#DC2626] text-right">
+                      {selectedOrder.paymentCurrency === 'USDT' && selectedOrder.totalUsdt ? (
+                        <>
+                          <span className="text-emerald-700 block">
+                            {formatUsdt(selectedOrder.totalUsdt)} (BEP20)
+                          </span>
+                          <span className="text-[11px] text-neutral-500 font-normal block">
+                            ≈ {formatIdr(selectedOrder.finalTotalIdr)}
+                          </span>
+                        </>
+                      ) : (
+                        formatIdr(selectedOrder.finalTotalIdr)
+                      )}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -831,7 +852,10 @@ export const AdminDashboardPage: React.FC = () => {
                         <span className="font-bold text-neutral-600">Nominal Terbaca: </span>
                         <span className="font-mono font-black">
                           {selectedOrder.paymentProof.validation.extractedAmount != null
-                            ? formatIdr(selectedOrder.paymentProof.validation.extractedAmount)
+                            ? (selectedOrder.paymentProof.validation.expectedCurrency ||
+                                selectedOrder.paymentCurrency) === 'USDT'
+                              ? formatUsdt(selectedOrder.paymentProof.validation.extractedAmount)
+                              : formatIdr(selectedOrder.paymentProof.validation.extractedAmount)
                             : 'Tidak terbaca otomatis'}
                         </span>
                       </div>
@@ -955,11 +979,14 @@ export const AdminDashboardPage: React.FC = () => {
             <p className="text-xs font-bold text-neutral-700 leading-relaxed">
               Apakah Anda yakin uang sebesar{' '}
               <span className="font-mono font-black text-[#DC2626]">
-                {formatIdr(confirmApproveOrder.finalTotalIdr)}
+                {confirmApproveOrder.paymentCurrency === 'USDT' && confirmApproveOrder.totalUsdt
+                  ? `${formatUsdt(confirmApproveOrder.totalUsdt)} (BEP20)`
+                  : formatIdr(confirmApproveOrder.finalTotalIdr)}
               </span>{' '}
               untuk pesanan <span className="font-mono font-black">#{confirmApproveOrder.orderNumber}</span>{' '}
-              benar-benar sudah masuk ke rekening/QRIS? Status pesanan akan diubah menjadi{' '}
-              <b>PAID</b>.
+              benar-benar sudah masuk ke{' '}
+              {confirmApproveOrder.paymentCurrency === 'USDT' ? 'wallet USDT BEP20' : 'rekening/QRIS'}? Status pesanan
+              akan diubah menjadi <b>PAID</b>.
             </p>
             <div className="flex gap-3 pt-2">
               <button

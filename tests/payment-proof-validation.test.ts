@@ -474,6 +474,72 @@ async function main() {
       assert.equal(reupData.order.status, 'PENDING');
       assert.equal(reupData.order.rejectionReason, undefined);
     });
+
+    await runTest('17. Checkout & Validasi Bukti USDT (BEP20): wallet 0x43c6..., harga USDT disesuaikan tanpa kode unik IDR', async () => {
+      const usdtEvalOk = evaluateReceiptAnalysis(
+        {
+          analysis: {
+            isPaymentReceipt: true,
+            imageCategory: 'PAYMENT_RECEIPT',
+            transferAmountIdr: 2.5,
+            transactionDate: '01 Des 2026',
+            recipientName: '0x43c6ba1c6f82a2e8d8bafe985b19c3364a80b77d',
+            bankOrProvider: 'Binance BEP20',
+            transactionStatus: 'SUCCESS',
+            confidence: 'HIGH',
+            reason: 'Bukti transfer USDT BEP20 valid',
+          },
+        },
+        45000,
+        { paymentCurrency: 'USDT', expectedAmountUsdt: 2.5 }
+      );
+      assert.equal(usdtEvalOk.accepted, true);
+      assert.equal(usdtEvalOk.validation.status, 'VALID');
+      assert.equal(usdtEvalOk.validation.expectedCurrency, 'USDT');
+
+      const usdtEvalMismatch = evaluateReceiptAnalysis(
+        {
+          analysis: {
+            isPaymentReceipt: true,
+            imageCategory: 'PAYMENT_RECEIPT',
+            transferAmountIdr: 0.5,
+            transactionDate: '01 Des 2026',
+            recipientName: '0x43c6ba1c6f82a2e8d8bafe985b19c3364a80b77d',
+            bankOrProvider: 'Trust Wallet',
+            transactionStatus: 'SUCCESS',
+            confidence: 'HIGH',
+            reason: 'Nominal USDT tidak sesuai',
+          },
+        },
+        45000,
+        { paymentCurrency: 'USDT', expectedAmountUsdt: 2.5 }
+      );
+      assert.equal(usdtEvalMismatch.accepted, false);
+      assert.equal(usdtEvalMismatch.validation.status, 'REJECTED');
+
+      // HTTP Checkout USDT (BEP20)
+      const usdtRes = await fetch(`${baseUrl}/api/orders/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: 'ord-test-usdt',
+          orderNumber: 'AIS-TUSDT',
+          customerName: 'Crypto Buyer',
+          customerEmail: 'crypto@buybits.xyz',
+          items: [{ product: { id: 'chatgpt-plus' }, quantity: 1 }],
+          paymentMethodCode: 'USDT_BEP20',
+        }),
+      });
+      const usdtData = await usdtRes.json();
+      assert.equal(usdtRes.status, 201);
+      assert.equal(usdtData.order.paymentMethodCode, 'USDT_BEP20');
+      assert.equal(usdtData.order.paymentCurrency, 'USDT');
+      assert.equal(usdtData.order.uniqueCode, 0);
+      assert.equal(usdtData.order.cryptoWalletAddress, '0x43c6ba1c6f82a2e8d8bafe985b19c3364a80b77d');
+      assert.equal(usdtData.order.cryptoNetwork, 'BEP20 (BNB Smart Chain)');
+      assert.ok((usdtData.order.totalUsdt ?? 0) > 0);
+      assert.equal(usdtData.qrisPayload, '');
+    });
   } finally {
     server.close();
     db.resetDb();

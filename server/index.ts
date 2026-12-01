@@ -13,7 +13,14 @@ import {
   AuthenticatedAdminRequest,
 } from './adminAuth.js';
 import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
-import { Order, CartItem, OrderStatus, InventoryItem } from '../src/types.js';
+import {
+  Order,
+  CartItem,
+  InventoryItem,
+  PaymentMethodCode,
+  USDT_BEP20_WALLET_ADDRESS,
+  USDT_BEP20_NETWORK,
+} from '../src/types.js';
 import { initExchangeRateSystem, getExchangeRate, getExchangeRateDetails } from './exchangeRate.js';
 
 const app = express();
@@ -179,7 +186,8 @@ app.post('/api/orders/checkout', async (req, res) => {
 
     // Server-Side Price Calculation (Do NOT trust client prices)
     const cycle = getFlashSaleCycleInfo();
-    let calculatedTotalUsd = 0;
+    const currentRate = getExchangeRate();
+    let baseTotalIdr = 0;
     const validatedCartItems: CartItem[] = [];
 
     for (const item of items) {
@@ -191,32 +199,54 @@ app.post('/api/orders/checkout', async (req, res) => {
         return res.status(400).json({ success: false, error: `Invalid product ID: ${prodId}` });
       }
 
+      const requestedTierLabel = item.selectedTier?.label || item.product?.selectedTier?.label;
+      const matchedTier = requestedTierLabel
+        ? serverProduct.tiers?.find((t) => t.label === requestedTierLabel)
+        : undefined;
+
       const isFlashSale = serverProduct.inFlashSaleBatch === cycle.currentBatch;
       const serverFinalPriceUsd =
+        matchedTier?.priceUsd ??
         serverProduct.flashSalePriceUsd ??
         (isFlashSale && !serverProduct.discountPercent
           ? Number((serverProduct.priceUsd * 0.2).toFixed(2))
           : serverProduct.priceUsd);
 
-      calculatedTotalUsd += serverFinalPriceUsd * quantity;
+      const itemUnitIdr =
+        matchedTier?.price ??
+        serverProduct.priceIdr ??
+        Math.round(serverFinalPriceUsd * currentRate);
+      const itemUnitUsd = Math.round((itemUnitIdr / currentRate) * 100) / 100;
+
+      baseTotalIdr += itemUnitIdr * quantity;
 
       validatedCartItems.push({
-        product: serverProduct,
+        product: matchedTier ? { ...serverProduct, selectedTier: matchedTier } : serverProduct,
         quantity,
         isFlashSale,
-        finalPriceUsd: serverFinalPriceUsd,
+        finalPriceUsd: itemUnitUsd,
+        finalPriceIdr: itemUnitIdr,
+        selectedTier: matchedTier,
       });
     }
 
-    const currentRate = getExchangeRate();
-    const baseTotalIdr = Math.round(calculatedTotalUsd * currentRate);
-    // Unique 3-digit verification code at the end of transaction price (e.g. 17.872)
-    const uniqueCode =
-      req.body.uniqueCode && req.body.uniqueCode >= 100 && req.body.uniqueCode <= 999
-        ? req.body.uniqueCode
-        : Math.floor(100 + Math.random() * 900);
-    const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
-    const finalTotalIdr = baseThousands + uniqueCode;
+    const paymentMethodCode: PaymentMethodCode =
+      req.body.paymentMethodCode === 'USDT_BEP20' ? 'USDT_BEP20' : 'QRIS';
+    const isUsdt = paymentMethodCode === 'USDT_BEP20';
+
+    // Unique 3-digit verification code for IDR QRIS only; USDT BEP20 uses exact USD/USDT value
+    const uniqueCode = isUsdt
+      ? 0
+      : req.body.uniqueCode && req.body.uniqueCode >= 100 && req.body.uniqueCode <= 999
+      ? req.body.uniqueCode
+      : Math.floor(100 + Math.random() * 900);
+    const finalTotalIdr = isUsdt
+      ? Math.round(baseTotalIdr)
+      : Math.floor(baseTotalIdr / 1000) * 1000 + uniqueCode;
+    const calculatedTotalUsd = Math.round((finalTotalIdr / currentRate) * 100) / 100;
+    const totalUsdt = isUsdt
+      ? Math.max(0.01, Math.round((baseTotalIdr / currentRate) * 100) / 100)
+      : undefined;
 
     const timestamp = Date.now();
     const requestedOrderId =
@@ -240,12 +270,13 @@ app.post('/api/orders/checkout', async (req, res) => {
     // Expiration: 15 minutes from now
     const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
 
-    // Generate EMVCo standard Dynamic QRIS for this exact transaction amount
-    const qrisPayload = generateDynamicQRIS({
-      amount: finalTotalIdr,
-      orderId: orderNumber,
-      merchantName: 'BUYBITS ID OFFICIAL',
-    });
+    const qrisPayload = isUsdt
+      ? ''
+      : generateDynamicQRIS({
+          amount: finalTotalIdr,
+          orderId: orderNumber,
+          merchantName: 'BUYBITS ID OFFICIAL',
+        });
 
     const newOrder: Order = {
       id: orderId,
@@ -266,9 +297,14 @@ app.post('/api/orders/checkout', async (req, res) => {
       exchangeRate: currentRate,
       uniqueCode,
       finalTotalIdr,
-      paymentMethod: 'Dynamic QRIS Realtime',
+      paymentMethod: isUsdt ? 'USDT (BEP20)' : 'Dynamic QRIS Realtime',
+      paymentMethodCode,
+      paymentCurrency: isUsdt ? 'USDT' : 'IDR',
+      totalUsdt,
+      cryptoWalletAddress: isUsdt ? USDT_BEP20_WALLET_ADDRESS : undefined,
+      cryptoNetwork: isUsdt ? USDT_BEP20_NETWORK : undefined,
       status: 'PENDING',
-      qrisPayload,
+      qrisPayload: qrisPayload || undefined,
       expiresAt,
     };
 
@@ -279,6 +315,7 @@ app.post('/api/orders/checkout', async (req, res) => {
       order: newOrder,
       qrisPayload,
       finalTotalIdr,
+      totalUsdt,
       expiresAt,
     });
   } catch (err: any) {
@@ -362,6 +399,8 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
     const outcome = await validateAndStorePaymentProof({
       orderId: order.id,
       expectedAmountIdr: order.finalTotalIdr,
+      expectedAmountUsdt: order.totalUsdt,
+      paymentCurrency: order.paymentCurrency || 'IDR',
       imageDataUrl: paymentProof.imageUrl,
       findDuplicateOrderByHash: (hash, currentOrderId) => db.findOrderByProofHash(hash, currentOrderId),
     });
@@ -385,10 +424,12 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
       senderBank:
         outcome.validation?.extractedBank ||
         paymentProof.senderBank ||
-        'QRIS / E-Wallet / Bank',
+        (order.paymentMethodCode === 'USDT_BEP20' ? 'USDT (BEP20)' : 'QRIS / E-Wallet / Bank'),
       senderAccount: paymentProof.senderAccount || '',
       transferAmount:
-        outcome.validation?.extractedAmount ?? paymentProof.transferAmount ?? order.finalTotalIdr,
+        outcome.validation?.extractedAmount ??
+        paymentProof.transferAmount ??
+        (order.paymentCurrency === 'USDT' ? order.totalUsdt : order.finalTotalIdr),
       notes: paymentProof.notes || '',
       uploadedAt: paymentProof.uploadedAt || new Date().toISOString(),
       fileHash: outcome.fileHash,

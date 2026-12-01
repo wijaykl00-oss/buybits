@@ -1,6 +1,13 @@
-import { Order, CartItem, DigitalCredential, InventoryItem } from '../types';
+import {
+  Order,
+  CartItem,
+  DigitalCredential,
+  PaymentMethodCode,
+  USDT_BEP20_WALLET_ADDRESS,
+  USDT_BEP20_NETWORK,
+} from '../types';
 import { ALL_PRODUCTS, convertUsdToIdr, convertIdrToUsd, getFlashSaleCycleInfo } from '../data/products';
-import { getActiveExchangeRate } from './currencyService';
+import { getActiveExchangeRate, convertIdrToUsdt } from './currencyService';
 import { generateDynamicQRIS } from './qrisEngine';
 
 const STORAGE_KEY_ORDERS = 'buybits_orders_v1';
@@ -30,8 +37,16 @@ export function createCheckoutOrder(params: {
   customerWhatsApp?: string;
   items: CartItem[];
   uniqueCode?: number;
-}): { order: Order; qrisPayload: string; finalTotalIdr: number } {
-  const { customerName, customerEmail, customerWhatsApp, items, uniqueCode: customUniqueCode } = params;
+  paymentMethodCode?: PaymentMethodCode;
+}): { order: Order; qrisPayload: string; finalTotalIdr: number; totalUsdt?: number } {
+  const {
+    customerName,
+    customerEmail,
+    customerWhatsApp,
+    items,
+    uniqueCode: customUniqueCode,
+    paymentMethodCode = 'QRIS',
+  } = params;
 
   // Calculate prices strictly from catalog with IDR as single source of truth
   const cycle = getFlashSaleCycleInfo();
@@ -41,43 +56,50 @@ export function createCheckoutOrder(params: {
   for (const item of items) {
     const prod = ALL_PRODUCTS.find((p) => p.id === item.product.id) || item.product;
     const isFlashSale = prod.inFlashSaleBatch === cycle.currentBatch;
-    const tierPrice = item.product.selectedTier?.price;
+    const activeTier = item.product.selectedTier || item.selectedTier;
+    const tierPrice = activeTier?.price;
     const finalPriceIdr = tierPrice ?? prod.priceIdr ?? convertUsdToIdr(item.finalPriceUsd);
     const finalPriceUsd = convertIdrToUsd(finalPriceIdr);
 
     baseTotalIdr += finalPriceIdr * item.quantity;
     validatedItems.push({
-      product: prod,
+      product: activeTier ? { ...prod, selectedTier: activeTier } : prod,
       quantity: item.quantity,
       isFlashSale,
       finalPriceUsd,
       finalPriceIdr,
+      selectedTier: activeTier,
     });
   }
 
   const currentRate = getActiveExchangeRate();
+  const isUsdt = paymentMethodCode === 'USDT_BEP20';
 
-  // 3-digit unique code at the end of transaction price (e.g. 17.872)
-  const uniqueCode =
-    customUniqueCode && customUniqueCode >= 100 && customUniqueCode <= 999
-      ? customUniqueCode
-      : Math.floor(100 + Math.random() * 900);
+  // For QRIS IDR: add 3-digit unique code; for USDT BEP20: exact converted USDT amount without IDR fee
+  const uniqueCode = isUsdt
+    ? 0
+    : customUniqueCode && customUniqueCode >= 100 && customUniqueCode <= 999
+    ? customUniqueCode
+    : Math.floor(100 + Math.random() * 900);
 
-  const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
-  const finalTotalIdr = baseThousands + uniqueCode;
+  const finalTotalIdr = isUsdt
+    ? Math.round(baseTotalIdr)
+    : Math.floor(baseTotalIdr / 1000) * 1000 + uniqueCode;
   const calculatedTotalUsd = convertIdrToUsd(finalTotalIdr);
+  const totalUsdt = isUsdt ? convertIdrToUsdt(baseTotalIdr) : undefined;
 
   const timestamp = Date.now();
   const orderId = `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
   const orderNumber = `AIS-${timestamp.toString().slice(-6)}`;
   const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
 
-  // Generate Dynamic QRIS for this exact nominal
-  const qrisPayload = generateDynamicQRIS({
-    amount: finalTotalIdr,
-    orderId: orderNumber,
-    merchantName: 'BUYBITS OFFICIAL',
-  });
+  const qrisPayload = isUsdt
+    ? ''
+    : generateDynamicQRIS({
+        amount: finalTotalIdr,
+        orderId: orderNumber,
+        merchantName: 'BUYBITS OFFICIAL',
+      });
 
   const newOrder: Order = {
     id: orderId,
@@ -98,9 +120,14 @@ export function createCheckoutOrder(params: {
     exchangeRate: currentRate,
     uniqueCode,
     finalTotalIdr,
-    paymentMethod: 'Dynamic QRIS Realtime',
+    paymentMethod: isUsdt ? 'USDT (BEP20)' : 'Dynamic QRIS Realtime',
+    paymentMethodCode,
+    paymentCurrency: isUsdt ? 'USDT' : 'IDR',
+    totalUsdt,
+    cryptoWalletAddress: isUsdt ? USDT_BEP20_WALLET_ADDRESS : undefined,
+    cryptoNetwork: isUsdt ? USDT_BEP20_NETWORK : undefined,
     status: 'PENDING',
-    qrisPayload,
+    qrisPayload: qrisPayload || undefined,
     expiresAt,
   };
 
@@ -108,7 +135,7 @@ export function createCheckoutOrder(params: {
   existing.unshift(newOrder);
   saveStoredOrders(existing);
 
-  // Sync to server in background with the same orderId & orderNumber
+  // Sync to server in background with the same orderId, orderNumber, and paymentMethodCode
   fetch('/api/orders/checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -120,10 +147,11 @@ export function createCheckoutOrder(params: {
       customerWhatsApp,
       items: validatedItems,
       uniqueCode,
+      paymentMethodCode,
     }),
   }).catch(() => {});
 
-  return { order: newOrder, qrisPayload, finalTotalIdr };
+  return { order: newOrder, qrisPayload, finalTotalIdr, totalUsdt };
 }
 
 export function fulfillOrder(orderId: string): Order | null {
@@ -322,6 +350,7 @@ export async function submitPaymentProof(
           customerWhatsApp: order.customerWhatsApp,
           items: order.items,
           uniqueCode: order.uniqueCode,
+          paymentMethodCode: order.paymentMethodCode || 'QRIS',
         }),
       });
       response = await postProof();

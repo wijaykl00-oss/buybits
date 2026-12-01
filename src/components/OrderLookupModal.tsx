@@ -15,7 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { Order } from '../types';
-import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
+import { formatIdr, formatPriceByLanguage, formatUsdt } from '../services/currencyService';
 import { lookupOrder, saveOrderToLocalStore } from '../services/orderService';
 import { useLanguage } from '../context/LanguageContext';
 import { ModalPortal } from './ModalPortal';
@@ -241,11 +241,13 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                     {t('order_lookup.total_paid')}
                   </span>
                   <span className="font-black text-[#DC2626] font-mono block">
-                    {formatPriceByLanguage(searchedOrder.finalTotalIdr, language)}
+                    {searchedOrder.paymentCurrency === 'USDT' && searchedOrder.totalUsdt
+                      ? `${formatUsdt(searchedOrder.totalUsdt)} (BEP20)`
+                      : formatPriceByLanguage(searchedOrder.finalTotalIdr, language)}
                   </span>
-                  {language !== 'id' && (
+                  {(searchedOrder.paymentCurrency === 'USDT' || language !== 'id') && (
                     <span className="text-[10px] text-neutral-500 font-bold font-mono block">
-                      = {formatIdr(searchedOrder.finalTotalIdr)}
+                      ≈ {formatIdr(searchedOrder.finalTotalIdr)}
                     </span>
                   )}
                   {searchedOrder.uniqueCode > 0 && (
@@ -340,7 +342,10 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                         {{ id: 'Pengirim:', en: 'Sender:', zh: '付款人：', ms: 'Pengirim:' }[language]} {searchedOrder.paymentProof.senderName} ({searchedOrder.paymentProof.senderBank})
                       </div>
                       <div className="text-[11px] text-neutral-600 font-mono font-bold">
-                        {{ id: 'Nominal:', en: 'Amount:', zh: '金额：', ms: 'Jumlah:' }[language]} {formatIdr(searchedOrder.paymentProof.transferAmount || searchedOrder.finalTotalIdr)}
+                        {{ id: 'Nominal:', en: 'Amount:', zh: '金额：', ms: 'Jumlah:' }[language]}{' '}
+                        {searchedOrder.paymentCurrency === 'USDT'
+                          ? formatUsdt(searchedOrder.paymentProof.transferAmount || searchedOrder.totalUsdt || 0)
+                          : formatIdr(searchedOrder.paymentProof.transferAmount || searchedOrder.finalTotalIdr)}
                       </div>
                     </div>
                   </div>

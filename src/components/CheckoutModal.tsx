@@ -20,9 +20,16 @@ import {
   Trash2,
   CheckCircle2,
 } from 'lucide-react';
-import { CartItem, Order, User } from '../types';
+import {
+  CartItem,
+  Order,
+  User,
+  PaymentMethodCode,
+  USDT_BEP20_WALLET_ADDRESS,
+  USDT_BEP20_NETWORK,
+} from '../types';
 import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLanguage, ALL_PRODUCTS, FLASH_SALE_PRODUCTS } from '../data/products';
-import { useExchangeRate } from '../services/currencyService';
+import { useExchangeRate, convertIdrToUsdt, formatUsdt } from '../services/currencyService';
 import {
   createCheckoutOrder,
   fulfillOrder,
@@ -126,8 +133,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
   const [emailMode, setEmailMode] = useState<'use_mine' | 'create_new'>('use_mine');
   const [generatedAccount] = useState<{ email: string; password: string }>(() => getOrCreateGeneratedAccount());
-  const [copiedField, setCopiedField] = useState<'email' | 'password' | null>(null);
+  const [copiedField, setCopiedField] = useState<'email' | 'password' | 'wallet' | 'usdt_amount' | null>(null);
   const [customerWhatsApp, setCustomerWhatsApp] = useState(currentUser?.phone || '');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodCode>('QRIS');
 
   const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -166,6 +174,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setProofError(null);
       setUniqueCode(Math.floor(100 + Math.random() * 900));
       setEmailMode('use_mine');
+      setPaymentMethod('QRIS');
       setCopiedField(null);
     }
   }, [isOpen, items]);
@@ -217,16 +226,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     (sum, item) => sum + ((item.product.selectedTier?.price ?? item.product.priceIdr ?? convertUsdToIdr(item.finalPriceUsd)) * item.quantity),
     0
   );
-  // Guarantee the last 3 digits strictly match uniqueCode (e.g. 17.872)
+  const isUsdtSelected = paymentMethod === 'USDT_BEP20';
+  // Guarantee the last 3 digits strictly match uniqueCode for QRIS; for USDT BEP20 use exact converted amount
   const baseThousands = Math.floor(baseTotalIdr / 1000) * 1000;
-  const previewFinalTotalIdr = baseThousands + uniqueCode;
+  const previewFinalTotalIdr = isUsdtSelected ? Math.round(baseTotalIdr) : baseThousands + uniqueCode;
+  const previewTotalUsdt = convertIdrToUsdt(baseTotalIdr);
   const totalUsd = convertIdrToUsd(previewFinalTotalIdr);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
   const formatTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
-  const handleCopyAccountField = (field: 'email' | 'password', value: string) => {
+  const handleCopyAccountField = (
+    field: 'email' | 'password' | 'wallet' | 'usdt_amount',
+    value: string
+  ) => {
     navigator.clipboard.writeText(value);
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 1800);
@@ -255,13 +269,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setCheckoutError(null);
 
     try {
-      // Create fresh Checkout Order with Dynamic QRIS calculation for these specific items with unique code
+      // Create fresh Checkout Order for selected payment method (Dynamic QRIS or USDT BEP20)
       const result = createCheckoutOrder({
         customerName: customerName.trim() || 'Pelanggan Buybits',
         customerEmail: effectiveEmail,
         customerWhatsApp: customerWhatsApp.trim(),
         items,
         uniqueCode,
+        paymentMethodCode: paymentMethod,
       });
 
       setActiveOrder(result.order);
@@ -348,12 +363,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setProofError(null);
 
     try {
+      const isOrderUsdt = activeOrder.paymentMethodCode === 'USDT_BEP20';
       const updatedOrder = await submitPaymentProof(activeOrder.id, {
         imageUrl: proofImage,
         senderName: activeOrder.customerName || 'Pelanggan',
-        senderBank: 'QRIS Realtime',
-        transferAmount: activeOrder.finalTotalIdr,
-        notes: `Checkout QRIS via web`,
+        senderBank: isOrderUsdt ? 'USDT (BEP20)' : 'QRIS Realtime',
+        transferAmount: isOrderUsdt ? activeOrder.totalUsdt : activeOrder.finalTotalIdr,
+        notes: isOrderUsdt ? `Checkout USDT (BEP20) via web` : `Checkout QRIS via web`,
       });
 
       setIsVerifyingPayment(false);
@@ -670,6 +686,73 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               </div>
 
+              {/* Payment Method Selector */}
+              <div className="space-y-2">
+                <label className="block text-[11px] font-black text-[#090D16] uppercase font-space">
+                  {pick({
+                    id: 'Pilih Metode Pembayaran',
+                    en: 'Select Payment Method',
+                    zh: '选择付款方式',
+                    ms: 'Pilih Kaedah Pembayaran',
+                  })}
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('QRIS')}
+                    className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                      !isUsdtSelected
+                        ? 'bg-red-50 border-[#DC2626] shadow-[3px_3px_0px_#DC2626]'
+                        : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                        QRIS
+                      </span>
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#DC2626] text-white border border-[#090D16]">
+                        IDR
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-neutral-600 font-bold block mt-1">
+                      {pick({
+                        id: 'Semua Bank & E-Wallet Indonesia',
+                        en: 'All Indonesian Banks & E-Wallets',
+                        zh: '支持所有印尼银行及电子钱包',
+                        ms: 'Semua Bank & E-Wallet Indonesia',
+                      })}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('USDT_BEP20')}
+                    className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                      isUsdtSelected
+                        ? 'bg-emerald-50 border-emerald-700 shadow-[3px_3px_0px_#047857]'
+                        : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                        USDT (BEP20)
+                      </span>
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-[#090D16]">
+                        CRYPTO BSC
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-neutral-600 font-bold block mt-1">
+                      {pick({
+                        id: 'BNB Smart Chain • Sesuai kurs USDT',
+                        en: 'BNB Smart Chain • Live USDT rate',
+                        zh: 'BNB 智能链 (BEP20) • 实时汇率',
+                        ms: 'BNB Smart Chain • Kadar USDT semasa',
+                      })}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {/* Price Breakdown */}
               <div className="bg-white rounded-xl p-4 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] space-y-2 text-xs font-space">
                 <div className="flex justify-between text-neutral-600 font-bold">
@@ -681,39 +764,59 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: `Subjumlah (${items.length} item):`,
                     })}
                   </span>
-                  <span className="font-black text-[#090D16]">{formatPriceByLanguage(baseTotalIdr, language)}</span>
+                  <span className="font-black text-[#090D16]">
+                    {isUsdtSelected ? formatUsdt(previewTotalUsdt) : formatPriceByLanguage(baseTotalIdr, language)}
+                  </span>
                 </div>
 
-                <div className="flex justify-between items-center text-neutral-600 font-bold">
-                  <span className="flex items-center gap-1.5">
+                {isUsdtSelected ? (
+                  <div className="flex justify-between items-center text-neutral-600 font-bold">
                     <span>
                       {pick({
-                        id: 'Biaya Layanan:',
-                        en: 'Service Fee:',
-                        zh: '服务费:',
-                        ms: 'Caj Perkhidmatan:',
+                        id: 'Jaringan & Biaya Layanan:',
+                        en: 'Network & Service Fee:',
+                        zh: '网络与服务费:',
+                        ms: 'Rangkaian & Caj:',
                       })}
                     </span>
-                    <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-600 px-1.5 py-0.5 rounded font-mono font-bold">
-                      +{uniqueCode}
+                    <span className="font-black text-emerald-700 font-mono">
+                      BEP20 • {pick({ id: 'Gratis (0 USDT)', en: 'Free (0 USDT)', zh: '免费 (0 USDT)', ms: 'Percuma (0 USDT)' })}
                     </span>
-                  </span>
-                  <span className="font-black text-amber-900 font-mono">
-                    +{formatPriceByLanguage(uniqueCode, language)}
-                  </span>
-                </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-between items-center text-neutral-600 font-bold">
+                    <span className="flex items-center gap-1.5">
+                      <span>
+                        {pick({
+                          id: 'Biaya Layanan:',
+                          en: 'Service Fee:',
+                          zh: '服务费:',
+                          ms: 'Caj Perkhidmatan:',
+                        })}
+                      </span>
+                      <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-600 px-1.5 py-0.5 rounded font-mono font-bold">
+                        +{uniqueCode}
+                      </span>
+                    </span>
+                    <span className="font-black text-amber-900 font-mono">
+                      +{formatPriceByLanguage(uniqueCode, language)}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-between text-neutral-600 font-bold">
                   <span>
                     {pick({
-                      id: 'Kurs Hari Ini:',
-                      en: 'Exchange Rate Today:',
-                      zh: '今日折算汇率:',
-                      ms: 'Kadar Tukaran Semasa:',
+                      id: isUsdtSelected ? 'Kurs Konversi USDT:' : 'Kurs Hari Ini:',
+                      en: isUsdtSelected ? 'USDT Conversion Rate:' : 'Exchange Rate Today:',
+                      zh: isUsdtSelected ? 'USDT 折算汇率:' : '今日折算汇率:',
+                      ms: isUsdtSelected ? 'Kadar Tukaran USDT:' : 'Kadar Tukaran Semasa:',
                     })}
                   </span>
                   <span className="font-black text-[#090D16]">
-                    {language === 'zh'
+                    {isUsdtSelected
+                      ? `1 USDT ≈ ${formatIdr(currentExchangeRate)}`
+                      : language === 'zh'
                       ? `¥1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_CNY || 6.67)))}`
                       : language === 'ms'
                       ? `RM 1 ≈ ${formatIdr(Math.round(currentExchangeRate / (rates?.USD_MYR || 4.12)))}`
@@ -723,7 +826,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                 </div>
 
-                {language !== 'id' && (
+                {!isUsdtSelected && language !== 'id' && (
                   <div className="flex justify-between text-neutral-600 font-bold">
                     <span>
                       {pick({
@@ -748,21 +851,34 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       })}
                     </span>
                     <span className="text-[10px] text-amber-800 font-bold block font-space">
-                      {pick({
-                        id: `✓ Termasuk biaya layanan: +${uniqueCode}`,
-                        en: `✓ Includes service fee: +${uniqueCode}`,
-                        zh: `✓ 包含服务费：+${uniqueCode}`,
-                        ms: `✓ Termasuk caj perkhidmatan: +${uniqueCode}`,
-                      })}
+                      {isUsdtSelected
+                        ? pick({
+                            id: '✓ Transfer via jaringan BEP20 (BNB Smart Chain)',
+                            en: '✓ Transfer via BEP20 (BNB Smart Chain) network',
+                            zh: '✓ 通过 BEP20 (BNB Smart Chain) 网络转账',
+                            ms: '✓ Pindahan melalui rangkaian BEP20 (BNB Smart Chain)',
+                          })
+                        : pick({
+                            id: `✓ Termasuk biaya layanan: +${uniqueCode}`,
+                            en: `✓ Includes service fee: +${uniqueCode}`,
+                            zh: `✓ 包含服务费：+${uniqueCode}`,
+                            ms: `✓ Termasuk caj perkhidmatan: +${uniqueCode}`,
+                          })}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-base sm:text-lg text-[#DC2626] font-black font-space font-mono block">
-                      {formatPriceByLanguage(previewFinalTotalIdr, language)}
+                    <span
+                      className={`text-base sm:text-lg font-black font-space font-mono block ${
+                        isUsdtSelected ? 'text-emerald-700' : 'text-[#DC2626]'
+                      }`}
+                    >
+                      {isUsdtSelected
+                        ? formatUsdt(previewTotalUsdt)
+                        : formatPriceByLanguage(previewFinalTotalIdr, language)}
                     </span>
-                    {language !== 'id' && (
+                    {(isUsdtSelected || language !== 'id') && (
                       <span className="text-[11px] text-neutral-500 font-bold font-mono block">
-                        = {formatIdr(previewFinalTotalIdr)}
+                        ≈ {formatIdr(previewFinalTotalIdr)}
                       </span>
                     )}
                   </div>
@@ -772,30 +888,48 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoadingCheckout}
-                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#b91c1c] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space"
+                className={`w-full py-3.5 rounded-xl text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space ${
+                  isUsdtSelected
+                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                    : 'bg-[#DC2626] hover:bg-[#b91c1c]'
+                }`}
               >
                 {isLoadingCheckout ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
                     <span>
-                      {pick({
-                        id: 'Membuat Dynamic QRIS...',
-                        en: 'Generating Dynamic QRIS...',
-                        zh: '正在生成动态 QRIS...',
-                        ms: 'Menjana Dynamic QRIS...',
-                      })}
+                      {isUsdtSelected
+                        ? pick({
+                            id: 'Menyiapkan Wallet USDT (BEP20)...',
+                            en: 'Preparing USDT (BEP20) Wallet...',
+                            zh: '正在准备 USDT (BEP20) 钱包...',
+                            ms: 'Menyediakan Dompet USDT (BEP20)...',
+                          })
+                        : pick({
+                            id: 'Membuat Dynamic QRIS...',
+                            en: 'Generating Dynamic QRIS...',
+                            zh: '正在生成动态 QRIS...',
+                            ms: 'Menjana Dynamic QRIS...',
+                          })}
                     </span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 text-yellow-300" />
                     <span>
-                      {pick({
-                        id: 'Lanjut ke Bayar Dynamic QRIS',
-                        en: 'Proceed to Pay Dynamic QRIS',
-                        zh: '前往扫描 QRIS 支付',
-                        ms: 'Teruskan ke Bayaran Dynamic QRIS',
-                      })}
+                      {isUsdtSelected
+                        ? pick({
+                            id: 'Lanjut ke Bayar USDT (BEP20)',
+                            en: 'Proceed to Pay USDT (BEP20)',
+                            zh: '前往使用 USDT (BEP20) 付款',
+                            ms: 'Teruskan ke Bayaran USDT (BEP20)',
+                          })
+                        : pick({
+                            id: 'Lanjut ke Bayar Dynamic QRIS',
+                            en: 'Proceed to Pay Dynamic QRIS',
+                            zh: '前往扫描 QRIS 支付',
+                            ms: 'Teruskan ke Bayaran Dynamic QRIS',
+                          })}
                     </span>
                   </>
                 )}
@@ -834,90 +968,218 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            {/* Official Indonesian Dynamic QRIS Card using foto/qris.png */}
-            <div className="bg-white rounded-2xl border-2 border-[#090D16] p-4 sm:p-5 shadow-[4px_4px_0px_#090D16] flex flex-col items-center text-center relative overflow-hidden">
-              {/* Header ALIPAY+ & QRIS */}
-              <div className="w-full flex items-center justify-center gap-2 pb-3 border-b-2 border-neutral-200 mb-2 font-space">
-                <div className="bg-[#1677FF] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
-                  ALIPAY+
-                </div>
-                <div className="bg-[#DC2626] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
-                  QRIS
-                </div>
-              </div>
-
-              <div className="mb-2">
-                <div className="text-[11px] font-black text-[#DC2626] uppercase tracking-wider mb-0.5 font-mono">
-                  Order ID: {activeOrder?.orderNumber}
-                </div>
-                <h4 className="text-sm sm:text-base font-black text-[#090D16] uppercase tracking-tight font-display">
-                  Toko Kelontong
-                </h4>
-              </div>
-
-              {/* Scannable Dynamic QRIS Container */}
-              <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[260px] sm:max-w-[280px] w-full flex flex-col items-center">
-                <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
-                  <span className="text-[#1677FF]">ALIPAY+ SUPPORTED</span>
-                  <span className="text-[#DC2626]">
-                    {qrisPayload ? 'DYNAMIC QRIS' : 'GPN QRIS STATIS'}
-                  </span>
+            {/* Payment Card: USDT (BEP20) OR Official Indonesian Dynamic QRIS */}
+            {activeOrder?.paymentMethodCode === 'USDT_BEP20' ? (
+              <div className="bg-white rounded-2xl border-2 border-[#090D16] p-4 sm:p-5 shadow-[4px_4px_0px_#090D16] flex flex-col items-center text-center relative overflow-hidden">
+                {/* Header BSC & USDT BEP20 */}
+                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b-2 border-neutral-200 mb-2 font-space">
+                  <div className="bg-amber-400 text-[#090D16] text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                    BNB SMART CHAIN
+                  </div>
+                  <div className="bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                    USDT (BEP20)
+                  </div>
                 </div>
 
-                {qrisPayload ? (
+                <div className="mb-2">
+                  <div className="text-[11px] font-black text-emerald-700 uppercase tracking-wider mb-0.5 font-mono">
+                    Order ID: {activeOrder?.orderNumber}
+                  </div>
+                  <h4 className="text-sm sm:text-base font-black text-[#090D16] uppercase tracking-tight font-display">
+                    BuyBits Crypto Wallet
+                  </h4>
+                </div>
+
+                {/* Scannable BEP20 Wallet QR */}
+                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[240px] w-full flex flex-col items-center">
+                  <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
+                    <span className="text-amber-700">BEP20 / BSC</span>
+                    <span className="text-emerald-700">USDT ONLY</span>
+                  </div>
                   <div className="w-full flex flex-col items-center p-2 bg-white rounded-lg">
                     <QRCodeSVG
-                      value={qrisPayload}
-                      size={230}
+                      value={activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS}
+                      size={200}
                       level="M"
                       includeMargin={false}
-                      className="w-full h-auto max-w-[220px] aspect-square rounded-md"
+                      className="w-full h-auto max-w-[190px] aspect-square rounded-md"
                     />
                   </div>
-                ) : (
-                  <div className="w-full flex flex-col items-center">
-                    <img
-                      src="/foto/qris.png"
-                      alt="QRIS Pembayaran Buybits Official"
-                      className="w-full h-auto object-contain rounded-lg"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = '/qris.png';
-                      }}
-                    />
-                    <div className="mt-1.5 text-[9px] font-bold text-neutral-500 font-space">
-                      Mode QRIS Statis Cadangan
+                </div>
+
+                {/* Strict Network Notice & Wallet Address Box */}
+                <div className="w-full mt-2 space-y-2 text-left">
+                  <div className="px-3 py-1.5 bg-amber-100 border-2 border-[#090D16] rounded-lg text-[10px] font-black text-amber-950 text-center">
+                    {pick({
+                      id: `⚠️ Wajib kirim lewat jaringan: ${USDT_BEP20_NETWORK}`,
+                      en: `⚠️ Must send via network: ${USDT_BEP20_NETWORK}`,
+                      zh: `⚠️ 请务必选择网络：${USDT_BEP20_NETWORK}`,
+                      ms: `⚠️ Wajib hantar melalui rangkaian: ${USDT_BEP20_NETWORK}`,
+                    })}
+                  </div>
+
+                  <div className="bg-[#F5F2EA] rounded-xl p-3 border-2 border-[#090D16]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[10px] font-black text-neutral-600 uppercase font-space">
+                        {pick({
+                          id: 'Alamat Wallet USDT (BEP20):',
+                          en: 'USDT (BEP20) Wallet Address:',
+                          zh: 'USDT (BEP20) 收款地址：',
+                          ms: 'Alamat Dompet USDT (BEP20):',
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyAccountField(
+                            'wallet',
+                            activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS
+                          )
+                        }
+                        className="px-2 py-1 rounded bg-white hover:bg-amber-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedField === 'wallet' ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-600" />
+                            <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>{pick({ id: 'Salin Wallet', en: 'Copy Wallet', zh: '复制地址', ms: 'Salin' })}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="bg-white px-2.5 py-2 rounded-lg border border-[#090D16] font-mono text-[11px] font-black text-[#090D16] break-all select-all">
+                      {activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS}
                     </div>
                   </div>
-                )}
-              </div>
-
-              {/* Exact Amount To Pay */}
-              <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
-                <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
-                  {pick({
-                    id: 'Jumlah Nominal Tepat yang Harus Dibayar:',
-                    en: 'Exact Amount to Pay:',
-                    zh: '应付准确金额：',
-                    ms: 'Jumlah Tepat yang Perlu Dibayar:',
-                  })}
-                </span>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <span className="text-2xl sm:text-3xl font-black text-[#DC2626] font-space font-mono">
-                    {formatIdr(activeOrder?.finalTotalIdr || 0)}
-                  </span>
                 </div>
-                {language !== 'id' && (
-                  <div className="mt-1 flex items-center justify-center gap-1.5">
-                    <span className="text-xs font-black text-[#090D16] font-space font-mono">
-                      ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+
+                {/* Exact Amount To Pay (USDT) */}
+                <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
+                  <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
+                    {pick({
+                      id: 'Jumlah Tepat USDT yang Harus Dikirim:',
+                      en: 'Exact USDT Amount to Send:',
+                      zh: '应付准确 USDT 金额：',
+                      ms: 'Jumlah Tepat USDT Perlu Dihantar:',
+                    })}
+                  </span>
+                  <div className="flex items-center justify-center gap-2 mt-1">
+                    <span className="text-2xl sm:text-3xl font-black text-emerald-700 font-space font-mono">
+                      {formatUsdt(activeOrder.totalUsdt || 0)}
                     </span>
-                    <span className="text-[10px] text-neutral-500 font-bold">
-                      ({language === 'zh' ? '已折算人民币 ¥' : language === 'ms' ? 'Kadar Ringgit RM' : 'USD Equivalent $'})
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopyAccountField(
+                          'usdt_amount',
+                          Number(activeOrder.totalUsdt || 0).toFixed(2)
+                        )
+                      }
+                      className="px-2 py-1 rounded bg-white hover:bg-amber-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedField === 'usdt_amount' ? (
+                        <Check className="w-3 h-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>{copiedField === 'usdt_amount' ? 'Disalin' : 'Salin'}</span>
+                    </button>
+                  </div>
+                  <div className="mt-1 text-[11px] font-bold text-neutral-600 font-mono">
+                    ≈ {formatIdr(activeOrder.finalTotalIdr || 0)}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Official Indonesian Dynamic QRIS Card using foto/qris.png */
+              <div className="bg-white rounded-2xl border-2 border-[#090D16] p-4 sm:p-5 shadow-[4px_4px_0px_#090D16] flex flex-col items-center text-center relative overflow-hidden">
+                {/* Header ALIPAY+ & QRIS */}
+                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b-2 border-neutral-200 mb-2 font-space">
+                  <div className="bg-[#1677FF] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                    ALIPAY+
+                  </div>
+                  <div className="bg-[#DC2626] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                    QRIS
+                  </div>
+                </div>
+
+                <div className="mb-2">
+                  <div className="text-[11px] font-black text-[#DC2626] uppercase tracking-wider mb-0.5 font-mono">
+                    Order ID: {activeOrder?.orderNumber}
+                  </div>
+                  <h4 className="text-sm sm:text-base font-black text-[#090D16] uppercase tracking-tight font-display">
+                    Toko Kelontong
+                  </h4>
+                </div>
+
+                {/* Scannable Dynamic QRIS Container */}
+                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[260px] sm:max-w-[280px] w-full flex flex-col items-center">
+                  <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
+                    <span className="text-[#1677FF]">ALIPAY+ SUPPORTED</span>
+                    <span className="text-[#DC2626]">
+                      {qrisPayload ? 'DYNAMIC QRIS' : 'GPN QRIS STATIS'}
                     </span>
                   </div>
-                )}
+
+                  {qrisPayload ? (
+                    <div className="w-full flex flex-col items-center p-2 bg-white rounded-lg">
+                      <QRCodeSVG
+                        value={qrisPayload}
+                        size={230}
+                        level="M"
+                        includeMargin={false}
+                        className="w-full h-auto max-w-[220px] aspect-square rounded-md"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-full flex flex-col items-center">
+                      <img
+                        src="/foto/qris.png"
+                        alt="QRIS Pembayaran Buybits Official"
+                        className="w-full h-auto object-contain rounded-lg"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/qris.png';
+                        }}
+                      />
+                      <div className="mt-1.5 text-[9px] font-bold text-neutral-500 font-space">
+                        Mode QRIS Statis Cadangan
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Exact Amount To Pay */}
+                <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
+                  <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
+                    {pick({
+                      id: 'Jumlah Nominal Tepat yang Harus Dibayar:',
+                      en: 'Exact Amount to Pay:',
+                      zh: '应付准确金额：',
+                      ms: 'Jumlah Tepat yang Perlu Dibayar:',
+                    })}
+                  </span>
+                  <div className="flex items-center justify-center gap-2 mt-1">
+                    <span className="text-2xl sm:text-3xl font-black text-[#DC2626] font-space font-mono">
+                      {formatIdr(activeOrder?.finalTotalIdr || 0)}
+                    </span>
+                  </div>
+                  {language !== 'id' && (
+                    <div className="mt-1 flex items-center justify-center gap-1.5">
+                      <span className="text-xs font-black text-[#090D16] font-space font-mono">
+                        ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
+                      </span>
+                      <span className="text-[10px] text-neutral-500 font-bold">
+                        ({language === 'zh' ? '已折算人民币 ¥' : language === 'ms' ? 'Kadar Ringgit RM' : 'USD Equivalent $'})
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* MANDATORY PAYMENT PROOF UPLOAD SECTION */}
             <div className="p-4 bg-amber-50 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] rounded-2xl space-y-3">

@@ -141,6 +141,12 @@ export interface DigitalCredential {
   expiresAt: string;
 }
 
+export const USDT_BEP20_WALLET_ADDRESS = '0x43c6ba1c6f82a2e8d8bafe985b19c3364a80b77d';
+export const USDT_BEP20_NETWORK = 'BEP20 (BNB Smart Chain)';
+
+export type PaymentMethodCode = 'QRIS' | 'USDT_BEP20';
+export type PaymentCurrency = 'IDR' | 'USDT';
+
 export type ProofVerificationStatus =
   | 'VALID'
   | 'REVIEW'
@@ -152,6 +158,7 @@ export interface PaymentProofValidation {
   engine: 'GEMINI_VISION' | 'HEURISTIC_FALLBACK';
   confidence: 'HIGH' | 'MEDIUM' | 'LOW';
   category: string;
+  expectedCurrency?: PaymentCurrency;
   extractedAmount?: number | null;
   extractedDate?: string | null;
   extractedRecipient?: string | null;
@@ -219,6 +226,11 @@ export interface Order {
   uniqueCode: number;
   finalTotalIdr: number;
   paymentMethod: string;
+  paymentMethodCode?: PaymentMethodCode;
+  paymentCurrency?: PaymentCurrency;
+  totalUsdt?: number;
+  cryptoWalletAddress?: string;
+  cryptoNetwork?: string;
   status: OrderStatus;
   qrisPayload?: string;
   expiresAt?: string;
