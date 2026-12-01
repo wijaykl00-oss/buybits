@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { db, dbMutex } from './db.js';
 import { generateDynamicQRIS } from './qris.js';
 import { validateStockForCheckout, fulfillOrderAtomically } from './inventory.js';
@@ -930,6 +933,32 @@ app.post('/api/admin/simulate-webhook', requireAdminAuth, async (req, res) => {
     order: fulfillment.order,
   });
 });
+
+// Ensure unknown /api/* routes always return JSON 404 (never HTML or plain text)
+app.use('/api/*', (_req, res) => {
+  return res.status(404).json({
+    success: false,
+    uploadStatus: 'FAILED',
+    validationStatus: 'ERROR',
+    error: 'Endpoint API tidak ditemukan.',
+  });
+});
+
+// Serve production Vite bundle (dist/) when running Express directly via `npm start`
+const __serverFilename = fileURLToPath(import.meta.url);
+const __serverDirname = path.dirname(__serverFilename);
+const distDir = path.resolve(__serverDirname, '../dist');
+const distIndexHtml = path.join(distDir, 'index.html');
+const isStandaloneEntry =
+  !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if ((isStandaloneEntry || process.env.NODE_ENV === 'production') && fs.existsSync(distIndexHtml)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(distIndexHtml);
+  });
+}
 
 // Global JSON error handler so API routes never return HTML error pages
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

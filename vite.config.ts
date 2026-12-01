@@ -4,16 +4,23 @@ import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 
 function apiServerPlugin(): Plugin {
+  const mountApi = async (middlewares: any, label: string) => {
+    try {
+      const { app } = await import('./server/index.js');
+      middlewares.use(app);
+      console.log(`[Vite] Backend API routes successfully mounted on ${label} (/api)`);
+    } catch (err) {
+      console.error(`[Vite] Failed to mount API server middleware on ${label}:`, err);
+    }
+  };
+
   return {
     name: 'api-server',
     async configureServer(server) {
-      try {
-        const { app } = await import('./server/index.js');
-        server.middlewares.use(app);
-        console.log('[Vite] Backend API routes successfully mounted on dev server (/api)');
-      } catch (err) {
-        console.error('[Vite] Failed to mount API server middleware:', err);
-      }
+      await mountApi(server.middlewares, 'dev server');
+    },
+    async configurePreviewServer(server) {
+      await mountApi(server.middlewares, 'preview server');
     },
   };
 }

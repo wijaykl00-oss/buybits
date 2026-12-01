@@ -51,60 +51,59 @@ class AsyncMutex {
 
 export const dbMutex = new AsyncMutex();
 
-function generateInitialInventory(): InventoryItem[] {
+function createInventoryForProduct(product: Product, now: string, count = 10): InventoryItem[] {
   const items: InventoryItem[] = [];
-  const now = new Date().toISOString();
+  const isApiKey = product.category === 'API';
 
-  // Create initial pool of 10 items for each product in catalog
-  ALL_PRODUCTS.forEach((product) => {
-    const isApiKey = product.category === 'API';
-    const count = 10;
+  for (let i = 1; i <= count; i++) {
+    const randSuffix = Math.random().toString(36).substring(2, 7).toUpperCase();
+    const numPad = i.toString().padStart(2, '0');
 
-    for (let i = 1; i <= count; i++) {
-      const randSuffix = Math.random().toString(36).substring(2, 7).toUpperCase();
-      const numPad = i.toString().padStart(2, '0');
+    if (isApiKey) {
+      items.push({
+        id: `inv-${product.id}-${numPad}`,
+        productId: product.id,
+        productName: product.name,
+        type: 'LICENSE_KEY',
+        licenseKey: `sk-proj-${product.brand}-${randSuffix}${Date.now().toString().slice(-6)}`,
+        loginUrl: 'https://platform.openai.com/api-keys',
+        instructions: 'Salin API Secret Key di atas dan masukkan ke environment variable atau Authorization Bearer Header Anda.',
+        status: 'AVAILABLE',
+        createdAt: now,
+      });
+    } else {
+      const loginUrl =
+        product.brand === 'claude'
+          ? 'https://claude.ai/login'
+          : product.brand === 'chatgpt'
+          ? 'https://chatgpt.com/auth/login'
+          : product.brand === 'cursor'
+          ? 'https://cursor.com/login'
+          : product.brand === 'google'
+          ? 'https://gemini.google.com/app'
+          : 'https://kiro.ai/login';
 
-      if (isApiKey) {
-        items.push({
-          id: `inv-${product.id}-${numPad}`,
-          productId: product.id,
-          productName: product.name,
-          type: 'LICENSE_KEY',
-          licenseKey: `sk-proj-${product.brand}-${randSuffix}${Date.now().toString().slice(-6)}`,
-          loginUrl: 'https://platform.openai.com/api-keys',
-          instructions: 'Salin API Secret Key di atas dan masukkan ke environment variable atau Authorization Bearer Header Anda.',
-          status: 'AVAILABLE',
-          createdAt: now,
-        });
-      } else {
-        const loginUrl =
-          product.brand === 'claude'
-            ? 'https://claude.ai/login'
-            : product.brand === 'chatgpt'
-            ? 'https://chatgpt.com/auth/login'
-            : product.brand === 'cursor'
-            ? 'https://cursor.com/login'
-            : product.brand === 'google'
-            ? 'https://gemini.google.com/app'
-            : 'https://kiro.ai/login';
-
-        items.push({
-          id: `inv-${product.id}-${numPad}`,
-          productId: product.id,
-          productName: product.name,
-          type: 'ACCOUNT',
-          accountEmail: `user.${product.brand}.${randSuffix.toLowerCase()}@buybits.id`,
-          accountPassword: `Pass#${randSuffix}!2026`,
-          loginUrl,
-          instructions: 'Akun 100% Legal & Private. Anda dapat langsung login dan mengganti password serta mengaktifkan 2FA sendiri.',
-          status: 'AVAILABLE',
-          createdAt: now,
-        });
-      }
+      items.push({
+        id: `inv-${product.id}-${numPad}`,
+        productId: product.id,
+        productName: product.name,
+        type: 'ACCOUNT',
+        accountEmail: `user.${product.brand}.${randSuffix.toLowerCase()}@buybits.id`,
+        accountPassword: `Pass#${randSuffix}!2026`,
+        loginUrl,
+        instructions: 'Akun 100% Legal & Private. Anda dapat langsung login dan mengganti password serta mengaktifkan 2FA sendiri.',
+        status: 'AVAILABLE',
+        createdAt: now,
+      });
     }
-  });
+  }
 
   return items;
+}
+
+function generateInitialInventory(): InventoryItem[] {
+  const now = new Date().toISOString();
+  return ALL_PRODUCTS.flatMap((product) => createInventoryForProduct(product, now, 10));
 }
 
 export class Database {
@@ -128,10 +127,20 @@ export class Database {
       if (fs.existsSync(DB_FILE)) {
         const raw = fs.readFileSync(DB_FILE, 'utf-8');
         this.data = JSON.parse(raw);
-        // Ensure inventory exists
+        // Ensure inventory exists for all catalog products (including newly added products)
         if (!this.data.inventory || this.data.inventory.length === 0) {
           this.data.inventory = generateInitialInventory();
           this.saveSync();
+        } else {
+          const existingProductIds = new Set(this.data.inventory.map((it) => it.productId));
+          const now = new Date().toISOString();
+          const missingItems = ALL_PRODUCTS.filter((p) => !existingProductIds.has(p.id)).flatMap((p) =>
+            createInventoryForProduct(p, now, 10)
+          );
+          if (missingItems.length > 0) {
+            this.data.inventory.push(...missingItems);
+            this.saveSync();
+          }
         }
         // Ensure at least one hashed admin account exists
         if (!this.data.admins || this.data.admins.length === 0) {

@@ -132,7 +132,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { rate: currentExchangeRate, rates } = useExchangeRate();
   const pick = <T,>(map: Record<Language, T>): T => map[language] ?? map.id;
 
-  const [step, setStep] = useState<'form' | 'payment'>('form');
+  const [step, setStep] = useState<'form' | 'payment' | 'upload'>('form');
   const [customerName, setCustomerName] = useState(currentUser?.name || '');
   const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
   const [emailMode, setEmailMode] = useState<'use_mine' | 'create_new'>('use_mine');
@@ -193,11 +193,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         if (draft.uniqueCode >= 100 && draft.uniqueCode <= 999) {
           setUniqueCode(draft.uniqueCode);
         }
-        if (draft.step === 'payment' && draft.activeOrder) {
+        if ((draft.step === 'payment' || draft.step === 'upload') && draft.activeOrder) {
           setActiveOrder(draft.activeOrder);
           setQrisPayload(draft.qrisPayload || draft.activeOrder.qrisPayload || '');
           setTimeLeft(getRemainingSecondsFromIso(draft.activeOrder.expiresAt, 900));
-          setStep('payment');
+          setStep(draft.step);
         } else {
           setActiveOrder(draft.activeOrder || null);
           setQrisPayload(draft.qrisPayload || '');
@@ -267,9 +267,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   }, [currentUser]);
 
-  // Support paste from clipboard in payment step
+  // Support paste from clipboard in payment/upload steps
   useEffect(() => {
-    if (!isOpen || step !== 'payment') return;
+    if (!isOpen || (step !== 'payment' && step !== 'upload')) return;
 
     const handlePaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
@@ -292,7 +292,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   // Payment Countdown Timer derived from real expiresAt timestamp (accurate even after switching apps)
   useEffect(() => {
-    if (step !== 'payment' || !activeOrder) return;
+    if ((step !== 'payment' && step !== 'upload') || !activeOrder) return;
     const syncRemaining = () => {
       setTimeLeft(getRemainingSecondsFromIso(activeOrder.expiresAt, 900));
     };
@@ -1007,10 +1007,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </button>
             </form>
           </div>
-        ) : (
-          /* STEP 2: Real-time Dynamic QRIS Payment Screen + Mandatory Proof Upload */
+        ) : step === 'payment' ? (
+          /* STEP 2: QRIS / USDT Payment Screen + [Cek Pembayaran] Button */
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 pr-10 sm:pr-12">
               <button
                 onClick={() => setStep('form')}
                 className="flex items-center gap-1 text-xs font-black text-[#090D16] hover:text-[#DC2626] cursor-pointer font-space uppercase"
@@ -1025,7 +1025,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   })}
                 </span>
               </button>
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-3 py-1 rounded-md font-mono">
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
                 <Clock className="w-3.5 h-3.5 animate-spin" />
                 <span>
                   {pick({
@@ -1039,16 +1039,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            <div className="px-3 py-2 bg-emerald-50 border-2 border-[#090D16] rounded-xl text-[10px] font-bold text-emerald-900 flex items-center justify-between gap-2">
-              <span>
-                {pick({
-                  id: '💾 Pesanan belum selesai otomatis tersimpan di Keranjang agar aman saat keluar ke aplikasi bayar.',
-                  en: '💾 Unpaid order is saved in Cart so you can safely switch apps to pay and return anytime.',
-                  zh: '💾 未支付订单已自动保存至购物车，切换支付应用后再返回也不会丢失。',
-                  ms: '💾 Pesanan belum selesai disimpan automatik di Troli supaya selamat apabila beralih ke aplikasi bayaran.',
-                })}
-              </span>
-              {timeLeft === 0 && (
+            {activeOrder?.paymentMethodCode !== 'USDT_BEP20' ? (
+              <div className="px-3 py-2 bg-emerald-50 border-2 border-[#090D16] rounded-xl text-[10px] font-bold text-emerald-900 flex items-center justify-between gap-2">
+                <span>
+                  {pick({
+                    id: '💾 Pesanan belum selesai otomatis tersimpan di Keranjang agar aman saat keluar ke aplikasi bayar.',
+                    en: '💾 Unpaid order is saved in Cart so you can safely switch apps to pay and return anytime.',
+                    zh: '💾 未支付订单已自动保存至购物车，切换支付应用后再返回也不会丢失。',
+                    ms: '💾 Pesanan belum selesai disimpan automatik di Troli supaya selamat apabila beralih ke aplikasi bayaran.',
+                  })}
+                </span>
+                {timeLeft === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveOrder(null);
+                      setQrisPayload('');
+                      setUniqueCode(Math.floor(100 + Math.random() * 900));
+                      setStep('form');
+                    }}
+                    className="px-2 py-1 rounded bg-[#DC2626] text-white font-black uppercase border border-[#090D16] flex-shrink-0 cursor-pointer"
+                  >
+                    {pick({ id: 'Buat Ulang', en: 'Recreate', zh: '重新生成', ms: 'Buat Semula' })}
+                  </button>
+                )}
+              </div>
+            ) : timeLeft === 0 ? (
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() => {
@@ -1057,12 +1074,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     setUniqueCode(Math.floor(100 + Math.random() * 900));
                     setStep('form');
                   }}
-                  className="px-2 py-1 rounded bg-[#DC2626] text-white font-black uppercase border border-[#090D16] flex-shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-[#DC2626] text-white text-[10px] font-black uppercase border border-[#090D16] cursor-pointer"
                 >
-                  {pick({ id: 'Buat Ulang', en: 'Recreate', zh: '重新生成', ms: 'Buat Semula' })}
+                  {pick({ id: 'Waktu Habis • Buat Ulang', en: 'Expired • Recreate', zh: '已过期 • 重新生成', ms: 'Tamat Masa • Buat Semula' })}
                 </button>
-              )}
-            </div>
+              </div>
+            ) : null}
 
             {/* Payment Card: USDT (BEP20) OR Official Indonesian Dynamic QRIS */}
             {activeOrder?.paymentMethodCode === 'USDT_BEP20' ? (
@@ -1275,6 +1292,102 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             )}
 
+            {/* Action to Next Page: [Cek Pembayaran] -> Upload Proof Step */}
+            <div className="space-y-2 pt-1 font-space">
+              <button
+                type="button"
+                id="btn-check-payment"
+                onClick={() => {
+                  setProofError(null);
+                  setStep('upload');
+                }}
+                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150"
+              >
+                <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                <span>
+                  {pick({
+                    id: 'Cek Pembayaran',
+                    en: 'Check Payment & Upload Proof',
+                    zh: '核对付款并上传凭证',
+                    ms: 'Semak Pembayaran',
+                  })}
+                </span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* STEP 3: Dedicated Payment Proof Upload Page */
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 pr-10 sm:pr-12">
+              <button
+                type="button"
+                onClick={() => setStep('payment')}
+                className="flex items-center gap-1 text-xs font-black text-[#090D16] hover:text-[#DC2626] cursor-pointer font-space uppercase"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>
+                  {activeOrder?.paymentMethodCode === 'USDT_BEP20'
+                    ? pick({
+                        id: 'Kembali ke USDT (BEP20)',
+                        en: 'Back to USDT (BEP20)',
+                        zh: '返回 USDT (BEP20)',
+                        ms: 'Kembali ke USDT (BEP20)',
+                      })
+                    : pick({
+                        id: 'Kembali ke QRIS',
+                        en: 'Back to QRIS',
+                        zh: '返回 QRIS',
+                        ms: 'Kembali ke QRIS',
+                      })}
+                </span>
+              </button>
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5 animate-spin" />
+                <span>
+                  {pick({
+                    id: 'Sisa Waktu:',
+                    en: 'Time Left:',
+                    zh: '剩余时间:',
+                    ms: 'Baki Masa:',
+                  })}{' '}
+                  {formatTime}
+                </span>
+              </div>
+            </div>
+
+            {/* Order & Nominal Reminder Summary */}
+            <div className="bg-white rounded-xl p-3.5 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] flex items-center justify-between gap-3 text-xs font-space">
+              <div>
+                <span className="text-[10px] font-black text-neutral-500 uppercase block">
+                  Order ID ({activeOrder?.paymentMethodCode === 'USDT_BEP20' ? 'USDT BEP20' : 'QRIS'})
+                </span>
+                <span className="font-mono font-black text-[#090D16]">
+                  #{activeOrder?.orderNumber}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-black text-neutral-500 uppercase block">
+                  {pick({
+                    id: 'Total Tagihan',
+                    en: 'Amount Due',
+                    zh: '应付金额',
+                    ms: 'Jumlah Bayaran',
+                  })}
+                </span>
+                <span
+                  className={`font-mono font-black text-sm sm:text-base ${
+                    activeOrder?.paymentMethodCode === 'USDT_BEP20'
+                      ? 'text-emerald-700'
+                      : 'text-[#DC2626]'
+                  }`}
+                >
+                  {activeOrder?.paymentMethodCode === 'USDT_BEP20' && activeOrder?.totalUsdt
+                    ? formatUsdt(activeOrder.totalUsdt)
+                    : formatIdr(activeOrder?.finalTotalIdr || 0)}
+                </span>
+              </div>
+            </div>
+
             {/* MANDATORY PAYMENT PROOF UPLOAD SECTION */}
             <div className="p-4 bg-amber-50 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] rounded-2xl space-y-3">
               <div className="flex items-center gap-2">
@@ -1439,46 +1552,48 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </>
                 )}
               </button>
+            </div>
+          </div>
+        )}
 
-              {/* Dedicated High-Contrast Telegram Support Card */}
-              <div className="p-3 bg-sky-50 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] rounded-xl flex items-center justify-between gap-3 text-left">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#2AABEE] text-white border-2 border-[#090D16] flex items-center justify-center flex-shrink-0 shadow-[1px_1px_0px_#090D16]">
-                    <Send className="w-4 h-4 translate-x-[-0.5px]" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-black text-[#090D16] block font-space">
-                      {pick({
-                        id: 'Bantuan & Konfirmasi',
-                        en: 'Help & Confirmation',
-                        zh: '帮助与确认',
-                        ms: 'Bantuan & Pengesahan',
-                      })}
-                    </span>
-                    <span className="text-[10px] text-neutral-600 font-bold block font-space">
-                      Telegram: <b>@buybitsofficial</b>
-                    </span>
-                  </div>
-                </div>
-
-                <a
-                  href="https://t.me/buybitsofficial"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-1.5 rounded-lg bg-[#2AABEE] text-white text-xs font-black uppercase tracking-wider flex items-center gap-1 border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex-shrink-0 cursor-pointer font-space"
-                >
-                  <span>
-                    {pick({
-                      id: 'Chat',
-                      en: 'Chat',
-                      zh: '咨询客服',
-                      ms: 'Sembang',
-                    })}
-                  </span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+        {/* Dedicated High-Contrast Telegram Support Card (shared on QRIS/USDT & Upload steps) */}
+        {step !== 'form' && (
+          <div className="mt-3 p-3 bg-sky-50 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] rounded-xl flex items-center justify-between gap-3 text-left font-space">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#2AABEE] text-white border-2 border-[#090D16] flex items-center justify-center flex-shrink-0 shadow-[1px_1px_0px_#090D16]">
+                <Send className="w-4 h-4 translate-x-[-0.5px]" />
+              </div>
+              <div>
+                <span className="text-xs font-black text-[#090D16] block font-space">
+                  {pick({
+                    id: 'Bantuan & Konfirmasi',
+                    en: 'Help & Confirmation',
+                    zh: '帮助与确认',
+                    ms: 'Bantuan & Pengesahan',
+                  })}
+                </span>
+                <span className="text-[10px] text-neutral-600 font-bold block font-space">
+                  Telegram: <b>@buybitsofficial</b>
+                </span>
               </div>
             </div>
+
+            <a
+              href="https://t.me/buybitsofficial"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3.5 py-1.5 rounded-lg bg-[#2AABEE] text-white text-xs font-black uppercase tracking-wider flex items-center gap-1 border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex-shrink-0 cursor-pointer font-space"
+            >
+              <span>
+                {pick({
+                  id: 'Chat',
+                  en: 'Chat',
+                  zh: '咨询客服',
+                  ms: 'Sembang',
+                })}
+              </span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         )}
       </div>

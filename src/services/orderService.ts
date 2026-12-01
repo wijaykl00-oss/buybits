@@ -16,7 +16,7 @@ const STORAGE_KEY_CHECKOUT_OPEN = 'buybits_checkout_open_v1';
 
 export interface PendingCheckoutDraft {
   cartSignature: string;
-  step: 'form' | 'payment';
+  step: 'form' | 'payment' | 'upload';
   customerName: string;
   customerEmail: string;
   emailMode: 'use_mine' | 'create_new';
@@ -395,6 +395,14 @@ async function parseApiJsonSafely(response: Response): Promise<{ ok: boolean; da
     const parsed = JSON.parse(rawText);
     return { ok: true, data: parsed };
   } catch {
+    if (response.status === 404) {
+      return {
+        ok: false,
+        data: null,
+        technicalError:
+          'Endpoint API backend tidak ditemukan di server ini (HTTP 404). Pastikan server backend Node/Express aktif dan menangani rute /api.',
+      };
+    }
     return {
       ok: false,
       data: null,
@@ -419,12 +427,12 @@ export async function submitPaymentProof(
   const targetId = order?.id || orderId;
   const uploadedAt = new Date().toISOString();
 
-  const postProof = () =>
-    fetch(`/api/orders/${encodeURIComponent(targetId)}/payment-proof`, {
+  const postProof = (idToPost: string) =>
+    fetch(`/api/orders/${encodeURIComponent(idToPost)}/payment-proof`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        orderId: targetId,
+        orderId: idToPost,
         paymentProof: {
           ...proof,
           uploadedAt,
@@ -434,11 +442,11 @@ export async function submitPaymentProof(
 
   let response: Response;
   try {
-    response = await postProof();
+    response = await postProof(targetId);
 
     // If backend hasn't received the order yet (e.g. fast upload right after checkout), sync order first
     if (response.status === 404 && order) {
-      await fetch('/api/orders/checkout', {
+      const syncRes = await fetch('/api/orders/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -452,9 +460,20 @@ export async function submitPaymentProof(
           paymentMethodCode: order.paymentMethodCode || 'QRIS',
         }),
       });
-      response = await postProof();
+      const parsedSync = await parseApiJsonSafely(syncRes);
+      if (!parsedSync.ok) {
+        throw new Error(parsedSync.technicalError);
+      }
+      if (!syncRes.ok || !parsedSync.data?.success) {
+        throw new Error(parsedSync.data?.error || 'Gagal menyinkronkan data pesanan ke server.');
+      }
+      const syncedId = parsedSync.data?.order?.id || targetId;
+      response = await postProof(syncedId);
     }
-  } catch {
+  } catch (err: any) {
+    if (err instanceof Error && err.message && !/failed to fetch|network|load failed/i.test(err.message)) {
+      throw err;
+    }
     throw new Error(
       'Gagal menghubungi server validasi pembayaran (masalah koneksi/jaringan). Bukti Anda belum ditolak—silakan coba lagi.'
     );
