@@ -793,58 +793,32 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     ms: 'Pilih Kaedah Pembayaran',
                   })}
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('QRIS')}
-                    className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                    className={`py-3 px-4 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
                       !isUsdtSelected
                         ? 'bg-red-50 border-[#DC2626] shadow-[3px_3px_0px_#DC2626]'
                         : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-black text-[#090D16] uppercase font-space">
-                        QRIS
-                      </span>
-                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#DC2626] text-white border border-[#090D16]">
-                        IDR
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-neutral-600 font-bold block mt-1">
-                      {pick({
-                        id: 'Semua Bank & E-Wallet Indonesia',
-                        en: 'All Indonesian Banks & E-Wallets',
-                        zh: '支持所有印尼银行及电子钱包',
-                        ms: 'Semua Bank & E-Wallet Indonesia',
-                      })}
+                    <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                      QRIS
                     </span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('USDT_BEP20')}
-                    className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                    className={`py-3 px-4 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
                       isUsdtSelected
                         ? 'bg-emerald-50 border-emerald-700 shadow-[3px_3px_0px_#047857]'
                         : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-black text-[#090D16] uppercase font-space">
-                        USDT (BEP20)
-                      </span>
-                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-[#090D16]">
-                        CRYPTO BSC
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-neutral-600 font-bold block mt-1">
-                      {pick({
-                        id: 'BNB Smart Chain • Sesuai kurs USDT',
-                        en: 'BNB Smart Chain • Live USDT rate',
-                        zh: 'BNB 智能链 (BEP20) • 实时汇率',
-                        ms: 'BNB Smart Chain • Kadar USDT semasa',
-                      })}
+                    <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                      USDT (BEP20)
                     </span>
                   </button>
                 </div>
