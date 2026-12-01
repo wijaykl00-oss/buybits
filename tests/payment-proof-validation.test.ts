@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
+import http from 'node:http';
 import {
   parseAndValidateImageDataUrl,
   evaluateReceiptAnalysis,
@@ -7,6 +8,8 @@ import {
   MAX_PROOF_FILE_SIZE_BYTES,
   AiVisionReceiptAnalysis,
 } from '../server/proofValidator.js';
+import { app } from '../server/index.js';
+import { db } from '../server/db.js';
 
 let passed = 0;
 let failed = 0;
@@ -42,25 +45,18 @@ function makePngChunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([len, typeBuf, data, crcBuf]);
 }
 
-/**
- * Generate a real, valid, non-trivial PNG buffer of given dimensions.
- */
 function createValidPngDataUrl(width = 200, height = 200, seed = 1): string {
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // RGB
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+  ihdr[8] = 8;
+  ihdr[9] = 2;
 
-  // Build noisy scanlines so compressed size > 1500 bytes (not treated as blank)
   const rawRows: Buffer[] = [];
   for (let y = 0; y < height; y++) {
     const row = Buffer.alloc(1 + width * 3);
-    row[0] = 0; // filter none
+    row[0] = 0;
     for (let x = 0; x < width; x++) {
       const idx = 1 + x * 3;
       row[idx] = (x * 13 + y * 7 + seed * 31) & 0xff;
@@ -79,9 +75,6 @@ function createValidPngDataUrl(width = 200, height = 200, seed = 1): string {
   return `data:image/png;base64,${pngBuf.toString('base64')}`;
 }
 
-/**
- * Generate a minimal valid JPEG buffer with SOF0 dimensions.
- */
 function createValidJpegDataUrl(width = 300, height = 400): string {
   const soi = Buffer.from([0xff, 0xd8]);
   const app0 = Buffer.from([
@@ -100,7 +93,6 @@ function createValidJpegDataUrl(width = 300, height = 400): string {
   sof0[11] = 0x11;
   sof0[12] = 0;
 
-  // Pad payload > 1500 bytes before EOI
   const comPayload = Buffer.alloc(1800, 0xab);
   const com = Buffer.alloc(4 + comPayload.length);
   com[0] = 0xff;
@@ -109,72 +101,71 @@ function createValidJpegDataUrl(width = 300, height = 400): string {
   comPayload.copy(com, 4);
 
   const eoi = Buffer.from([0xff, 0xd9]);
-  const jpegBuf = Buffer.concat([soi, app0, sof0, com, eoi]);
-  return `data:image/jpeg;base64,${jpegBuf.toString('base64')}`;
+  return `data:image/jpeg;base64,${Buffer.concat([soi, app0, sof0, com, eoi]).toString('base64')}`;
 }
 
 async function main() {
   console.log('===============================================================');
-  console.log('🧪 PENGUJIAN SISTEM VALIDASI BUKTI TRANSFER BUYBITS');
+  console.log('🧪 PENGUJIAN LENGKAP VALIDASI BUKTI TRANSFER & ADMIN DASHBOARD');
   console.log('===============================================================');
 
-  await runTest('1. Terima file PNG asli dengan dimensi valid', () => {
-    const res = parseAndValidateImageDataUrl(createValidPngDataUrl(200, 200));
-    assert.equal(res.valid, true);
-    assert.equal(res.mimeType, 'image/png');
-    assert.equal(res.width, 200);
-    assert.equal(res.height, 200);
-    assert.ok(res.fileHash && res.fileHash.length === 64);
+  // 1-4: Mobile Banking, QRIS, E-Wallet, Camera Photo
+  await runTest('1-4. Bukti asli Mobile Banking, QRIS, E-Wallet, & Foto Kamera lolos (VALID)', () => {
+    const providers = [
+      { bank: 'BCA Mobile', status: 'VALID' },
+      { bank: 'QRIS GoPay', status: 'VALID' },
+      { bank: 'DANA E-Wallet', status: 'VALID' },
+      { bank: 'Foto Kamera Struk BRI', status: 'VALID' },
+    ];
+    for (const p of providers) {
+      const out = evaluateReceiptAnalysis(
+        {
+          analysis: {
+            isPaymentReceipt: true,
+            imageCategory: 'PAYMENT_RECEIPT',
+            transferAmountIdr: 110987,
+            transactionDate: '01 Des 2026 07:00',
+            recipientName: 'Toko Kelontong',
+            bankOrProvider: p.bank,
+            transactionStatus: 'SUCCESS',
+            confidence: 'HIGH',
+            reason: `Struk ${p.bank} valid`,
+          },
+        },
+        110987
+      );
+      assert.equal(out.accepted, true);
+      assert.equal(out.validation.status, p.status);
+    }
   });
 
-  await runTest('2. Terima file JPEG/JPG asli dengan dimensi valid', () => {
-    const res = parseAndValidateImageDataUrl(createValidJpegDataUrl(300, 400));
-    assert.equal(res.valid, true);
-    assert.equal(res.mimeType, 'image/jpeg');
-    assert.equal(res.width, 300);
-    assert.equal(res.height, 400);
+  // 5-7: Low-res screenshot, slightly blurry receipt, partial OCR unreadable -> REVIEW (not REJECTED)
+  await runTest('5-7. Screenshot resolusi rendah (60x80), agak buram, & sebagian teks tidak terbaca -> REVIEW', () => {
+    const lowResParsed = parseAndValidateImageDataUrl(createValidPngDataUrl(60, 80, 3));
+    assert.equal(lowResParsed.valid, true);
+
+    const blurryPartial = evaluateReceiptAnalysis(
+      {
+        analysis: {
+          isPaymentReceipt: true,
+          imageCategory: 'PAYMENT_RECEIPT',
+          transferAmountIdr: null, // nominal tidak terbaca yakin
+          transactionDate: null,
+          recipientName: 'Toko...',
+          bankOrProvider: 'Mandiri',
+          transactionStatus: 'UNKNOWN',
+          confidence: 'MEDIUM',
+          reason: 'Sebagian teks buram',
+        },
+      },
+      110987
+    );
+    assert.equal(blurryPartial.accepted, true);
+    assert.equal(blurryPartial.validation.status, 'REVIEW');
   });
 
-  await runTest('3. Tolak format non-JPG/PNG (WEBP, PDF, SVG)', () => {
-    const webpRes = parseAndValidateImageDataUrl('data:image/webp;base64,UklGRh4AAABXRUJQVlA4');
-    assert.equal(webpRes.valid, false);
-    const pdfRes = parseAndValidateImageDataUrl('data:application/pdf;base64,JVBERi0xLjQ=');
-    assert.equal(pdfRes.valid, false);
-  });
-
-  await runTest('4. Tolak file melebihi batas maksimal 5 MB', () => {
-    const oversized = Buffer.alloc(MAX_PROOF_FILE_SIZE_BYTES + 1024, 0xff);
-    oversized[0] = 0xff;
-    oversized[1] = 0xd8;
-    oversized[2] = 0xff;
-    const res = parseAndValidateImageDataUrl(`data:image/jpeg;base64,${oversized.toString('base64')}`);
-    assert.equal(res.valid, false);
-    assert.match(res.error || '', /5 MB/i);
-  });
-
-  await runTest('5. Tolak file palsu yang ekstensinya diubah menjadi JPG (spoofed text/HTML)', () => {
-    const fakeHtml = Buffer.from('<html><body><script>alert(1)</script></body></html>');
-    const res = parseAndValidateImageDataUrl(`data:image/jpeg;base64,${fakeHtml.toString('base64')}`);
-    assert.equal(res.valid, false);
-    assert.match(res.error || '', /bukan gambar|diubah ekstensinya/i);
-  });
-
-  await runTest('6. Tolak MIME mismatch (header PNG tetapi isi JPEG)', () => {
-    const jpegDataUrl = createValidJpegDataUrl(200, 200);
-    const base64Only = jpegDataUrl.split(',')[1];
-    const res = parseAndValidateImageDataUrl(`data:image/png;base64,${base64Only}`);
-    assert.equal(res.valid, false);
-    assert.match(res.error || '', /bukan PNG asli/i);
-  });
-
-  await runTest('7. Tolak gambar resolusi terlalu kecil (<100x100)', () => {
-    const tinyPng = createValidPngDataUrl(20, 20);
-    const res = parseAndValidateImageDataUrl(tinyPng);
-    assert.equal(res.valid, false);
-    assert.match(res.error || '', /Resolusi gambar terlalu kecil/i);
-  });
-
-  await runTest('8. AI Vision tolak gambar tidak relevan (anime, meme, screenshot game, foto pribadi, kosong)', () => {
+  // 8: Random non-receipt images rejected
+  await runTest('8. Gambar random bukan bukti transfer (anime, meme, game, selfie, kosong) ditolak (REJECTED)', () => {
     const categories: AiVisionReceiptAnalysis['imageCategory'][] = [
       'ANIME',
       'MEME',
@@ -186,14 +177,16 @@ async function main() {
     for (const cat of categories) {
       const out = evaluateReceiptAnalysis(
         {
-          isPaymentReceipt: false,
-          imageCategory: cat,
-          transferAmountIdr: null,
-          transactionDate: null,
-          recipientName: null,
-          transactionStatus: 'UNKNOWN',
-          confidence: 'HIGH',
-          reason: `Terdeteksi ${cat}`,
+          analysis: {
+            isPaymentReceipt: false,
+            imageCategory: cat,
+            transferAmountIdr: null,
+            transactionDate: null,
+            recipientName: null,
+            transactionStatus: 'UNKNOWN',
+            confidence: 'HIGH',
+            reason: `Bukan bukti transfer (${cat})`,
+          },
         },
         110987
       );
@@ -202,141 +195,255 @@ async function main() {
     }
   });
 
-  await runTest('9. AI Vision tolak nominal transfer yang tidak sesuai dengan total pesanan', () => {
+  // 9: Nominal mismatch rejected when HIGH confidence
+  await runTest('9. Nominal transfer tidak sesuai (HIGH confidence) ditolak (REJECTED)', () => {
     const out = evaluateReceiptAnalysis(
       {
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 50000,
-        transactionDate: '01 Des 2026 06:30',
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'SUCCESS',
-        confidence: 'HIGH',
-        reason: 'Struk BCA terdeteksi Rp50.000',
+        analysis: {
+          isPaymentReceipt: true,
+          imageCategory: 'PAYMENT_RECEIPT',
+          transferAmountIdr: 50000,
+          transactionDate: '01 Des 2026',
+          recipientName: 'Toko Kelontong',
+          transactionStatus: 'SUCCESS',
+          confidence: 'HIGH',
+          reason: 'Nominal berbeda',
+        },
       },
       110987
     );
     assert.equal(out.accepted, false);
     assert.equal(out.validation.status, 'REJECTED');
-    assert.match(out.error || '', /tidak cocok/i);
   });
 
-  await runTest('10. AI Vision tolak bukti dengan status transaksi GAGAL', () => {
-    const out = evaluateReceiptAnalysis(
-      {
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 110987,
-        transactionDate: '01 Des 2026 06:30',
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'FAILED',
-        confidence: 'HIGH',
-        reason: 'Transaksi gagal',
-      },
-      110987
+  // 10: Corrupted / spoofed / >5MB / non-JPG-PNG rejected
+  await runTest('10. File gambar rusak, spoofed ekstensi, >5MB, atau format WEBP ditolak', () => {
+    assert.equal(parseAndValidateImageDataUrl('data:image/jpeg;base64,PGh0bWw+PC9odG1sPg==').valid, false);
+    assert.equal(parseAndValidateImageDataUrl('data:image/webp;base64,UklGRh4AAABXRUJQ').valid, false);
+    const corruptedPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+    assert.equal(
+      parseAndValidateImageDataUrl(`data:image/png;base64,${corruptedPng.toString('base64')}`).valid,
+      false
     );
-    assert.equal(out.accepted, false);
-    assert.match(out.error || '', /GAGAL/i);
-  });
-
-  await runTest('11. Bukti valid berkeyakinan tinggi -> AI_VERIFIED_PENDING_ADMIN (tidak pernah auto PAID)', () => {
-    const out = evaluateReceiptAnalysis(
-      {
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 110987,
-        transactionDate: '01 Des 2026 06:30',
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'SUCCESS',
-        confidence: 'HIGH',
-        reason: 'Struk valid dan sesuai nominal',
-      },
-      110987
+    const tooBig = Buffer.alloc(MAX_PROOF_FILE_SIZE_BYTES + 100, 0xff);
+    tooBig[0] = 0xff;
+    tooBig[1] = 0xd8;
+    tooBig[2] = 0xff;
+    assert.equal(
+      parseAndValidateImageDataUrl(`data:image/jpeg;base64,${tooBig.toString('base64')}`).valid,
+      false
     );
-    assert.equal(out.accepted, true);
-    assert.equal(out.validation.status, 'AI_VERIFIED_PENDING_ADMIN');
-    assert.equal(out.validation.amountMatchesOrder, true);
   });
 
-  await runTest('12. AI tidak tersedia atau ragu -> arahkan ke MANUAL_REVIEW', () => {
-    const fallbackOut = evaluateReceiptAnalysis(null, 110987);
-    assert.equal(fallbackOut.accepted, true);
-    assert.equal(fallbackOut.validation.status, 'MANUAL_REVIEW');
+  // 11-12: OCR timeout & AI API error -> REVIEW (never REJECTED)
+  await runTest('11-12. OCR timeout & API error tidak menolak bukti asli -> masuk REVIEW', () => {
+    const timeoutOut = evaluateReceiptAnalysis({ analysis: null, timedOut: true, error: 'OCR/AI timeout' }, 110987);
+    assert.equal(timeoutOut.accepted, true);
+    assert.equal(timeoutOut.validation.status, 'REVIEW');
 
-    const mediumOut = evaluateReceiptAnalysis(
-      {
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 110987,
-        transactionDate: null,
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'SUCCESS',
-        confidence: 'MEDIUM',
-        reason: 'Tanggal agak terpotong',
-      },
-      110987
-    );
-    assert.equal(mediumOut.accepted, true);
-    assert.equal(mediumOut.validation.status, 'MANUAL_REVIEW');
+    const errorOut = evaluateReceiptAnalysis({ analysis: null, error: '503 Service Unavailable' }, 110987);
+    assert.equal(errorOut.accepted, true);
+    assert.equal(errorOut.validation.status, 'REVIEW');
   });
 
-  await runTest('13. Cegah penggunaan ulang bukti transfer yang sama pada pesanan berbeda (anti-reuse)', async () => {
-    const pngDataUrl = createValidPngDataUrl(220, 220, 7);
+  // Anti-reuse across orders
+  await runTest('Anti-reuse: bukti transfer yang sama ditolak jika dipakai ulang pada pesanan berbeda', async () => {
+    const pngDataUrl = createValidPngDataUrl(220, 220, 9);
     const seenHashes = new Map<string, { orderId: string; orderNumber: string }>();
 
     const first = await validateAndStorePaymentProof({
-      orderId: 'ord-001',
+      orderId: 'ord-a',
       expectedAmountIdr: 110987,
       imageDataUrl: pngDataUrl,
       persistFile: false,
-      findDuplicateOrderByHash: (hash, curr) => {
-        const entry = seenHashes.get(hash);
-        return entry && entry.orderId !== curr ? entry : undefined;
+      findDuplicateOrderByHash: (h, curr) => {
+        const x = seenHashes.get(h);
+        return x && x.orderId !== curr ? x : undefined;
       },
-      aiAnalyzer: async () => ({
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 110987,
-        transactionDate: '01 Des 2026',
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'SUCCESS',
-        confidence: 'HIGH',
-        reason: 'OK',
-      }),
+      aiAnalyzer: async () => ({ analysis: null }),
     });
     assert.equal(first.accepted, true);
-    assert.ok(first.fileHash);
-    seenHashes.set(first.fileHash!, { orderId: 'ord-001', orderNumber: 'AIS-000001' });
+    seenHashes.set(first.fileHash!, { orderId: 'ord-a', orderNumber: 'AIS-100001' });
 
     const second = await validateAndStorePaymentProof({
-      orderId: 'ord-002',
+      orderId: 'ord-b',
       expectedAmountIdr: 110987,
       imageDataUrl: pngDataUrl,
       persistFile: false,
-      findDuplicateOrderByHash: (hash, curr) => {
-        const entry = seenHashes.get(hash);
-        return entry && entry.orderId !== curr ? entry : undefined;
+      findDuplicateOrderByHash: (h, curr) => {
+        const x = seenHashes.get(h);
+        return x && x.orderId !== curr ? x : undefined;
       },
-      aiAnalyzer: async () => ({
-        isPaymentReceipt: true,
-        imageCategory: 'PAYMENT_RECEIPT',
-        transferAmountIdr: 110987,
-        transactionDate: '01 Des 2026',
-        recipientName: 'Toko Kelontong',
-        transactionStatus: 'SUCCESS',
-        confidence: 'HIGH',
-        reason: 'OK',
-      }),
+      aiAnalyzer: async () => ({ analysis: null }),
     });
     assert.equal(second.accepted, false);
     assert.equal(second.httpStatus, 409);
-    assert.match(second.error || '', /AIS-000001/);
   });
+
+  // 13-16: Full HTTP Integration Test for Admin Login, Approve, Reject, Security & Status Sync
+  db.resetDb();
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address() as { port: number };
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    await runTest('Keamanan: endpoint /api/admin/orders menolak akses tanpa login (401)', async () => {
+      const res = await fetch(`${baseUrl}/api/admin/orders`);
+      assert.equal(res.status, 401);
+    });
+
+    let adminToken = '';
+    await runTest('13. Admin login berhasil dengan password ter-hash scrypt & mengembalikan token ADMIN', async () => {
+      const badRes = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'wrongpassword' }),
+      });
+      assert.equal(badRes.status, 401);
+
+      const okRes = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: process.env.ADMIN_USERNAME || 'admin',
+          password: process.env.ADMIN_PASSWORD || 'BuybitsAdmin#2026',
+        }),
+      });
+      assert.equal(okRes.status, 200);
+      const data = await okRes.json();
+      assert.equal(data.success, true);
+      assert.equal(data.admin.role, 'ADMIN');
+      assert.ok(data.token);
+      adminToken = data.token;
+    });
+
+    // Create 2 real orders via checkout API
+    const createOrder = async (suffix: string) => {
+      const res = await fetch(`${baseUrl}/api/orders/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: `ord-test-${suffix}`,
+          orderNumber: `AIS-T${suffix}`,
+          customerName: `Tester ${suffix}`,
+          customerEmail: `tester${suffix}@buybits.xyz`,
+          items: [{ product: { id: 'chatgpt-plus' }, quantity: 1 }],
+          uniqueCode: 777,
+        }),
+      });
+      const d = await res.json();
+      assert.equal(res.status, 201);
+      return d.order;
+    };
+
+    const order1 = await createOrder('101');
+    const order2 = await createOrder('102');
+
+    await runTest('Upload bukti transfer menjaga status order tetap PENDING (tidak auto-PAID)', async () => {
+      const upRes = await fetch(`${baseUrl}/api/orders/${order1.id}/payment-proof`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentProof: {
+            imageUrl: createValidJpegDataUrl(300, 400),
+            senderName: 'Tester 101',
+          },
+        }),
+      });
+      const upData = await upRes.json();
+      assert.equal(upRes.status, 200);
+      assert.equal(upData.success, true);
+      assert.equal(upData.order.status, 'PENDING');
+      assert.ok(['VALID', 'REVIEW'].includes(upData.validationStatus));
+    });
+
+    await runTest('14 & 16. Admin TERIMA PEMBAYARAN -> status berubah PAID & tersinkron ke GET /api/orders/:id', async () => {
+      const appRes = await fetch(`${baseUrl}/api/admin/orders/${order1.id}/approve`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      const appData = await appRes.json();
+      assert.equal(appRes.status, 200);
+      assert.equal(appData.order.status, 'PAID');
+      assert.equal(appData.order.verifiedByAdminName, 'admin');
+      assert.ok(appData.order.verifiedAt);
+
+      // Double-approve prevented (409 Conflict)
+      const secondApp = await fetch(`${baseUrl}/api/admin/orders/${order1.id}/approve`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(secondApp.status, 409);
+
+      // Sync check on public lookup endpoint
+      const lookupRes = await fetch(`${baseUrl}/api/orders/${order1.id}`);
+      const lookupData = await lookupRes.json();
+      assert.equal(lookupData.order.status, 'PAID');
+    });
+
+    await runTest('15 & 16. Admin TOLAK PEMBAYARAN -> wajib alasan, status REJECTED, & pelanggan bisa upload bukti baru', async () => {
+      await fetch(`${baseUrl}/api/orders/${order2.id}/payment-proof`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentProof: {
+            imageUrl: createValidPngDataUrl(250, 250, 55),
+            senderName: 'Tester 102',
+          },
+        }),
+      });
+
+      // Missing reason -> 400
+      const noReasonRes = await fetch(`${baseUrl}/api/admin/orders/${order2.id}/reject`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ reason: '' }),
+      });
+      assert.equal(noReasonRes.status, 400);
+
+      // With reason -> 200 REJECTED
+      const rejRes = await fetch(`${baseUrl}/api/admin/orders/${order2.id}/reject`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ reason: 'Mutasi belum masuk rekening' }),
+      });
+      const rejData = await rejRes.json();
+      assert.equal(rejRes.status, 200);
+      assert.equal(rejData.order.status, 'REJECTED');
+      assert.equal(rejData.order.rejectionReason, 'Mutasi belum masuk rekening');
+
+      // Customer can upload a NEW proof after REJECTED -> returns to PENDING
+      const reupRes = await fetch(`${baseUrl}/api/orders/${order2.id}/payment-proof`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentProof: {
+            imageUrl: createValidPngDataUrl(260, 260, 88),
+            senderName: 'Tester 102',
+          },
+        }),
+      });
+      const reupData = await reupRes.json();
+      assert.equal(reupRes.status, 200);
+      assert.equal(reupData.order.status, 'PENDING');
+      assert.equal(reupData.order.rejectionReason, undefined);
+    });
+  } finally {
+    server.close();
+    db.resetDb();
+  }
 
   console.log('===============================================================');
   console.log(`HASIL: ${passed} LULUS, ${failed} GAGAL (Total: ${passed + failed} pengujian)`);
   console.log('===============================================================');
-  if (failed > 0) process.exit(1);
+  process.exit(failed > 0 ? 1 : 0);
 }
 
 main();

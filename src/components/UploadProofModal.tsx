@@ -276,6 +276,7 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         notes: notes.trim(),
       });
 
+      setActiveOrder(updatedOrder);
       setSubmitSuccess(true);
       setIsSubmitting(false);
 
@@ -291,6 +292,8 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
     }
   };
 
+  const isOrderPaid = activeOrder?.status === 'PAID';
+
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div className="modal-content bg-[#FDFBF7] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[8px_8px_0px_#090D16] border-2 border-[#090D16] relative font-space">
@@ -305,25 +308,44 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         {submitSuccess ? (
           /* SUCCESS STATE */
           <div className="text-center py-6 sm:py-8 space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-700 text-emerald-800 flex items-center justify-center mx-auto shadow-[4px_4px_0px_#15803d]">
+            <div
+              className={`w-16 h-16 rounded-2xl border-2 flex items-center justify-center mx-auto ${
+                isOrderPaid
+                  ? 'bg-emerald-100 border-emerald-700 text-emerald-800 shadow-[4px_4px_0px_#15803d]'
+                  : 'bg-amber-100 border-[#090D16] text-amber-800 shadow-[4px_4px_0px_#090D16]'
+              }`}
+            >
               <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
             </div>
 
             <div>
-              <span className="text-[10px] font-black text-emerald-900 bg-emerald-100 border-2 border-emerald-700 px-3 py-1 rounded-md uppercase tracking-wider font-space shadow-[2px_2px_0px_#15803d]">
-                {pick({
-                  id: 'Bukti Pembayaran Terverifikasi',
-                  en: 'Payment Proof Verified',
-                  zh: '付款凭据已核验',
-                  ms: 'Bukti Pembayaran Disahkan',
-                })}
+              <span
+                className={`text-[10px] font-black border-2 px-3 py-1 rounded-md uppercase tracking-wider font-space ${
+                  isOrderPaid
+                    ? 'text-emerald-900 bg-emerald-100 border-emerald-700 shadow-[2px_2px_0px_#15803d]'
+                    : 'text-amber-900 bg-amber-300 border-[#090D16] shadow-[2px_2px_0px_#090D16]'
+                }`}
+              >
+                {isOrderPaid
+                  ? pick({
+                      id: 'Pembayaran Terkonfirmasi (PAID)',
+                      en: 'Payment Confirmed (PAID)',
+                      zh: '付款已确认 (PAID)',
+                      ms: 'Pembayaran Disahkan (PAID)',
+                    })
+                  : pick({
+                      id: 'Menunggu Verifikasi Admin (PENDING)',
+                      en: 'Awaiting Admin Verification (PENDING)',
+                      zh: '等待管理员核验 (PENDING)',
+                      ms: 'Menunggu Pengesahan Admin (PENDING)',
+                    })}
               </span>
               <h3 className="text-xl sm:text-2xl font-black text-[#090D16] uppercase tracking-tight mt-3 font-display">
                 {pick({
-                  id: 'Konfirmasi Berhasil Diterima!',
-                  en: 'Confirmation Received Successfully!',
-                  zh: '确认已成功接收！',
-                  ms: 'Pengesahan Berjaya Diterima!',
+                  id: 'Bukti Pembayaran Berhasil Diunggah!',
+                  en: 'Payment Proof Uploaded Successfully!',
+                  zh: '付款凭证上传成功！',
+                  ms: 'Bukti Pembayaran Berjaya Dimuat Naik!',
                 })}
               </h3>
               <p className="text-xs text-neutral-600 max-w-md mx-auto mt-1 font-medium">
@@ -336,12 +358,19 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 <span className="font-black text-[#090D16] font-mono">
                   {activeOrder?.orderNumber}
                 </span>{' '}
-                {pick({
-                  id: 'telah berhasil disimpan. Akun digital dan kredensial Anda langsung dialokasikan!',
-                  en: 'has been saved successfully. Your digital account credentials have been allocated!',
-                  zh: '的凭据已保存，您的数字账号凭据已完成分配！',
-                  ms: 'telah berjaya disimpan. Akaun digital dan kredensial anda telah diagihkan!',
-                })}
+                {isOrderPaid
+                  ? pick({
+                      id: 'telah terkonfirmasi PAID. Akun digital dan kredensial Anda siap!',
+                      en: 'has been confirmed PAID. Your digital account credentials are ready!',
+                      zh: '已确认付款 (PAID)，您的数字账号凭据已就绪！',
+                      ms: 'telah disahkan PAID. Akaun digital dan kredensial anda sedia!',
+                    })
+                  : pick({
+                      id: 'telah disimpan dengan status PENDING dan sedang menunggu pemeriksaan manual Admin sebelum akun dikirim.',
+                      en: 'has been saved with status PENDING and is awaiting manual Admin verification before account delivery.',
+                      zh: '已保存（状态 PENDING），正在等待管理员人工核验后发放账号。',
+                      ms: 'telah disimpan dengan status PENDING dan sedang menunggu pengesahan manual Admin sebelum akaun dihantar.',
+                    })}
               </p>
             </div>
 
@@ -400,12 +429,19 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
                 }}
                 className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all cursor-pointer font-space"
               >
-                {pick({
-                  id: 'Lihat Kredensial Akun Saya',
-                  en: 'View My Account Credentials',
-                  zh: '查看我的账号凭据',
-                  ms: 'Lihat Kredensial Akaun Saya',
-                })}
+                {isOrderPaid
+                  ? pick({
+                      id: 'Lihat Kredensial Akun Saya',
+                      en: 'View My Account Credentials',
+                      zh: '查看我的账号凭据',
+                      ms: 'Lihat Kredensial Akaun Saya',
+                    })
+                  : pick({
+                      id: 'Lihat Status Pesanan',
+                      en: 'View Order Status',
+                      zh: '查看订单状态',
+                      ms: 'Lihat Status Pesanan',
+                    })}
               </button>
             </div>
           </div>

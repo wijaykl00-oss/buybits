@@ -204,6 +204,46 @@ export function fulfillOrder(orderId: string): Order | null {
   return order;
 }
 
+export function saveOrderToLocalStore(order: Order): void {
+  const orders = getStoredOrders();
+  const updated = orders.some((o) => o.id === order.id || o.orderNumber === order.orderNumber)
+    ? orders.map((o) => (o.id === order.id || o.orderNumber === order.orderNumber ? order : o))
+    : [order, ...orders];
+  saveStoredOrders(updated);
+}
+
+async function parseApiJsonSafely(response: Response): Promise<{ ok: boolean; data: any; technicalError?: string }> {
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  const rawText = await response.text().catch(() => '');
+
+  if (!rawText) {
+    return {
+      ok: false,
+      data: null,
+      technicalError: `Server mengembalikan respons kosong (HTTP ${response.status}). Silakan coba lagi.`,
+    };
+  }
+
+  if (!contentType.includes('application/json') && rawText.trim().startsWith('<')) {
+    return {
+      ok: false,
+      data: null,
+      technicalError: `Endpoint validasi API tidak merespons JSON (HTTP ${response.status}). Pastikan server backend aktif.`,
+    };
+  }
+
+  try {
+    const parsed = JSON.parse(rawText);
+    return { ok: true, data: parsed };
+  } catch {
+    return {
+      ok: false,
+      data: null,
+      technicalError: `Gagal membaca respons server (HTTP ${response.status}). Silakan coba beberapa saat lagi.`,
+    };
+  }
+}
+
 export async function submitPaymentProof(
   orderId: string,
   proof: {
@@ -233,39 +273,46 @@ export async function submitPaymentProof(
       }),
     });
 
-  let response = await postProof();
-
-  // If backend hasn't received the order yet (e.g. fast upload right after checkout), sync order first
-  if (response.status === 404 && order) {
-    await fetch('/api/orders/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        orderId: order.id,
-        orderNumber: order.orderNumber,
-        customerName: order.customerName,
-        customerEmail: order.customerEmail,
-        customerWhatsApp: order.customerWhatsApp,
-        items: order.items,
-        uniqueCode: order.uniqueCode,
-      }),
-    });
-    response = await postProof();
-  }
-
-  let data: any = null;
+  let response: Response;
   try {
-    data = await response.json();
+    response = await postProof();
+
+    // If backend hasn't received the order yet (e.g. fast upload right after checkout), sync order first
+    if (response.status === 404 && order) {
+      await fetch('/api/orders/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          customerName: order.customerName,
+          customerEmail: order.customerEmail,
+          customerWhatsApp: order.customerWhatsApp,
+          items: order.items,
+          uniqueCode: order.uniqueCode,
+        }),
+      });
+      response = await postProof();
+    }
   } catch {
-    throw new Error('Respons server validasi bukti pembayaran tidak valid.');
+    throw new Error(
+      'Gagal menghubungi server validasi pembayaran (masalah koneksi/jaringan). Bukti Anda belum ditolak—silakan coba lagi.'
+    );
   }
 
+  const parsedResult = await parseApiJsonSafely(response);
+  if (!parsedResult.ok) {
+    throw new Error(parsedResult.technicalError);
+  }
+
+  const data = parsedResult.data;
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || 'Bukti pembayaran ditolak oleh sistem validasi.');
   }
 
   const serverOrder: Order = data.order || {
     ...(order as Order),
+    status: 'PENDING',
     paymentProof: {
       ...proof,
       uploadedAt,
@@ -273,10 +320,7 @@ export async function submitPaymentProof(
   };
 
   // Never auto-mark as PAID or FULFILLED on proof upload; preserve PENDING status from server
-  const updatedOrders = orders.some((o) => o.id === serverOrder.id)
-    ? orders.map((o) => (o.id === serverOrder.id ? serverOrder : o))
-    : [serverOrder, ...orders];
-  saveStoredOrders(updatedOrders);
+  saveOrderToLocalStore(serverOrder);
 
   return serverOrder;
 }

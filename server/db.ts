@@ -1,8 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { Order, InventoryItem, Product } from '../src/types.js';
+import { Order, InventoryItem, Product, AdminAuditLog } from '../src/types.js';
 import { ALL_PRODUCTS, USD_TO_IDR_RATE } from '../src/data/products.js';
+import { AdminAccountRecord, hashPasswordScrypt } from './adminAuth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,8 @@ export interface DatabaseSchema {
     receivedAt: string;
     amount: number;
   }[];
+  admins?: AdminAccountRecord[];
+  adminAuditLogs?: AdminAuditLog[];
 }
 
 class AsyncMutex {
@@ -130,11 +133,21 @@ export class Database {
           this.data.inventory = generateInitialInventory();
           this.saveSync();
         }
+        // Ensure at least one hashed admin account exists
+        if (!this.data.admins || this.data.admins.length === 0) {
+          this.data.admins = this.createInitialAdmins();
+          this.saveSync();
+        }
+        if (!this.data.adminAuditLogs) {
+          this.data.adminAuditLogs = [];
+        }
       } else {
         this.data = {
           orders: [],
           inventory: generateInitialInventory(),
           processedWebhooks: [],
+          admins: this.createInitialAdmins(),
+          adminAuditLogs: [],
         };
         this.saveSync();
       }
@@ -144,8 +157,36 @@ export class Database {
         orders: [],
         inventory: generateInitialInventory(),
         processedWebhooks: [],
+        admins: this.createInitialAdmins(),
+        adminAuditLogs: [],
       };
     }
+  }
+
+  private createInitialAdmins(): AdminAccountRecord[] {
+    const username = process.env.ADMIN_USERNAME?.trim() || 'admin';
+    const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    const envPlain = process.env.ADMIN_PASSWORD?.trim();
+    const passwordHash =
+      envHash && envHash.startsWith('scrypt$')
+        ? envHash
+        : hashPasswordScrypt(envPlain || 'BuybitsAdmin#2026');
+
+    if (!envHash && !envPlain) {
+      console.warn(
+        '[SECURITY] ADMIN_PASSWORD / ADMIN_PASSWORD_HASH belum diset di .env; menggunakan akun admin default (username: "admin") dengan password ter-hash scrypt.'
+      );
+    }
+
+    return [
+      {
+        id: 'adm-buybits-001',
+        username,
+        passwordHash,
+        role: 'ADMIN',
+        createdAt: new Date().toISOString(),
+      },
+    ];
   }
 
   private saveSync() {
@@ -228,12 +269,35 @@ export class Database {
     this.saveSync();
   }
 
+  // --- Admins & Audit Logs ---
+  getAdminByUsername(username: string): AdminAccountRecord | undefined {
+    const normalized = username.trim().toLowerCase();
+    return (this.data.admins || []).find((a) => a.username.toLowerCase() === normalized);
+  }
+
+  addAuditLog(log: AdminAuditLog): void {
+    if (!this.data.adminAuditLogs) {
+      this.data.adminAuditLogs = [];
+    }
+    this.data.adminAuditLogs.unshift(log);
+    if (this.data.adminAuditLogs.length > 500) {
+      this.data.adminAuditLogs = this.data.adminAuditLogs.slice(0, 500);
+    }
+    this.saveSync();
+  }
+
+  getAuditLogs(): AdminAuditLog[] {
+    return this.data.adminAuditLogs || [];
+  }
+
   // Reset helper for testing
   resetDb(): void {
     this.data = {
       orders: [],
       inventory: generateInitialInventory(),
       processedWebhooks: [],
+      admins: this.createInitialAdmins(),
+      adminAuditLogs: [],
     };
     this.saveSync();
   }

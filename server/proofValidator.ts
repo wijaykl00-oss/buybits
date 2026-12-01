@@ -12,6 +12,7 @@ const PROOFS_DIR = path.join(__dirname, '../data_store/payment_proofs');
 export const MAX_PROOF_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const ALLOWED_PROOF_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
 export type AllowedProofMime = (typeof ALLOWED_PROOF_MIME_TYPES)[number];
+const AI_VISION_TIMEOUT_MS = 12000;
 
 export interface ParsedImageResult {
   valid: boolean;
@@ -38,6 +39,8 @@ export interface AiVisionReceiptAnalysis {
   transferAmountIdr: number | null;
   transactionDate: string | null;
   recipientName: string | null;
+  senderName?: string | null;
+  bankOrProvider?: string | null;
   transactionStatus: 'SUCCESS' | 'PENDING' | 'FAILED' | 'UNKNOWN';
   confidence: 'HIGH' | 'MEDIUM' | 'LOW';
   reason: string;
@@ -97,7 +100,6 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
       offset++;
       continue;
     }
-    // Skip padding 0xFF bytes
     while (offset < buffer.length && buffer[offset] === 0xff) {
       offset++;
     }
@@ -106,9 +108,8 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
     const marker = buffer[offset];
     offset++;
 
-    // Standalone markers (SOI, EOI, RST0-RST7, TEM)
     if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd9)) {
-      if (marker === 0xd9) break; // EOI
+      if (marker === 0xd9) break;
       continue;
     }
 
@@ -118,7 +119,6 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
       break;
     }
 
-    // SOF0..SOF3, SOF5..SOF7, SOF9..SOF11, SOF13..SOF15
     const isSof =
       (marker >= 0xc0 && marker <= 0xc3) ||
       (marker >= 0xc5 && marker <= 0xc7) ||
@@ -131,7 +131,6 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
       break;
     }
 
-    // SOS (Start of Scan) means compressed image data starts
     if (marker === 0xda) {
       break;
     }
@@ -140,7 +139,7 @@ function inspectJpegBuffer(buffer: Buffer): { valid: boolean; width?: number; he
   }
 
   if (!width || !height) {
-    return { valid: false, error: 'File JPEG tidak memiliki metadata dimensi gambar yang valid.' };
+    return { valid: false, error: 'File JPEG rusak atau tidak memiliki dimensi gambar yang valid.' };
   }
 
   return { valid: true, width, height };
@@ -192,7 +191,6 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     };
   }
 
-  // Verify actual binary magic bytes (anti extension/MIME spoofing)
   const isPngMagic =
     buffer.length >= 8 &&
     buffer[0] === 0x89 &&
@@ -231,26 +229,26 @@ export function parseAndValidateImageDataUrl(imageDataUrl: string): ParsedImageR
     };
   }
 
-  if (inspection.width < 100 || inspection.height < 100) {
+  // Tolerate low-res screenshots and cropped camera photos while rejecting tiny 1x1 pixels
+  if (inspection.width < 40 || inspection.height < 40) {
     return {
       valid: false,
-      error: 'Resolusi gambar terlalu kecil (minimal 100x100 piksel). Unggah screenshot bukti transfer yang jelas.',
+      error: 'Resolusi gambar terlalu kecil (minimal 40x40 piksel). Unggah gambar bukti transfer yang terlihat.',
     };
   }
 
-  if (inspection.width > 10000 || inspection.height > 10000) {
+  if (inspection.width > 12000 || inspection.height > 12000) {
     return {
       valid: false,
       error: 'Resolusi gambar terlalu besar untuk diproses.',
     };
   }
 
-  // Basic blank/empty image heuristic: extremely tiny compressed payload for large pixel area
   const pixelCount = inspection.width * inspection.height;
-  if (buffer.length < 1500 && pixelCount >= 10000) {
+  if (buffer.length < 500 && pixelCount >= 10000) {
     return {
       valid: false,
-      error: 'Gambar terdeteksi kosong atau tidak mengandung detail struk pembayaran.',
+      error: 'Gambar terdeteksi kosong atau rusak.',
     };
   }
 
@@ -272,48 +270,57 @@ export type AiAnalyzerFn = (
   buffer: Buffer,
   mimeType: AllowedProofMime,
   expectedAmountIdr: number
-) => Promise<AiVisionReceiptAnalysis | null>;
+) => Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }>;
 
 /**
- * Call Gemini Vision API to inspect whether the uploaded image is a valid payment receipt.
- * Returns null if GEMINI_API_KEY is not configured or API call fails (caller falls back to manual review).
+ * Call Gemini Vision API with timeout protection to inspect payment receipts flexibly.
+ * Tolerates mobile banking, internet banking, e-wallet, QRIS, screenshots, and camera photos.
  */
 export async function analyzeReceiptWithGeminiVision(
   buffer: Buffer,
   mimeType: AllowedProofMime,
-  expectedAmountIdr: number
-): Promise<AiVisionReceiptAnalysis | null> {
+  expectedAmountIdr: number,
+  timeoutMs: number = AI_VISION_TIMEOUT_MS
+): Promise<{ analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    return null;
+    return { analysis: null, error: 'GEMINI_API_KEY belum dikonfigurasi' };
   }
 
   try {
     const ai = new GoogleGenAI({ apiKey });
     const prompt = [
-      'Anda adalah auditor keamanan pembayaran untuk toko digital Indonesia (BuyBits).',
-      'Analisis gambar ini dengan sangat teliti dan tentukan apakah gambar benar-benar merupakan bukti transfer / struk pembayaran digital (QRIS, GoPay, DANA, OVO, ShopeePay, BCA, Mandiri, BRI, BNI, SeaBank, Jago, dll).',
-      `Total tagihan pesanan yang diharapkan adalah ${formatIdrPlain(expectedAmountIdr)} (angka bulat: ${Math.round(expectedAmountIdr)}).`,
+      'Anda adalah asisten auditor pembayaran untuk toko digital Indonesia (BuyBits).',
+      'Periksa gambar ini untuk menentukan apakah ini bukti transfer / struk pembayaran dari:',
+      '- Mobile banking (BCA, Mandiri, BRI, BNI, BSI, SeaBank, Jago, CIMB, Permata, dll)',
+      '- Internet banking',
+      '- E-wallet (GoPay, DANA, OVO, ShopeePay, LinkAja)',
+      '- QRIS',
+      '- Screenshot transaksi atau foto layar/struk dari kamera HP',
       '',
-      'Klasifikasikan imageCategory:',
-      '- PAYMENT_RECEIPT: Struk/screenshot transaksi pembayaran atau transfer bank/e-wallet/QRIS.',
-      '- ANIME: Gambar karakter anime, ilustrasi, manga, atau fanart.',
-      '- MEME: Meme, stiker, teks lelucon, atau gambar hiburan.',
-      '- GAME_SCREENSHOT: Screenshot permainan video/game.',
-      '- SELFIE_OR_PERSONAL: Foto wajah, selfie, foto pemandangan, atau foto pribadi.',
-      '- BLANK_OR_SOLID: Gambar kosong, satu warna polos, atau blur total tidak terbaca.',
-      '- OTHER_IRRELEVANT: Gambar acak lainnya yang bukan bukti transfer.',
+      `Total tagihan pesanan: ${formatIdrPlain(expectedAmountIdr)} (${Math.round(expectedAmountIdr)}).`,
       '',
-      'Jika PAYMENT_RECEIPT, ekstrak:',
-      '- transferAmountIdr: nominal total pembayaran/transfer dalam angka integer Rupiah (contoh: 110987), atau null jika tidak terbaca.',
-      '- transactionDate: tanggal/waktu transaksi seperti tertulis di struk, atau null jika tidak terbaca.',
-      '- recipientName: nama penerima / merchant (misal "Toko Kelontong", "BuyBits", atau nama tujuan), atau null jika tidak terbaca.',
-      '- transactionStatus: SUCCESS (Berhasil/Sukses/Lunas/Pembayaran Berhasil), PENDING (Diproses/Menunggu), FAILED (Gagal/Dibatalkan), atau UNKNOWN.',
-      '- confidence: HIGH (jelas & yakin), MEDIUM (agak buram/terpotong), LOW (sangat tidak jelas).',
-      '- reason: penjelasan singkat dalam Bahasa Indonesia.',
+      'PENTING (Toleransi Bukti Asli):',
+      '- Berikan toleransi terhadap perbedaan layout bank, font, warna, resolusi rendah, foto kamera agak miring/sedikit buram, atau sebagian teks tidak terbaca.',
+      '- Jika gambar tampak seperti struk/layar transaksi pembayaran meski sebagian teks buram atau terpotong, tetap klasifikasikan sebagai PAYMENT_RECEIPT dan isPaymentReceipt=true.',
+      '- Hanya klasifikasikan non-PAYMENT_RECEIPT jika gambar JELAS bukan bukti transaksi (anime, meme, screenshot game, selfie/foto pribadi/pemandangan, gambar kosong polos, atau gambar random lain).',
+      '',
+      'Ekstrak informasi yang terbaca (isi null jika tidak terbaca jelas, jangan mengarang):',
+      '- transferAmountIdr: angka integer Rupiah (contoh: 110987), atau null jika ragu/tidak terbaca.',
+      '- transactionDate: tanggal/waktu transaksi.',
+      '- recipientName: nama penerima/merchant jika tersedia.',
+      '- senderName: nama pengirim jika tersedia.',
+      '- bankOrProvider: nama bank/e-wallet/QRIS (contoh: BCA, DANA, GoPay, QRIS).',
+      '- transactionStatus: SUCCESS (berhasil/sukses/lunas), PENDING, FAILED (gagal/dibatalkan), atau UNKNOWN.',
+      '- confidence: HIGH (sangat yakin & jelas), MEDIUM (bukti transfer tetapi agak buram/sebagian teks hilang), LOW (sangat buram/kurang yakin).',
+      '- reason: ringkasan singkat dalam Bahasa Indonesia.',
     ].join('\n');
 
-    const response = await ai.models.generateContent({
+    const timeoutPromise = new Promise<{ timedOut: true }>((resolve) => {
+      setTimeout(() => resolve({ timedOut: true }), timeoutMs);
+    });
+
+    const apiPromise = ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: [
         {
@@ -351,6 +358,8 @@ export async function analyzeReceiptWithGeminiVision(
             transferAmountIdr: { type: Type.NUMBER, nullable: true },
             transactionDate: { type: Type.STRING, nullable: true },
             recipientName: { type: Type.STRING, nullable: true },
+            senderName: { type: Type.STRING, nullable: true },
+            bankOrProvider: { type: Type.STRING, nullable: true },
             transactionStatus: {
               type: Type.STRING,
               enum: ['SUCCESS', 'PENDING', 'FAILED', 'UNKNOWN'],
@@ -372,13 +381,22 @@ export async function analyzeReceiptWithGeminiVision(
       },
     });
 
-    const rawText = response.text;
-    if (!rawText) return null;
+    const raced = await Promise.race([apiPromise, timeoutPromise]);
+    if ('timedOut' in raced) {
+      console.warn('[ProofValidator] Gemini Vision timeout, routing to REVIEW');
+      return { analysis: null, timedOut: true, error: 'OCR/AI timeout' };
+    }
+
+    const rawText = raced.text;
+    if (!rawText) {
+      return { analysis: null, error: 'Empty AI response' };
+    }
+
     const parsed = JSON.parse(rawText) as AiVisionReceiptAnalysis;
-    return parsed;
-  } catch (err) {
-    console.warn('[ProofValidator] Gemini Vision error, falling back to manual review:', err);
-    return null;
+    return { analysis: parsed };
+  } catch (err: any) {
+    console.warn('[ProofValidator] Gemini Vision error, routing to REVIEW:', err?.message || err);
+    return { analysis: null, error: err?.message || 'AI Vision error' };
   }
 }
 
@@ -388,87 +406,151 @@ const IRRELEVANT_CATEGORY_MESSAGES: Record<string, string> = {
   GAME_SCREENSHOT: 'Gambar ditolak: terdeteksi screenshot game, bukan bukti transfer pembayaran.',
   SELFIE_OR_PERSONAL: 'Gambar ditolak: terdeteksi foto pribadi/orang/objek, bukan bukti transfer pembayaran.',
   BLANK_OR_SOLID: 'Gambar ditolak: gambar kosong atau tidak terbaca.',
-  OTHER_IRRELEVANT: 'Gambar ditolak: gambar tidak terdeteksi sebagai bukti transfer pembayaran yang sah.',
+  OTHER_IRRELEVANT: 'Gambar ditolak: gambar tidak terdeteksi sebagai bukti transfer pembayaran.',
 };
 
 /**
- * Evaluate AI Vision analysis against order expectations.
- * Never approves an order as PAID; at most marks it AI_VERIFIED_PENDING_ADMIN or MANUAL_REVIEW.
+ * Evaluate AI Vision analysis with relaxed tolerance for genuine receipts.
+ * Uses 4 statuses: VALID, REVIEW, REJECTED, ERROR.
+ * Never marks an order as PAID.
  */
 export function evaluateReceiptAnalysis(
-  analysis: AiVisionReceiptAnalysis | null,
+  analysisResult: { analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string },
   expectedAmountIdr: number
 ): { accepted: boolean; error?: string; validation: PaymentProofValidation } {
   const checkedAt = new Date().toISOString();
+  const { analysis, timedOut } = analysisResult;
 
-  // If AI Vision is unavailable or errored -> route safely to manual admin review
+  // 1. If AI is unavailable or timed out -> route safely to REVIEW (never REJECTED)
   if (!analysis) {
     return {
       accepted: true,
       validation: {
-        status: 'MANUAL_REVIEW',
+        status: 'REVIEW',
         engine: 'HEURISTIC_FALLBACK',
         confidence: 'LOW',
         category: 'UNVERIFIED_IMAGE',
         extractedAmount: null,
         extractedDate: null,
         extractedRecipient: null,
+        extractedSender: null,
+        extractedBank: null,
         extractedStatus: 'UNKNOWN',
         amountMatchesOrder: false,
-        reason: 'Pemeriksaan AI tidak tersedia; bukti transfer diteruskan untuk pemeriksaan manual admin.',
+        reason: timedOut
+          ? 'Pemeriksaan OCR/AI mengalami timeout; bukti transfer diteruskan ke pemeriksaan manual admin.'
+          : 'Pemeriksaan AI belum aktif atau mengalami kendala; bukti transfer diteruskan ke pemeriksaan manual admin.',
         checkedAt,
       },
     };
   }
 
-  // Reject irrelevant images (anime, meme, game screenshot, personal photo, blank, random)
-  if (!analysis.isPaymentReceipt || analysis.imageCategory !== 'PAYMENT_RECEIPT') {
-    const reason =
-      IRRELEVANT_CATEGORY_MESSAGES[analysis.imageCategory] ||
-      analysis.reason ||
-      'Gambar ditolak: bukan bukti transfer pembayaran yang sah.';
-    return {
-      accepted: false,
-      error: reason,
-      validation: {
-        status: 'REJECTED',
-        engine: 'GEMINI_VISION',
-        confidence: analysis.confidence,
-        category: analysis.imageCategory,
-        extractedAmount: analysis.transferAmountIdr ?? null,
-        extractedDate: analysis.transactionDate ?? null,
-        extractedRecipient: analysis.recipientName ?? null,
-        extractedStatus: analysis.transactionStatus,
-        amountMatchesOrder: false,
-        reason,
-        checkedAt,
-      },
-    };
+  // 2. Reject clearly irrelevant images (anime, meme, game, personal photo, blank)
+  const isStrictIrrelevant = [
+    'ANIME',
+    'MEME',
+    'GAME_SCREENSHOT',
+    'SELFIE_OR_PERSONAL',
+    'BLANK_OR_SOLID',
+  ].includes(analysis.imageCategory);
+
+  if (!analysis.isPaymentReceipt && analysis.imageCategory !== 'PAYMENT_RECEIPT') {
+    // If LOW confidence on OTHER_IRRELEVANT (e.g. blurry camera photo), send to REVIEW instead of false-rejecting
+    if (analysis.imageCategory === 'OTHER_IRRELEVANT' && analysis.confidence === 'LOW') {
+      return {
+        accepted: true,
+        validation: {
+          status: 'REVIEW',
+          engine: 'GEMINI_VISION',
+          confidence: analysis.confidence,
+          category: analysis.imageCategory,
+          extractedAmount: analysis.transferAmountIdr ?? null,
+          extractedDate: analysis.transactionDate ?? null,
+          extractedRecipient: analysis.recipientName ?? null,
+          extractedSender: analysis.senderName ?? null,
+          extractedBank: analysis.bankOrProvider ?? null,
+          extractedStatus: analysis.transactionStatus,
+          amountMatchesOrder: false,
+          reason:
+            'Gambar kurang jelas untuk dipastikan otomatis; diteruskan ke pemeriksaan manual admin.',
+          checkedAt,
+        },
+      };
+    }
+
+    if (isStrictIrrelevant || analysis.confidence !== 'LOW') {
+      const reason =
+        IRRELEVANT_CATEGORY_MESSAGES[analysis.imageCategory] ||
+        analysis.reason ||
+        'Gambar ditolak: bukan bukti transfer pembayaran.';
+      return {
+        accepted: false,
+        error: reason,
+        validation: {
+          status: 'REJECTED',
+          engine: 'GEMINI_VISION',
+          confidence: analysis.confidence,
+          category: analysis.imageCategory,
+          extractedAmount: analysis.transferAmountIdr ?? null,
+          extractedDate: analysis.transactionDate ?? null,
+          extractedRecipient: analysis.recipientName ?? null,
+          extractedSender: analysis.senderName ?? null,
+          extractedBank: analysis.bankOrProvider ?? null,
+          extractedStatus: analysis.transactionStatus,
+          amountMatchesOrder: false,
+          reason,
+          checkedAt,
+        },
+      };
+    }
   }
 
-  // Reject failed transactions
+  // 3. Failed transaction status: reject only when AI is confident it's FAILED
   if (analysis.transactionStatus === 'FAILED') {
-    const reason = 'Bukti transfer ditolak: status transaksi pada struk menunjukkan GAGAL atau DIBATALKAN.';
+    if (analysis.confidence === 'HIGH') {
+      const reason = 'Bukti transfer ditolak: status transaksi pada struk menunjukkan GAGAL / DIBATALKAN.';
+      return {
+        accepted: false,
+        error: reason,
+        validation: {
+          status: 'REJECTED',
+          engine: 'GEMINI_VISION',
+          confidence: analysis.confidence,
+          category: analysis.imageCategory,
+          extractedAmount: analysis.transferAmountIdr ?? null,
+          extractedDate: analysis.transactionDate ?? null,
+          extractedRecipient: analysis.recipientName ?? null,
+          extractedSender: analysis.senderName ?? null,
+          extractedBank: analysis.bankOrProvider ?? null,
+          extractedStatus: analysis.transactionStatus,
+          amountMatchesOrder: false,
+          reason,
+          checkedAt,
+        },
+      };
+    }
+
     return {
-      accepted: false,
-      error: reason,
+      accepted: true,
       validation: {
-        status: 'REJECTED',
+        status: 'REVIEW',
         engine: 'GEMINI_VISION',
         confidence: analysis.confidence,
         category: analysis.imageCategory,
         extractedAmount: analysis.transferAmountIdr ?? null,
         extractedDate: analysis.transactionDate ?? null,
         extractedRecipient: analysis.recipientName ?? null,
+        extractedSender: analysis.senderName ?? null,
+        extractedBank: analysis.bankOrProvider ?? null,
         extractedStatus: analysis.transactionStatus,
         amountMatchesOrder: false,
-        reason,
+        reason: 'Status transaksi perlu dipastikan manual oleh admin.',
         checkedAt,
       },
     };
   }
 
-  // Check nominal match if AI extracted an amount
+  // 4. Nominal comparison (relaxed: only reject if HIGH confidence mismatch)
   const hasNumericAmount =
     typeof analysis.transferAmountIdr === 'number' &&
     Number.isFinite(analysis.transferAmountIdr) &&
@@ -479,98 +561,93 @@ export function evaluateReceiptAnalysis(
   const amountMatchesOrder = extractedRounded !== null && extractedRounded === expectedRounded;
 
   if (extractedRounded !== null && !amountMatchesOrder) {
-    const reason = `Nominal pada bukti transfer (${formatIdrPlain(extractedRounded)}) tidak cocok dengan total tagihan pesanan (${formatIdrPlain(expectedRounded)}).`;
-    return {
-      accepted: false,
-      error: reason,
-      validation: {
-        status: 'REJECTED',
-        engine: 'GEMINI_VISION',
-        confidence: analysis.confidence,
-        category: analysis.imageCategory,
-        extractedAmount: extractedRounded,
-        extractedDate: analysis.transactionDate ?? null,
-        extractedRecipient: analysis.recipientName ?? null,
-        extractedStatus: analysis.transactionStatus,
-        amountMatchesOrder: false,
-        reason,
-        checkedAt,
-      },
-    };
-  }
+    if (analysis.confidence === 'HIGH') {
+      const reason = `Nominal pada bukti transfer (${formatIdrPlain(extractedRounded)}) tidak sesuai dengan total tagihan pesanan (${formatIdrPlain(expectedRounded)}).`;
+      return {
+        accepted: false,
+        error: reason,
+        validation: {
+          status: 'REJECTED',
+          engine: 'GEMINI_VISION',
+          confidence: analysis.confidence,
+          category: analysis.imageCategory,
+          extractedAmount: extractedRounded,
+          extractedDate: analysis.transactionDate ?? null,
+          extractedRecipient: analysis.recipientName ?? null,
+          extractedSender: analysis.senderName ?? null,
+          extractedBank: analysis.bankOrProvider ?? null,
+          extractedStatus: analysis.transactionStatus,
+          amountMatchesOrder: false,
+          reason,
+          checkedAt,
+        },
+      };
+    }
 
-  const hasDate = Boolean(analysis.transactionDate && analysis.transactionDate.trim());
-  const hasRecipient = Boolean(analysis.recipientName && analysis.recipientName.trim());
-  const isSuccessStatus = analysis.transactionStatus === 'SUCCESS';
-  const fieldCount = [hasNumericAmount, hasDate, hasRecipient, isSuccessStatus].filter(Boolean).length;
-
-  // Very blurry / low confidence with almost no transaction info -> reject and ask for clearer screenshot
-  if (analysis.confidence === 'LOW' && fieldCount < 2) {
-    const reason =
-      'Bukti transfer terlalu buram atau informasi transaksi (nominal, tanggal, penerima, status berhasil) tidak terbaca. Unggah screenshot struk yang lebih jelas.';
-    return {
-      accepted: false,
-      error: reason,
-      validation: {
-        status: 'REJECTED',
-        engine: 'GEMINI_VISION',
-        confidence: analysis.confidence,
-        category: analysis.imageCategory,
-        extractedAmount: extractedRounded,
-        extractedDate: analysis.transactionDate ?? null,
-        extractedRecipient: analysis.recipientName ?? null,
-        extractedStatus: analysis.transactionStatus,
-        amountMatchesOrder,
-        reason,
-        checkedAt,
-      },
-    };
-  }
-
-  // If AI is uncertain or some fields are missing -> route to manual admin review
-  if (
-    analysis.confidence !== 'HIGH' ||
-    !amountMatchesOrder ||
-    !hasDate ||
-    !hasRecipient ||
-    !isSuccessStatus
-  ) {
+    // Uncertain nominal read -> route to manual review
     return {
       accepted: true,
       validation: {
-        status: 'MANUAL_REVIEW',
+        status: 'REVIEW',
         engine: 'GEMINI_VISION',
         confidence: analysis.confidence,
         category: analysis.imageCategory,
         extractedAmount: extractedRounded,
         extractedDate: analysis.transactionDate ?? null,
         extractedRecipient: analysis.recipientName ?? null,
+        extractedSender: analysis.senderName ?? null,
+        extractedBank: analysis.bankOrProvider ?? null,
+        extractedStatus: analysis.transactionStatus,
+        amountMatchesOrder: false,
+        reason: `OCR membaca nominal ${formatIdrPlain(extractedRounded)} dengan keyakinan ${analysis.confidence}; perlu pemeriksaan manual admin.`,
+        checkedAt,
+      },
+    };
+  }
+
+  // 5. If nominal not readable or partial info or MEDIUM/LOW confidence -> REVIEW (never reject genuine blurry receipt)
+  const isSuccessStatus = analysis.transactionStatus === 'SUCCESS';
+  if (analysis.confidence !== 'HIGH' || !amountMatchesOrder || !isSuccessStatus) {
+    return {
+      accepted: true,
+      validation: {
+        status: 'REVIEW',
+        engine: 'GEMINI_VISION',
+        confidence: analysis.confidence,
+        category: analysis.imageCategory,
+        extractedAmount: extractedRounded,
+        extractedDate: analysis.transactionDate ?? null,
+        extractedRecipient: analysis.recipientName ?? null,
+        extractedSender: analysis.senderName ?? null,
+        extractedBank: analysis.bankOrProvider ?? null,
         extractedStatus: analysis.transactionStatus,
         amountMatchesOrder,
         reason:
           analysis.reason ||
-          'Sebagian detail bukti transfer memerlukan pemeriksaan manual oleh admin sebelum pesanan diproses.',
+          'Bukti transfer diterima, namun sebagian informasi memerlukan pemeriksaan manual admin.',
         checkedAt,
       },
     };
   }
 
-  // High confidence & all fields match -> still requires admin/payment verification (NEVER auto-PAID)
+  // 6. High confidence, amount matches, transaction SUCCESS -> VALID (still pending admin approval!)
   return {
     accepted: true,
     validation: {
-      status: 'AI_VERIFIED_PENDING_ADMIN',
+      status: 'VALID',
       engine: 'GEMINI_VISION',
       confidence: analysis.confidence,
       category: analysis.imageCategory,
       extractedAmount: extractedRounded,
       extractedDate: analysis.transactionDate ?? null,
       extractedRecipient: analysis.recipientName ?? null,
+      extractedSender: analysis.senderName ?? null,
+      extractedBank: analysis.bankOrProvider ?? null,
       extractedStatus: analysis.transactionStatus,
       amountMatchesOrder: true,
       reason:
         analysis.reason ||
-        'Bukti transfer terbaca valid dan nominal sesuai tagihan. Menunggu verifikasi akhir admin.',
+        'Lolos pemeriksaan awal: bukti transfer terbaca jelas dan nominal sesuai tagihan. Menunggu verifikasi admin.',
       checkedAt,
     },
   };
@@ -596,29 +673,51 @@ export async function validateAndStorePaymentProof(params: {
     persistFile = true,
   } = params;
 
-  // 1. Validate format, MIME, size <= 5MB, magic bytes, dimensions
   const parsed = parseAndValidateImageDataUrl(imageDataUrl);
   if (!parsed.valid || !parsed.buffer || !parsed.mimeType || !parsed.fileHash || !parsed.extension) {
     return {
       accepted: false,
       httpStatus: 400,
       error: parsed.error || 'File bukti transfer tidak valid.',
+      validation: {
+        status: 'REJECTED',
+        engine: 'HEURISTIC_FALLBACK',
+        confidence: 'HIGH',
+        category: 'INVALID_FILE',
+        amountMatchesOrder: false,
+        reason: parsed.error || 'File bukti transfer tidak valid.',
+        checkedAt: new Date().toISOString(),
+      },
     };
   }
 
-  // 2. Prevent reuse of identical proof image across different orders
   const duplicateOrder = findDuplicateOrderByHash(parsed.fileHash, orderId);
   if (duplicateOrder) {
+    const dupMsg = `Bukti transfer ini sudah pernah digunakan pada pesanan #${duplicateOrder.orderNumber}. Gunakan bukti transfer baru yang sesuai.`;
     return {
       accepted: false,
       httpStatus: 409,
-      error: `Bukti transfer ini sudah pernah digunakan pada pesanan #${duplicateOrder.orderNumber}. Gunakan bukti transfer baru yang sesuai.`,
+      error: dupMsg,
+      validation: {
+        status: 'REJECTED',
+        engine: 'HEURISTIC_FALLBACK',
+        confidence: 'HIGH',
+        category: 'DUPLICATE_PROOF',
+        amountMatchesOrder: false,
+        reason: dupMsg,
+        checkedAt: new Date().toISOString(),
+      },
     };
   }
 
-  // 3. AI Vision / OCR inspection
-  const aiAnalysis = await aiAnalyzer(parsed.buffer, parsed.mimeType, expectedAmountIdr);
-  const evaluation = evaluateReceiptAnalysis(aiAnalysis, expectedAmountIdr);
+  let aiResult: { analysis: AiVisionReceiptAnalysis | null; timedOut?: boolean; error?: string };
+  try {
+    aiResult = await aiAnalyzer(parsed.buffer, parsed.mimeType, expectedAmountIdr);
+  } catch (err: any) {
+    aiResult = { analysis: null, error: err?.message || 'AI analyzer exception' };
+  }
+
+  const evaluation = evaluateReceiptAnalysis(aiResult, expectedAmountIdr);
 
   if (!evaluation.accepted) {
     return {
@@ -632,7 +731,6 @@ export async function validateAndStorePaymentProof(params: {
     };
   }
 
-  // 4. Persist validated image to backend storage directory
   let storedFilePath: string | undefined;
   if (persistFile) {
     try {

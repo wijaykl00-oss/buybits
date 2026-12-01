@@ -32,6 +32,7 @@ import { OrderSuccessModal } from './components/OrderSuccessModal';
 import { OrderLookupModal } from './components/OrderLookupModal';
 import { UploadProofModal } from './components/UploadProofModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { AuthModal } from './components/AuthModal';
 import { TopBar } from './components/TopBar';
 import { TrustSection } from './components/TrustSection';
@@ -288,6 +289,14 @@ export default function App() {
 
   // Top trending products for home showcase (Exactly 6 products matching user photo)
   const topTrendingProducts = CUSTOMER_FAVORITE_PRODUCTS;
+
+  const isAdminRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/admin';
+
+  if (isAdminRoute) {
+    return <AdminDashboardPage />;
+  }
 
   return (
     <>

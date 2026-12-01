@@ -5,6 +5,13 @@ import { db, dbMutex } from './db.js';
 import { generateDynamicQRIS } from './qris.js';
 import { validateStockForCheckout, fulfillOrderAtomically } from './inventory.js';
 import { validateAndStorePaymentProof } from './proofValidator.js';
+import {
+  requireAdminAuth,
+  verifyPasswordScrypt,
+  createAdminSessionToken,
+  ADMIN_COOKIE_NAME,
+  AuthenticatedAdminRequest,
+} from './adminAuth.js';
 import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
 import { Order, CartItem, OrderStatus, InventoryItem } from '../src/types.js';
 import { initExchangeRateSystem, getExchangeRate, getExchangeRateDetails } from './exchangeRate.js';
@@ -325,14 +332,33 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
 
     const order = db.getOrderById(id);
     if (!order) {
-      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+      return res.status(404).json({
+        success: false,
+        uploadStatus: 'FAILED',
+        validationStatus: 'ERROR',
+        error: 'Pesanan tidak ditemukan.',
+      });
+    }
+
+    if (order.status === 'PAID' || order.status === 'FULFILLED') {
+      return res.status(409).json({
+        success: false,
+        uploadStatus: 'FAILED',
+        validationStatus: 'ERROR',
+        error: 'Pesanan ini sudah lunas dan terverifikasi.',
+      });
     }
 
     if (!paymentProof || !paymentProof.imageUrl) {
-      return res.status(400).json({ success: false, error: 'Bukti pembayaran (gambar) wajib diunggah.' });
+      return res.status(400).json({
+        success: false,
+        uploadStatus: 'FAILED',
+        validationStatus: 'REJECTED',
+        error: 'Bukti pembayaran (gambar) wajib diunggah.',
+      });
     }
 
-    // Run full backend validation (MIME, <= 5MB, magic bytes, anti-reuse hash, AI Vision receipt check)
+    // Run full backend validation (MIME, <= 5MB, magic bytes, anti-reuse hash, flexible AI Vision check)
     const outcome = await validateAndStorePaymentProof({
       orderId: order.id,
       expectedAmountIdr: order.finalTotalIdr,
@@ -343,6 +369,8 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
     if (!outcome.accepted) {
       return res.status(outcome.httpStatus).json({
         success: false,
+        uploadStatus: 'REJECTED',
+        validationStatus: outcome.validation?.status || 'REJECTED',
         error: outcome.error || 'Bukti pembayaran ditolak.',
         validation: outcome.validation,
       });
@@ -350,8 +378,14 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
 
     order.paymentProof = {
       imageUrl: paymentProof.imageUrl,
-      senderName: paymentProof.senderName || order.customerName,
-      senderBank: paymentProof.senderBank || 'QRIS / E-Wallet / Bank',
+      senderName:
+        paymentProof.senderName ||
+        outcome.validation?.extractedSender ||
+        order.customerName,
+      senderBank:
+        outcome.validation?.extractedBank ||
+        paymentProof.senderBank ||
+        'QRIS / E-Wallet / Bank',
       senderAccount: paymentProof.senderAccount || '',
       transferAmount:
         outcome.validation?.extractedAmount ?? paymentProof.transferAmount ?? order.finalTotalIdr,
@@ -364,24 +398,35 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
       validation: outcome.validation,
     };
 
+    // If order was previously REJECTED, allow re-upload and move back to PENDING for admin review
+    order.status = 'PENDING';
+    order.rejectionReason = undefined;
+
     // IMPORTANT: Never auto-upgrade order status to PAID or FULFILLED on proof upload.
     // Status remains PENDING until verified by admin or official payment webhook.
     db.saveOrder(order);
 
     const statusMessage =
-      outcome.validation?.status === 'AI_VERIFIED_PENDING_ADMIN'
-        ? 'Bukti pembayaran lolos pemeriksaan awal dan menunggu konfirmasi admin.'
-        : 'Bukti pembayaran diterima dan diteruskan ke pemeriksaan manual admin.';
+      outcome.validation?.status === 'VALID'
+        ? 'Bukti pembayaran lolos pemeriksaan awal dan menunggu verifikasi admin.'
+        : 'Bukti pembayaran diterima dan masuk antrean pemeriksaan manual admin.';
 
     return res.json({
       success: true,
+      uploadStatus: 'UPLOADED',
+      validationStatus: outcome.validation?.status || 'REVIEW',
       message: statusMessage,
       order,
       validation: outcome.validation,
     });
   } catch (err: any) {
     console.error('[Payment Proof Upload Error]', err);
-    return res.status(500).json({ success: false, error: err.message || 'Gagal memvalidasi bukti pembayaran.' });
+    return res.status(500).json({
+      success: false,
+      uploadStatus: 'ERROR',
+      validationStatus: 'ERROR',
+      error: err?.message || 'Terjadi masalah teknis pada server saat memvalidasi bukti pembayaran.',
+    });
   } finally {
     release();
   }
@@ -469,17 +514,256 @@ app.post('/api/webhooks/payment', async (req, res) => {
 });
 
 // ==========================================
-// 5. ADMIN APIS
+// 5. ADMIN AUTH & PROTECTED ADMIN APIS
 // ==========================================
 
-// GET /api/admin/orders
-app.get('/api/admin/orders', (req, res) => {
-  const orders = db.getOrders();
-  res.json({ success: true, orders });
+// POST /api/admin/login
+app.post('/api/admin/login', apiRateLimiter(20), (req, res) => {
+  const { username, password } = req.body || {};
+  if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({
+      success: false,
+      error: 'Username dan password admin wajib diisi.',
+    });
+  }
+
+  const adminRecord = db.getAdminByUsername(username);
+  if (!adminRecord || adminRecord.role !== 'ADMIN' || !verifyPasswordScrypt(password, adminRecord.passwordHash)) {
+    return res.status(401).json({
+      success: false,
+      error: 'Username atau password admin tidak valid.',
+    });
+  }
+
+  const token = createAdminSessionToken({
+    id: adminRecord.id,
+    username: adminRecord.username,
+    role: 'ADMIN',
+  });
+
+  db.addAuditLog({
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orderId: '-',
+    orderNumber: '-',
+    action: 'LOGIN',
+    adminId: adminRecord.id,
+    adminUsername: adminRecord.username,
+    timestamp: new Date().toISOString(),
+  });
+
+  res.cookie(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 12 * 60 * 60 * 1000,
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  return res.json({
+    success: true,
+    token,
+    admin: {
+      id: adminRecord.id,
+      username: adminRecord.username,
+      role: adminRecord.role,
+    },
+  });
 });
 
-// GET /api/admin/inventory
-app.get('/api/admin/inventory', (req, res) => {
+// POST /api/admin/logout
+app.post('/api/admin/logout', (_req, res) => {
+  res.clearCookie(ADMIN_COOKIE_NAME, { path: '/' });
+  return res.json({ success: true });
+});
+
+// GET /api/admin/me
+app.get('/api/admin/me', requireAdminAuth, (req: AuthenticatedAdminRequest, res) => {
+  return res.json({
+    success: true,
+    admin: {
+      id: req.admin!.sub,
+      username: req.admin!.username,
+      role: req.admin!.role,
+    },
+  });
+});
+
+// GET /api/admin/orders (Protected)
+app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
+  const allOrders = db.getOrders();
+  const ordersWithProof = allOrders.filter((o) => Boolean(o.paymentProof));
+
+  const waitingVerification = ordersWithProof.filter((o) => o.status === 'PENDING').length;
+  const approvedPayments = allOrders.filter(
+    (o) => o.status === 'PAID' || o.status === 'FULFILLED'
+  ).length;
+  const rejectedPayments = allOrders.filter((o) => o.status === 'REJECTED').length;
+
+  return res.json({
+    success: true,
+    orders: allOrders,
+    stats: {
+      waitingVerification,
+      approvedPayments,
+      rejectedPayments,
+    },
+    auditLogs: db.getAuditLogs().slice(0, 50),
+  });
+});
+
+// POST /api/admin/orders/:id/approve (Protected + Concurrency Safe)
+app.post('/api/admin/orders/:id/approve', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const order = db.getOrderById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+    }
+
+    if (!order.paymentProof) {
+      return res.status(400).json({
+        success: false,
+        error: 'Pesanan ini belum memiliki bukti transfer untuk diverifikasi.',
+      });
+    }
+
+    // Prevent race condition / double processing by two admins
+    if (order.status === 'PAID' || order.status === 'FULFILLED') {
+      return res.status(409).json({
+        success: false,
+        error: `Pesanan #${order.orderNumber} sudah diverifikasi lunas sebelumnya${order.verifiedByAdminName ? ` oleh ${order.verifiedByAdminName}` : ''}.`,
+      });
+    }
+
+    if (order.status === 'REJECTED') {
+      return res.status(409).json({
+        success: false,
+        error: `Pesanan #${order.orderNumber} berstatus REJECTED. Pelanggan harus mengunggah bukti baru terlebih dahulu.`,
+      });
+    }
+
+    const now = new Date().toISOString();
+    order.status = 'PAID';
+    order.paidAt = now;
+    order.verifiedByAdminId = req.admin!.sub;
+    order.verifiedByAdminName = req.admin!.username;
+    order.verifiedAt = now;
+    order.rejectionReason = undefined;
+    order.adminHistory = [
+      ...(order.adminHistory || []),
+      {
+        action: 'APPROVE',
+        adminId: req.admin!.sub,
+        adminUsername: req.admin!.username,
+        timestamp: now,
+      },
+    ];
+
+    db.saveOrder(order);
+    db.addAuditLog({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      action: 'APPROVE',
+      adminId: req.admin!.sub,
+      adminUsername: req.admin!.username,
+      timestamp: now,
+    });
+
+    return res.json({
+      success: true,
+      message: `Pembayaran pesanan #${order.orderNumber} berhasil diterima (PAID).`,
+      order,
+    });
+  } finally {
+    release();
+  }
+});
+
+// POST /api/admin/orders/:id/reject (Protected + Concurrency Safe)
+app.post('/api/admin/orders/:id/reject', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const { reason } = req.body || {};
+
+    if (!reason || typeof reason !== 'string' || !reason.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: 'Alasan penolakan wajib diisi oleh admin.',
+      });
+    }
+
+    const order = db.getOrderById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+    }
+
+    // Prevent rejecting an already-paid order
+    if (order.status === 'PAID' || order.status === 'FULFILLED') {
+      return res.status(409).json({
+        success: false,
+        error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} dan tidak dapat ditolak.`,
+      });
+    }
+
+    if (order.status === 'REJECTED') {
+      return res.status(409).json({
+        success: false,
+        error: `Pesanan #${order.orderNumber} sudah ditolak sebelumnya.`,
+      });
+    }
+
+    const cleanReason = reason.trim();
+    const now = new Date().toISOString();
+    order.status = 'REJECTED';
+    order.rejectionReason = cleanReason;
+    order.verifiedByAdminId = req.admin!.sub;
+    order.verifiedByAdminName = req.admin!.username;
+    order.verifiedAt = now;
+    if (order.paymentProof?.validation) {
+      order.paymentProof.validation = {
+        ...order.paymentProof.validation,
+        status: 'REJECTED',
+        reason: cleanReason,
+      };
+    }
+    order.adminHistory = [
+      ...(order.adminHistory || []),
+      {
+        action: 'REJECT',
+        adminId: req.admin!.sub,
+        adminUsername: req.admin!.username,
+        reason: cleanReason,
+        timestamp: now,
+      },
+    ];
+
+    db.saveOrder(order);
+    db.addAuditLog({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      action: 'REJECT',
+      adminId: req.admin!.sub,
+      adminUsername: req.admin!.username,
+      reason: cleanReason,
+      timestamp: now,
+    });
+
+    return res.json({
+      success: true,
+      message: `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`,
+      order,
+    });
+  } finally {
+    release();
+  }
+});
+
+// GET /api/admin/inventory (Protected)
+app.get('/api/admin/inventory', requireAdminAuth, (req, res) => {
   const inventory = db.getInventory();
   const summary = ALL_PRODUCTS.map((prod) => ({
     productId: prod.id,
@@ -495,8 +779,8 @@ app.get('/api/admin/inventory', (req, res) => {
   });
 });
 
-// POST /api/admin/inventory/add - Add single or bulk items
-app.post('/api/admin/inventory/add', async (req, res) => {
+// POST /api/admin/inventory/add - Add single or bulk items (Protected)
+app.post('/api/admin/inventory/add', requireAdminAuth, async (req, res) => {
   const release = await dbMutex.acquire();
   try {
     const { productId, rawText, itemType } = req.body;
@@ -568,8 +852,8 @@ app.post('/api/admin/inventory/add', async (req, res) => {
   }
 });
 
-// POST /api/admin/simulate-webhook - Interactive simulation tool for testing
-app.post('/api/admin/simulate-webhook', async (req, res) => {
+// POST /api/admin/simulate-webhook - Interactive simulation tool for testing (Protected)
+app.post('/api/admin/simulate-webhook', requireAdminAuth, async (req, res) => {
   const { orderId, action } = req.body;
   const order = db.getOrderById(orderId);
 
@@ -603,6 +887,33 @@ app.post('/api/admin/simulate-webhook', async (req, res) => {
     success: true,
     message: 'Simulasi pembayaran berhasil! Akun langsung dialokasikan.',
     order: fulfillment.order,
+  });
+});
+
+// Global JSON error handler so API routes never return HTML error pages
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      success: false,
+      uploadStatus: 'FAILED',
+      validationStatus: 'REJECTED',
+      error: 'Ukuran file melebihi batas yang dapat diproses server (maksimal 5 MB).',
+    });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({
+      success: false,
+      uploadStatus: 'ERROR',
+      validationStatus: 'ERROR',
+      error: 'Format request JSON tidak valid.',
+    });
+  }
+  console.error('[Unhandled Server Error]', err);
+  return res.status(err?.status || 500).json({
+    success: false,
+    uploadStatus: 'ERROR',
+    validationStatus: 'ERROR',
+    error: err?.message || 'Terjadi kesalahan teknis pada server.',
   });
 });
 

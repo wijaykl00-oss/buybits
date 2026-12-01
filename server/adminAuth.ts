@@ -1,0 +1,158 @@
+import crypto from 'crypto';
+import express from 'express';
+
+export interface AdminAccountRecord {
+  id: string;
+  username: string;
+  passwordHash: string; // format: "scrypt$<saltHex>$<derivedHex>"
+  role: 'ADMIN';
+  createdAt: string;
+}
+
+export interface AdminTokenPayload {
+  sub: string; // adminId
+  username: string;
+  role: 'ADMIN';
+  iat: number;
+  exp: number;
+}
+
+export const ADMIN_COOKIE_NAME = 'buybits_admin_token';
+const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+// Secret key lives strictly in backend memory/env — NEVER exposed to frontend
+const SESSION_SECRET =
+  process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+export function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+export function verifyPasswordScrypt(password: string, storedHash: string): boolean {
+  const parts = storedHash.split('$');
+  if (parts.length !== 3 || parts[0] !== 'scrypt') {
+    return false;
+  }
+  const [, salt, expectedHex] = parts;
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  const actualBuf = crypto.scryptSync(password, salt, 64);
+  if (expectedBuf.length !== actualBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
+}
+
+export function createAdminSessionToken(admin: {
+  id: string;
+  username: string;
+  role: 'ADMIN';
+}): string {
+  const now = Date.now();
+  const payload: AdminTokenPayload = {
+    sub: admin.id,
+    username: admin.username,
+    role: admin.role,
+    iat: now,
+    exp: now + TOKEN_TTL_MS,
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(encodedPayload)
+    .digest('base64url');
+  return `${encodedPayload}.${signature}`;
+}
+
+export function verifyAdminSessionToken(token: string | undefined | null): AdminTokenPayload | null {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+
+  const [encodedPayload, providedSig] = parts;
+  if (!encodedPayload || !providedSig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(encodedPayload)
+    .digest('base64url');
+
+  const a = Buffer.from(providedSig, 'utf-8');
+  const b = Buffer.from(expectedSig, 'utf-8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return null;
+  }
+
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encodedPayload, 'base64url').toString('utf-8')
+    ) as AdminTokenPayload;
+
+    if (
+      !payload ||
+      payload.role !== 'ADMIN' ||
+      !payload.sub ||
+      !payload.username ||
+      typeof payload.exp !== 'number' ||
+      Date.now() > payload.exp
+    ) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function extractAdminTokenFromRequest(req: express.Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+
+  const cookieHeader = req.headers.cookie;
+  if (cookieHeader) {
+    const cookies = cookieHeader.split(';');
+    for (const c of cookies) {
+      const eqIdx = c.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = c.slice(0, eqIdx).trim();
+      const val = c.slice(eqIdx + 1).trim();
+      if (key === ADMIN_COOKIE_NAME) {
+        return decodeURIComponent(val);
+      }
+    }
+  }
+  return null;
+}
+
+export interface AuthenticatedAdminRequest extends express.Request {
+  admin?: AdminTokenPayload;
+}
+
+export function requireAdminAuth(
+  req: AuthenticatedAdminRequest,
+  res: express.Response,
+  next: express.NextFunction
+) {
+  const token = extractAdminTokenFromRequest(req);
+  const payload = verifyAdminSessionToken(token);
+
+  if (!payload) {
+    return res.status(401).json({
+      success: false,
+      error: 'Sesi admin tidak valid atau telah berakhir. Silakan login kembali.',
+    });
+  }
+
+  if (payload.role !== 'ADMIN') {
+    return res.status(403).json({
+      success: false,
+      error: 'Akses ditolak: hanya role ADMIN yang diizinkan.',
+    });
+  }
+
+  req.admin = payload;
+  next();
+}

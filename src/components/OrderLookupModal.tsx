@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Order } from '../types';
 import { formatIdr, formatPriceByLanguage } from '../services/currencyService';
-import { lookupOrder } from '../services/orderService';
+import { lookupOrder, saveOrderToLocalStore } from '../services/orderService';
 import { useLanguage } from '../context/LanguageContext';
 import { ModalPortal } from './ModalPortal';
 
@@ -49,7 +49,23 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
     setSearchedOrder(null);
 
     try {
-      // Check local persistent store first
+      // Try server lookup first so admin approvals/rejections sync immediately
+      const url = `/api/orders/${encodeURIComponent(orderQuery.trim())}${
+        emailQuery.trim() ? `?email=${encodeURIComponent(emailQuery.trim())}` : ''
+      }`;
+      const res = await fetch(url).catch(() => null);
+
+      if (res && res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.success && data?.order) {
+          saveOrderToLocalStore(data.order);
+          setSearchedOrder(data.order);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      // Fallback to local persistent store if server unavailable or order only in localStorage
       const local = lookupOrder(orderQuery.trim(), emailQuery.trim());
       if (local) {
         setSearchedOrder(local);
@@ -57,18 +73,10 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
         return;
       }
 
-      // Try server lookup
-      const url = `/api/orders/${encodeURIComponent(orderQuery.trim())}${
-        emailQuery.trim() ? `?email=${encodeURIComponent(emailQuery.trim())}` : ''
-      }`;
-      const res = await fetch(url);
-      const data = await res.json();
-
-      if (res.ok && data.success && data.order) {
-        setSearchedOrder(data.order);
-      } else {
-        throw new Error(data.error || 'Pesanan tidak ditemukan. Periksa kembali No. Order / Email Anda.');
-      }
+      const errData = res ? await res.json().catch(() => null) : null;
+      throw new Error(
+        errData?.error || 'Pesanan tidak ditemukan. Periksa kembali No. Order / Email Anda.'
+      );
     } catch (err: any) {
       setErrorMessage(err.message || 'Gagal mencari data pesanan.');
     } finally {
@@ -275,15 +283,19 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                 </div>
               </div>
 
-              {/* Upload Proof Call To Action for PENDING Orders */}
-              {searchedOrder.status === 'PENDING' && (
+              {/* Upload Proof Call To Action for PENDING or REJECTED Orders */}
+              {(searchedOrder.status === 'PENDING' || searchedOrder.status === 'REJECTED') && (
                 <div className="p-3 bg-red-50 border-2 border-[#090D16] rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2.5 shadow-[2px_2px_0px_#090D16]">
                   <div className="text-left">
                     <span className="text-xs font-black text-[#DC2626] block font-space">
-                      {t('order_lookup.already_paid_q')}
+                      {searchedOrder.status === 'REJECTED'
+                        ? 'Pembayaran Ditolak — Silakan Unggah Bukti Baru'
+                        : t('order_lookup.already_paid_q')}
                     </span>
                     <span className="text-[11px] text-neutral-700 font-medium">
-                      {t('order_lookup.already_paid_desc')}
+                      {searchedOrder.status === 'REJECTED' && searchedOrder.rejectionReason
+                        ? `Alasan: ${searchedOrder.rejectionReason}`
+                        : t('order_lookup.already_paid_desc')}
                     </span>
                   </div>
                   <button
@@ -296,7 +308,11 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                     className="w-full sm:w-auto px-4 py-2 bg-[#DC2626] hover:bg-[#b91c1c] text-white rounded-lg border-2 border-[#090D16] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer font-space flex-shrink-0"
                   >
                     <UploadCloud className="w-4 h-4" />
-                    <span>{t('order_lookup.upload_proof_btn')}</span>
+                    <span>
+                      {searchedOrder.status === 'REJECTED'
+                        ? 'Unggah Bukti Baru'
+                        : t('order_lookup.upload_proof_btn')}
+                    </span>
                   </button>
                 </div>
               )}

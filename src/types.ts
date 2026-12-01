@@ -124,6 +124,7 @@ export type OrderStatus =
   | 'PENDING'
   | 'PAID'
   | 'FULFILLED'
+  | 'REJECTED'
   | 'EXPIRED'
   | 'FAILED'
   | 'CANCELLED';
@@ -141,9 +142,10 @@ export interface DigitalCredential {
 }
 
 export type ProofVerificationStatus =
-  | 'AI_VERIFIED_PENDING_ADMIN'
-  | 'MANUAL_REVIEW'
-  | 'REJECTED';
+  | 'VALID'
+  | 'REVIEW'
+  | 'REJECTED'
+  | 'ERROR';
 
 export interface PaymentProofValidation {
   status: ProofVerificationStatus;
@@ -153,10 +155,31 @@ export interface PaymentProofValidation {
   extractedAmount?: number | null;
   extractedDate?: string | null;
   extractedRecipient?: string | null;
+  extractedSender?: string | null;
+  extractedBank?: string | null;
   extractedStatus?: string | null;
   amountMatchesOrder: boolean;
   reason: string;
   checkedAt: string;
+}
+
+export interface AdminVerificationAction {
+  action: 'APPROVE' | 'REJECT';
+  adminId: string;
+  adminUsername: string;
+  reason?: string;
+  timestamp: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  action: 'APPROVE' | 'REJECT' | 'LOGIN';
+  adminId: string;
+  adminUsername: string;
+  reason?: string;
+  timestamp: string;
 }
 
 export interface PaymentProof {
@@ -194,6 +217,11 @@ export interface Order {
   transactionId?: string;
   paidAt?: string;
   fulfilledAt?: string;
+  verifiedByAdminId?: string;
+  verifiedByAdminName?: string;
+  verifiedAt?: string;
+  rejectionReason?: string;
+  adminHistory?: AdminVerificationAction[];
   paymentProof?: PaymentProof;
   credentials?: DigitalCredential[];
 }
