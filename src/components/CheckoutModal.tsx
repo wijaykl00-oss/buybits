@@ -997,12 +997,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <span className="text-emerald-700">USDT ONLY</span>
                   </div>
                   <div className="w-full flex flex-col items-center p-2 bg-white rounded-lg">
-                    <QRCodeSVG
-                      value={activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS}
-                      size={200}
-                      level="M"
-                      includeMargin={false}
-                      className="w-full h-auto max-w-[190px] aspect-square rounded-md"
+                    <img
+                      src="/foto/usdt-bep20.png"
+                      alt="QR Wallet USDT (BEP20) Buybits Official"
+                      className="w-full h-auto max-w-[190px] aspect-square object-contain rounded-md"
                     />
                   </div>
                 </div>
