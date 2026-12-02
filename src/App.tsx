@@ -29,6 +29,7 @@ import { FlashSaleProductCard } from './components/FlashSaleProductCard';
 import { ProductCard } from './components/ProductCard';
 import { TopBar } from './components/TopBar';
 import { TrustSection } from './components/TrustSection';
+import { ChakraLoader } from './components/ChakraLoader';
 import { useLanguage } from './context/LanguageContext';
 import { BlackoutDefense } from './security/BlackoutDefense';
 import { AntiAiWatermark } from './security/AntiAiWatermark';
@@ -372,11 +373,11 @@ function StorefrontApp() {
       {/* Primary Secured Container (Blackout Target) */}
       <div
         id="secured-content"
-        className="min-h-screen flex flex-col bg-[#F5F0E6] paper-bg text-[#171717] selection:bg-[#F28C28] selection:text-white relative"
+        className="min-h-screen flex flex-col bg-[#09090D] dark-chakra-bg text-[#FFFFFF] selection:bg-[#FF7A00] selection:text-[#09090D] relative"
       >
-        {/* Realistic Tactile Paper Fiber & Grain Overlay (GPU isolated to avoid scroll repaint) */}
+        {/* Subtle Dark Chakra Noise Overlay (GPU isolated to avoid scroll repaint) */}
         <div
-          className="fixed inset-0 pointer-events-none z-30 opacity-[0.035] mix-blend-multiply"
+          className="fixed inset-0 pointer-events-none z-30 opacity-[0.025]"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E")`,
             willChange: 'transform',
@@ -460,18 +461,18 @@ function StorefrontApp() {
             />
 
             {/* PILIHAN FAVORIT PELANGGAN KAMI */}
-            <section className="py-10 sm:py-16 bg-[#F5F0E6] paper-bg text-[#171717] border-t-2 border-[#171717]">
+            <section className="py-10 sm:py-16 bg-[#111116] text-[#FFFFFF] border-t border-[rgba(255,122,0,0.20)]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                   <div>
-                    <div className="flex items-center gap-2 text-[#D9252A] text-xs font-black uppercase tracking-wider mb-1 font-space">
-                      <Sparkles className="w-4 h-4 text-[#F28C28]" />
+                    <div className="flex items-center gap-2 text-[#FF9D24] text-xs font-black uppercase tracking-wider mb-1 font-space">
+                      <Sparkles className="w-4 h-4 text-[#FF7A00]" />
                       <span>{t('home.customer_favorites_badge')}</span>
                     </div>
-                    <h2 className="font-display text-2xl sm:text-4xl font-black text-[#101321] uppercase tracking-tight">
+                    <h2 className="font-display text-2xl sm:text-4xl font-black text-[#FFFFFF] uppercase tracking-tight">
                       {t('home.customer_favorites_title')}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#171717]/75 mt-1 font-medium">
+                    <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1 font-medium">
                       {t('home.customer_favorites_subtitle')}
                     </p>
                   </div>
@@ -481,7 +482,7 @@ function StorefrontApp() {
                       setActiveTab('FLASH SALE');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#101321] hover:text-[#F28C28] transition-colors cursor-pointer font-space group"
+                    className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#FFFFFF] hover:text-[#FF9D24] transition-colors cursor-pointer font-space group"
                   >
                     <span className="underline underline-offset-4">{t('home.view_all_products')}</span>
                     <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -508,43 +509,43 @@ function StorefrontApp() {
             <TrustSection />
 
             {/* Customer Testimonials Bar */}
-            <section className="py-12 bg-[#F5F0E6] border-t-2 border-[#171717]">
+            <section className="py-12 bg-[#111116] border-t border-[rgba(255,122,0,0.20)]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-xl mx-auto mb-8">
-                  <span className="text-[10px] font-black text-[#171717] bg-[#83B88A]/35 px-3 py-1 rounded-full uppercase tracking-wider border-2 border-[#171717] font-space shadow-[2px_2px_0px_#171717]">
+                  <span className="text-[10px] font-black text-[#FF9D24] bg-[#17171D] px-3 py-1 rounded-full uppercase tracking-wider border border-[rgba(255,122,0,0.35)] font-space">
                     {t('home.reviews_badge')}
                   </span>
-                  <h3 className="font-display text-xl sm:text-3xl font-black text-[#101321] uppercase tracking-tight mt-3">
+                  <h3 className="font-display text-xl sm:text-3xl font-black text-[#FFFFFF] uppercase tracking-tight mt-3">
                     {t('home.reviews_title')}
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
+                  <div className="bg-[#17171D] rounded-2xl p-5 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] hover:shadow-[0_0_24px_rgba(255,122,0,0.18)] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"
                           alt="Rian Pratama"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
+                          className="w-9 h-9 rounded-full border border-[#FF7A00]/45"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
+                          <h4 className="text-xs font-black text-[#FFFFFF] font-display">
                             Rian Pratama
                           </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
+                          <p className="text-[10px] text-[#A1A1AA] font-space">
                             Jakarta • Verified Buyer
                           </p>
                         </div>
                       </div>
-                      <div className="flex text-[#F28C28]">
+                      <div className="flex text-[#FF9D24]">
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} className="w-3.5 h-3.5 fill-current" />
                         ))}
                       </div>
                     </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
                       {{
                         id: '"Claude Pro nya beneran private legal, batas prompt luas banget buat bantu skripsi coding machine learning saya. Hubungi Telegram @buybitsofficial juga langsung dibalas cepat!"',
                         en: '"Claude Pro is completely legal and private, the generous prompt limit helps immensely with my ML coding thesis. Telegram support @buybitsofficial replied immediately!"',
@@ -554,31 +555,31 @@ function StorefrontApp() {
                     </p>
                   </div>
 
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
+                  <div className="bg-[#17171D] rounded-2xl p-5 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] hover:shadow-[0_0_24px_rgba(255,122,0,0.18)] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
                           alt="Fajar Nugroho"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
+                          className="w-9 h-9 rounded-full border border-[#FF7A00]/45"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
+                          <h4 className="text-xs font-black text-[#FFFFFF] font-display">
                             Fajar Nugroho
                           </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
+                          <p className="text-[10px] text-[#A1A1AA] font-space">
                             Bandung • Verified Buyer
                           </p>
                         </div>
                       </div>
-                      <div className="flex text-[#F28C28]">
+                      <div className="flex text-[#FF9D24]">
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} className="w-3.5 h-3.5 fill-current" />
                         ))}
                       </div>
                     </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
                       {{
                         id: '"Cursor Pro & Claude Max nya mantul abis. Fitur tab completion jalan mulus, response time kencang dan gak pernah kena limit token. Hemat jutaan rupiah!"',
                         en: '"Cursor Pro & Claude Max are outstanding. Tab completion runs silky smooth, response times are blazing fast with no token limits. Saved thousands!"',
@@ -588,31 +589,31 @@ function StorefrontApp() {
                     </p>
                   </div>
 
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
+                  <div className="bg-[#17171D] rounded-2xl p-5 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] hover:shadow-[0_0_24px_rgba(255,122,0,0.18)] transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <ImageShield
                           src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
                           alt="Dewi Anggraini"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
+                          className="w-9 h-9 rounded-full border border-[#FF7A00]/45"
                           imgClassName="w-full h-full object-cover rounded-full"
                         />
                         <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
+                          <h4 className="text-xs font-black text-[#FFFFFF] font-display">
                             Dewi Anggraini
                           </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
+                          <p className="text-[10px] text-[#A1A1AA] font-space">
                             Surabaya • Verified Buyer
                           </p>
                         </div>
                       </div>
-                      <div className="flex text-[#F28C28]">
+                      <div className="flex text-[#FF9D24]">
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} className="w-3.5 h-3.5 fill-current" />
                         ))}
                       </div>
                     </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
                       {{
                         id: '"Sudah langganan ke-3 kali disini. Bayar QRIS langsung otomatis terverifikasi detik itu juga tanpa perlu konfirmasi manual ribet. Recommended seller!"',
                         en: '"My 3rd order here. Instant QRIS payment verification within seconds with zero manual hassle. Highly recommended seller!"',
@@ -694,21 +695,21 @@ function StorefrontApp() {
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-[#101321] text-[#FFFDF8] border-t-2 border-[#171717] pt-12 pb-8">
+      <footer className="bg-[#09090D] text-[#FFFFFF] border-t border-[rgba(255,122,0,0.22)] pt-12 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/15">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#D9252A] border-2 border-[#171717] flex items-center justify-center text-white p-1.5 shadow-[2px_2px_0px_#F28C28]">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#A51D24] border border-[#FF9D24]/45 flex items-center justify-center text-white p-1.5 shadow-[0_0_12px_rgba(255,122,0,0.28)]">
                   <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full text-white">
                     <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
                   </svg>
                 </div>
                 <span className="text-lg font-black tracking-tight font-display uppercase">
-                  buybits<span className="text-[#F28C28]">official</span>
+                  buybits<span className="text-[#FF7A00]">official</span>
                 </span>
               </div>
-              <p className="text-xs text-neutral-300 leading-relaxed font-medium">
+              <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
                 {t('footer.description')}
               </p>
               <div className="pt-1">
@@ -716,7 +717,7 @@ function StorefrontApp() {
                   href="https://t.me/buybitsofficial"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#2AABEE] text-white text-xs font-black uppercase tracking-wider border-2 border-[#171717] shadow-[3px_3px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all font-space"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#17171D] border border-[#2AABEE]/40 hover:border-[#2AABEE] text-[#2AABEE] text-xs font-black uppercase tracking-wider transition-colors font-space"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram: @buybitsofficial</span>
@@ -725,14 +726,14 @@ function StorefrontApp() {
             </div>
 
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#F28C28] mb-3 font-space">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#FF9D24] mb-3 font-space">
                 {t('footer.quick_menu')}
               </h4>
-              <ul className="space-y-2 text-xs text-neutral-300 font-medium">
+              <ul className="space-y-2 text-xs text-[#A1A1AA] font-medium">
                 <li>
                   <button
                     onClick={() => setActiveTab('HOME')}
-                    className="hover:text-[#F28C28] transition-colors cursor-pointer"
+                    className="hover:text-[#FF9D24] transition-colors cursor-pointer"
                   >
                     {t('nav.home')}
                   </button>
@@ -740,15 +741,15 @@ function StorefrontApp() {
                 <li>
                   <button
                     onClick={() => setActiveTab('PRODUK AKUN')}
-                    className="hover:text-[#F28C28] transition-colors cursor-pointer text-[#F28C28] font-bold"
+                    className="hover:text-[#FF9D24] transition-colors cursor-pointer text-[#FF7A00] font-bold"
                   >
-                    {t('nav.account_products')} (New)
+                    {t('nav.account_products')}
                   </button>
                 </li>
                 <li>
                   <button
                     onClick={() => setActiveTab('MENU')}
-                    className="hover:text-[#F28C28] transition-colors cursor-pointer"
+                    className="hover:text-[#FF9D24] transition-colors cursor-pointer"
                   >
                     {t('nav.store')}
                   </button>
@@ -756,7 +757,7 @@ function StorefrontApp() {
                 <li>
                   <button
                     onClick={() => setActiveTab('FLASH SALE')}
-                    className="hover:text-[#F28C28] transition-colors cursor-pointer"
+                    className="hover:text-[#FF9D24] transition-colors cursor-pointer"
                   >
                     {t('nav.flash_sale')}
                   </button>
@@ -764,7 +765,7 @@ function StorefrontApp() {
                 <li>
                   <button
                     onClick={() => setActiveTab('ABOUT')}
-                    className="hover:text-[#F28C28] transition-colors cursor-pointer"
+                    className="hover:text-[#FF9D24] transition-colors cursor-pointer"
                   >
                     {t('nav.about')}
                   </button>
@@ -773,34 +774,34 @@ function StorefrontApp() {
             </div>
 
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#F28C28] mb-3 font-space">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#FF9D24] mb-3 font-space">
                 {t('footer.security_guarantee')}
               </h4>
-              <ul className="space-y-2 text-xs text-neutral-300 font-medium">
+              <ul className="space-y-2 text-xs text-[#A1A1AA] font-medium">
                 <li className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#83B88A]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#FF7A00]" />
                   <span>{t('footer.warranty_badge')}</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-[#F28C28]" />
+                  <Zap className="w-3.5 h-3.5 text-[#FF9D24]" />
                   <span>{t('footer.delivery_badge')}</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#83B88A]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{t('footer.legal_badge')}</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#D9252A]" />
+                  <Lock className="w-3.5 h-3.5 text-[#A51D24]" />
                   <span>Dynamic QRIS Standar Bank Indonesia</span>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#F28C28] mb-3 font-space">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#FF9D24] mb-3 font-space">
                 {{ id: 'Layanan Pelanggan & Support', en: 'Customer Care & Support', zh: '客户服务与支持', ms: 'Khidmat Pelanggan & Sokongan' }[language]}
               </h4>
-              <p className="text-xs text-neutral-300 mb-3 font-medium">
+              <p className="text-xs text-[#A1A1AA] mb-3 font-medium">
                 {{
                   id: 'Hubungi kami kapan saja untuk konsultasi atau klaim garansi.',
                   en: 'Contact us anytime for assistance or warranty replacement.',
@@ -813,14 +814,14 @@ function StorefrontApp() {
                   href="https://t.me/buybitsofficial"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F28C28] hover:bg-[#DF7918] text-white text-xs font-black uppercase tracking-wider border-2 border-[#171717] shadow-[3px_3px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer font-space"
+                  className="chakra-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer font-space"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram @buybitsofficial</span>
                 </a>
                 <button
                   onClick={() => setIsOrderLookupOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFFDF8] text-xs font-black uppercase tracking-wider border-2 border-white/25 hover:border-[#F28C28] transition-colors cursor-pointer font-space"
+                  className="chakra-btn-secondary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer font-space"
                 >
                   <span>{{ id: 'Cek Status Pesanan', en: 'Check Order Status', zh: '查询订单状态', ms: 'Semak Status Pesanan' }[language]}</span>
                 </button>
@@ -828,7 +829,7 @@ function StorefrontApp() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-400 gap-3 font-space">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#A1A1AA] gap-3 font-space">
             <p>© {new Date().getFullYear()} buybitsofficial. {t('footer.copyright')}</p>
             <p>
               Telegram: @buybitsofficial • Dynamic QRIS Bank Indonesia
@@ -968,10 +969,8 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center p-6 font-space">
-            <p className="text-sm font-black uppercase text-[#090D16]">
-              Memuat Buybits Admin...
-            </p>
+          <div className="min-h-screen bg-[#09090D] flex items-center justify-center p-6 font-space">
+            <ChakraLoader label="Memuat Buybits Admin..." />
           </div>
         }
       >

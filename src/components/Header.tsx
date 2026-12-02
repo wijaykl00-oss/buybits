@@ -84,17 +84,17 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F5F0E6] border-b-2 border-[#171717] transition-colors">
+    <header className="sticky top-0 z-40 bg-[#09090D]/90 backdrop-blur-md border-b border-[rgba(255,122,0,0.20)] transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
-          {/* Logo & Brand: buybitsofficial with Konoha Crimson & Orange accent */}
+          {/* Logo & Brand: buybitsofficial */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <button
               onClick={() => onSelectTab('HOME')}
               className="flex items-center gap-2 sm:gap-2.5 text-left group cursor-pointer"
             >
               {/* Emblem Box */}
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#D9252A] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] flex items-center justify-center text-white transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 p-1.5">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#A51D24] border border-[#FF9D24]/45 shadow-[0_0_14px_rgba(255,122,0,0.3)] flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105 p-1.5">
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
@@ -104,78 +104,90 @@ export const Header: React.FC<HeaderProps> = ({
                 </svg>
               </div>
               <div className="flex flex-col">
-                <span className="text-sm sm:text-lg font-black tracking-tight text-[#101321] leading-none font-display">
-                  buybits<span className="text-[#D9252A] font-black">official</span>
+                <span className="text-sm sm:text-lg font-black tracking-tight text-[#FFFFFF] leading-none font-display">
+                  buybits<span className="text-[#FF7A00] font-black">official</span>
                 </span>
-                <span className="text-[8px] sm:text-[9px] font-bold text-[#171717]/65 tracking-wider uppercase mt-0.5 font-space hidden xs:flex items-center gap-1">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#F28C28]" />
-                  <span>Konoha Digital Market</span>
+                <span className="text-[8px] sm:text-[9px] font-bold text-[#A1A1AA] tracking-wider uppercase mt-0.5 font-space hidden xs:flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FF7A00]" />
+                  <span>Dark Chakra Market</span>
                 </span>
               </div>
             </button>
           </div>
 
           {/* Center Navigation Tabs: Home, Produk Akun, Store, Flash Sale, About */}
-          <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-xs sm:text-[13px] font-bold text-[#171717] font-space">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-xs sm:text-[13px] font-bold text-[#A1A1AA] font-space">
             <button
               onClick={() => onSelectTab('HOME')}
-              className={`relative py-1.5 transition-colors cursor-pointer ${
+              className={`relative py-2 transition-colors cursor-pointer ${
                 activeTab === 'HOME'
-                  ? 'text-[#F28C28] font-black border-b-2 border-[#F28C28]'
-                  : 'text-[#171717] hover:text-[#F28C28]'
+                  ? 'text-[#FF7A00] font-black'
+                  : 'text-[#A1A1AA] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t('nav.home')}</span>
+              {activeTab === 'HOME' && (
+                <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] shadow-[0_0_8px_#FF7A00]" />
+              )}
             </button>
 
             <button
               onClick={() => onSelectTab('PRODUK AKUN')}
-              className={`relative py-1.5 transition-colors flex items-center gap-1.5 cursor-pointer ${
+              className={`relative py-2 transition-colors cursor-pointer ${
                 activeTab === 'PRODUK AKUN'
-                  ? 'text-[#F28C28] font-black border-b-2 border-[#F28C28]'
-                  : 'text-[#171717] hover:text-[#F28C28]'
+                  ? 'text-[#FF7A00] font-black'
+                  : 'text-[#A1A1AA] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t('nav.account_products')}</span>
-              <span className="bg-[#101321] text-[#FFFDF8] border border-[#171717] text-[9px] font-black px-1.5 py-0.5 rounded leading-none">
-                NEW
-              </span>
+              {activeTab === 'PRODUK AKUN' && (
+                <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] shadow-[0_0_8px_#FF7A00]" />
+              )}
             </button>
 
             <button
               onClick={() => onSelectTab('MENU')}
-              className={`relative py-1.5 transition-colors cursor-pointer ${
+              className={`relative py-2 transition-colors cursor-pointer ${
                 activeTab === 'MENU'
-                  ? 'text-[#F28C28] font-black border-b-2 border-[#F28C28]'
-                  : 'text-[#171717] hover:text-[#F28C28]'
+                  ? 'text-[#FF7A00] font-black'
+                  : 'text-[#A1A1AA] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t('nav.store')}</span>
+              {activeTab === 'MENU' && (
+                <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] shadow-[0_0_8px_#FF7A00]" />
+              )}
             </button>
 
             <button
               onClick={() => onSelectTab('FLASH SALE')}
-              className={`relative py-1.5 transition-colors flex items-center gap-1.5 cursor-pointer ${
+              className={`relative py-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'FLASH SALE'
-                  ? 'text-[#F28C28] font-black border-b-2 border-[#F28C28]'
-                  : 'text-[#171717] hover:text-[#F28C28]'
+                  ? 'text-[#FF7A00] font-black'
+                  : 'text-[#A1A1AA] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t('nav.flash_sale')}</span>
-              <span className="bg-[#D9252A] text-white border border-[#171717] text-[9px] font-black px-1.5 py-0.5 rounded leading-none">
+              <span className="bg-[#A51D24] text-[#FFFFFF] border border-[#FF7A00]/40 text-[9px] font-black px-1.5 py-0.5 rounded leading-none">
                 HOT
               </span>
+              {activeTab === 'FLASH SALE' && (
+                <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] shadow-[0_0_8px_#FF7A00]" />
+              )}
             </button>
 
             <button
               onClick={() => onSelectTab('ABOUT')}
-              className={`relative py-1.5 transition-colors cursor-pointer ${
+              className={`relative py-2 transition-colors cursor-pointer ${
                 activeTab === 'ABOUT'
-                  ? 'text-[#F28C28] font-black border-b-2 border-[#F28C28]'
-                  : 'text-[#171717] hover:text-[#F28C28]'
+                  ? 'text-[#FF7A00] font-black'
+                  : 'text-[#A1A1AA] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t('nav.about')}</span>
+              {activeTab === 'ABOUT' && (
+                <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] shadow-[0_0_8px_#FF7A00]" />
+              )}
             </button>
           </nav>
 
@@ -186,20 +198,20 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
                 id="header-currency-btn"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-[#171717] bg-[#FFFDF8] hover:bg-white text-xs font-black text-[#171717] transition-all duration-150 shadow-[2px_2px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer font-space"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#FF7A00] bg-[#17171D] text-xs font-black text-[#FFFFFF] transition-colors duration-150 cursor-pointer font-space"
                 title={t('topbar.select_language')}
               >
-                <Globe className="w-3.5 h-3.5 text-[#F28C28]" />
+                <Globe className="w-3.5 h-3.5 text-[#FF7A00]" />
                 <span className="flex items-center gap-1">
                   <span>{headerLangMeta[language].flag} {headerLangMeta[language].short}</span>
-                  <span className="text-neutral-500">({headerLangMeta[language].symbol})</span>
+                  <span className="text-[#A1A1AA]">({headerLangMeta[language].symbol})</span>
                 </span>
-                <ChevronDown className="w-3 h-3 text-neutral-600" />
+                <ChevronDown className="w-3 h-3 text-[#A1A1AA]" />
               </button>
 
               {langDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-[#FFFDF8] rounded-xl shadow-[4px_4px_0px_#171717] border-2 border-[#171717] p-1.5 z-50 animate-in fade-in duration-100">
-                  <div className="px-3 py-1.5 text-[10px] font-black uppercase text-neutral-500 border-b-2 border-[#171717]/15 font-space">
+                <div className="absolute right-0 mt-2 w-56 bg-[#17171D] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.7)] border border-[rgba(255,122,0,0.30)] p-1.5 z-50 animate-in fade-in duration-100">
+                  <div className="px-3 py-1.5 text-[10px] font-black uppercase text-[#A1A1AA] border-b border-white/10 font-space">
                     {t('topbar.select_language')}
                   </div>
                   {(['id', 'en', 'zh', 'ms'] as Language[]).map((langCode) => {
@@ -208,20 +220,20 @@ export const Header: React.FC<HeaderProps> = ({
                       <button
                         key={langCode}
                         onClick={() => handleSelectLang(langCode)}
-                        className={`w-full text-left px-3 py-2 text-xs rounded-lg flex items-center justify-between transition-colors mt-1 cursor-pointer font-space border-2 ${
+                        className={`w-full text-left px-3 py-2 text-xs rounded-lg flex items-center justify-between transition-colors mt-1 cursor-pointer font-space border ${
                           language === langCode
-                            ? 'bg-[#D9252A] text-white border-[#171717] font-black shadow-[2px_2px_0px_#171717]'
-                            : 'border-transparent text-[#171717] hover:bg-[#F5F0E6]'
+                            ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24] font-black'
+                            : 'border-transparent text-[#A1A1AA] hover:bg-[#111116] hover:text-white'
                         }`}
                       >
                         <div className="flex items-center gap-2">
                           <span>{meta.flag}</span>
                           <div>
                             <div className="font-bold">{meta.label}</div>
-                            <div className={`text-[10px] ${language === langCode ? 'text-white/80' : 'text-neutral-500'}`}>{meta.sub}</div>
+                            <div className={`text-[10px] ${language === langCode ? 'text-[#09090D]/80' : 'text-[#A1A1AA]'}`}>{meta.sub}</div>
                           </div>
                         </div>
-                        {language === langCode && <Check className="w-4 h-4 text-white stroke-[3]" />}
+                        {language === langCode && <Check className="w-4 h-4 text-[#09090D] stroke-[3]" />}
                       </button>
                     );
                   })}
@@ -233,18 +245,20 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenCart}
               id="header-cart-btn"
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl border-2 border-[#171717] text-xs font-black transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none shadow-[2px_2px_0px_#171717] cursor-pointer font-space uppercase ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl border text-xs font-black transition-all duration-150 cursor-pointer font-space uppercase ${
                 cartCount > 0
-                  ? 'bg-[#FFF0E0] text-[#D9252A]'
-                  : 'bg-[#FFFDF8] text-[#171717] hover:bg-white'
+                  ? 'bg-[#17171D] border-[#FF7A00]/60 text-[#FF9D24] shadow-[0_0_12px_rgba(255,122,0,0.22)]'
+                  : 'bg-[#17171D] border-white/15 hover:border-[#FF7A00] text-[#FFFFFF]'
               }`}
               title="Buka Keranjang"
             >
-              <ShoppingCart className={`w-3.5 h-3.5 ${cartCount > 0 ? 'text-[#D9252A]' : 'text-[#171717]'}`} />
+              <ShoppingCart className={`w-3.5 h-3.5 ${cartCount > 0 ? 'text-[#FF9D24]' : 'text-[#A1A1AA]'}`} />
               <span className="hidden xs:inline">{t('nav.cart')}</span>
               <span
-                className={`text-white text-[10px] font-black px-1.5 py-0.5 rounded min-w-[18px] sm:min-w-[20px] text-center leading-none border border-[#171717] ${
-                  cartCount > 0 ? 'bg-[#D9252A]' : 'bg-[#101321]'
+                className={`text-[10px] font-black px-1.5 py-0.5 rounded min-w-[18px] sm:min-w-[20px] text-center leading-none ${
+                  cartCount > 0
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D]'
+                    : 'bg-[#111116] text-[#A1A1AA] border border-white/10'
                 }`}
               >
                 {cartCount}
@@ -257,7 +271,7 @@ export const Header: React.FC<HeaderProps> = ({
               target="_blank"
               rel="noreferrer"
               id="header-telegram-btn"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2AABEE] text-white flex items-center justify-center border-2 border-[#171717] shadow-[2px_2px_0px_#171717] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-transform duration-150 cursor-pointer flex-shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#17171D] border border-white/15 hover:border-[#2AABEE] text-[#2AABEE] flex items-center justify-center transition-colors duration-150 cursor-pointer flex-shrink-0"
               title="Hubungi Admin Telegram @buybitsofficial"
             >
               <svg
@@ -274,12 +288,12 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="relative">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FFFDF8] border-2 border-[#171717] text-[#171717] text-xs font-black shadow-[2px_2px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-transform duration-150 cursor-pointer font-space"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#17171D] border border-[rgba(255,122,0,0.3)] hover:border-[#FF7A00] text-[#FFFFFF] text-xs font-black transition-colors duration-150 cursor-pointer font-space"
                 >
                   <img
                     src={currentUser.avatar}
                     alt={currentUser.name}
-                    className="w-5 h-5 rounded-md object-cover border border-[#171717]"
+                    className="w-5 h-5 rounded-md object-cover border border-[#FF7A00]/40"
                   />
                   <span className="hidden sm:inline max-w-[80px] truncate">
                     {currentUser.name}
@@ -287,17 +301,17 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-[#FFFDF8] rounded-xl shadow-[4px_4px_0px_#171717] border-2 border-[#171717] p-2 z-50 animate-in fade-in duration-100 font-space">
-                    <div className="p-3 border-b-2 border-[#171717]/15">
-                      <p className="text-xs font-black text-[#171717]">{currentUser.name}</p>
-                      <p className="text-[11px] text-neutral-500 truncate">{currentUser.email}</p>
+                  <div className="absolute right-0 mt-2 w-56 bg-[#17171D] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] border border-[rgba(255,122,0,0.30)] p-2 z-50 animate-in fade-in duration-100 font-space">
+                    <div className="p-3 border-b border-white/10">
+                      <p className="text-xs font-black text-[#FFFFFF]">{currentUser.name}</p>
+                      <p className="text-[11px] text-[#A1A1AA] truncate">{currentUser.email}</p>
                     </div>
                     <button
                       onClick={() => {
                         setUserDropdownOpen(false);
                         onOpenOrderLookup();
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-black text-[#D9252A] hover:bg-[#F5F0E6] rounded-lg transition-colors mt-1 cursor-pointer"
+                      className="w-full text-left px-3 py-2 text-xs font-black text-[#FF9D24] hover:bg-[#111116] rounded-lg transition-colors mt-1 cursor-pointer"
                     >
                       {t('nav.my_orders')}
                     </button>
@@ -305,7 +319,7 @@ export const Header: React.FC<HeaderProps> = ({
                       href="https://t.me/buybitsofficial"
                       target="_blank"
                       rel="noreferrer"
-                      className="w-full text-left px-3 py-2 text-xs font-black text-[#2AABEE] hover:bg-[#F5F0E6] rounded-lg transition-colors flex items-center gap-1.5"
+                      className="w-full text-left px-3 py-2 text-xs font-black text-[#2AABEE] hover:bg-[#111116] rounded-lg transition-colors flex items-center gap-1.5"
                     >
                       <span>Support @buybitsofficial</span>
                     </a>
@@ -314,7 +328,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setUserDropdownOpen(false);
                         onLogout();
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-black text-neutral-600 hover:bg-[#F5F0E6] rounded-lg transition-colors cursor-pointer"
+                      className="w-full text-left px-3 py-2 text-xs font-black text-[#A1A1AA] hover:text-white hover:bg-[#111116] rounded-lg transition-colors cursor-pointer"
                     >
                       {t('nav.logout')}
                     </button>
@@ -325,9 +339,9 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-open-login"
                 onClick={onOpenAuthModal}
-                className="flex items-center gap-1 px-2.5 xs:px-4 py-1.5 xs:py-2 rounded-xl bg-[#101321] hover:bg-[#F28C28] text-[#FFFDF8] text-[11px] xs:text-xs font-black uppercase tracking-wider transition-colors duration-150 border-2 border-[#171717] shadow-[2px_2px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer font-space"
+                className="chakra-btn-primary flex items-center gap-1 px-3 xs:px-4 py-1.5 xs:py-2 rounded-xl text-[11px] xs:text-xs font-black uppercase tracking-wider border border-[#FF9D24]/50 cursor-pointer font-space"
               >
-                <LogIn className="w-3.5 h-3.5 text-[#F28C28]" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span className="hidden xs:inline">{t('nav.sign_in')}</span>
               </button>
             )}
@@ -335,7 +349,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-1.5 sm:p-2 rounded-xl border-2 border-[#171717] text-[#171717] bg-[#FFFDF8] hover:bg-white shadow-[2px_2px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-transform cursor-pointer flex-shrink-0"
+              className="md:hidden p-1.5 sm:p-2 rounded-xl border border-white/15 hover:border-[#FF7A00] text-[#FFFFFF] bg-[#17171D] transition-colors cursor-pointer flex-shrink-0"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
@@ -345,11 +359,11 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t-2 border-[#171717] space-y-3 font-space">
+          <div className="md:hidden py-4 border-t border-[rgba(255,122,0,0.20)] space-y-3 font-space bg-[#111116] -mx-3 px-3">
             {/* Mobile Language Switcher Card */}
-            <div className="bg-[#FFFDF8] p-3 rounded-xl flex items-center justify-between border-2 border-[#171717] shadow-[3px_3px_0px_#171717]">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#171717]">
-                <Globe className="w-3.5 h-3.5 text-[#F28C28]" />
+            <div className="bg-[#17171D] p-3 rounded-xl flex items-center justify-between border border-white/10">
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#FFFFFF]">
+                <Globe className="w-3.5 h-3.5 text-[#FF7A00]" />
                 <span>Bahasa / Language:</span>
               </div>
               <div className="flex items-center gap-1 flex-wrap justify-end">
@@ -357,10 +371,10 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     key={langCode}
                     onClick={() => handleSelectLang(langCode)}
-                    className={`px-2 py-1 rounded-md text-xs font-black transition-colors cursor-pointer border-2 ${
+                    className={`px-2 py-1 rounded-md text-xs font-black transition-colors cursor-pointer border ${
                       language === langCode
-                        ? 'bg-[#D9252A] text-white border-[#171717]'
-                        : 'bg-white text-[#171717] border-neutral-300'
+                        ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                        : 'bg-[#111116] text-[#A1A1AA] border-white/10 hover:text-white'
                     }`}
                   >
                     {headerLangMeta[langCode].flag} {headerLangMeta[langCode].short}
@@ -375,8 +389,10 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTab('HOME');
                   setMobileMenuOpen(false);
                 }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border-2 border-[#171717] shadow-[2px_2px_0px_#171717] ${
-                  activeTab === 'HOME' ? 'bg-[#F28C28] text-white' : 'bg-[#FFFDF8] text-[#171717]'
+                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border ${
+                  activeTab === 'HOME'
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                    : 'bg-[#17171D] text-[#FFFFFF] border-white/10'
                 }`}
               >
                 {t('nav.home')}
@@ -386,22 +402,23 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTab('PRODUK AKUN');
                   setMobileMenuOpen(false);
                 }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border-2 border-[#171717] shadow-[2px_2px_0px_#171717] flex items-center justify-between ${
-                  activeTab === 'PRODUK AKUN' ? 'bg-[#F28C28] text-white' : 'bg-[#FFFDF8] text-[#171717]'
+                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border ${
+                  activeTab === 'PRODUK AKUN'
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                    : 'bg-[#17171D] text-[#FFFFFF] border-white/10'
                 }`}
               >
                 <span>{t('nav.account_products')}</span>
-                <span className="bg-[#101321] text-white text-[9px] font-black px-1.5 py-0.5 rounded">
-                  NEW
-                </span>
               </button>
               <button
                 onClick={() => {
                   onSelectTab('MENU');
                   setMobileMenuOpen(false);
                 }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border-2 border-[#171717] shadow-[2px_2px_0px_#171717] ${
-                  activeTab === 'MENU' ? 'bg-[#F28C28] text-white' : 'bg-[#FFFDF8] text-[#171717]'
+                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border ${
+                  activeTab === 'MENU'
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                    : 'bg-[#17171D] text-[#FFFFFF] border-white/10'
                 }`}
               >
                 {t('nav.store')}
@@ -411,12 +428,14 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTab('FLASH SALE');
                   setMobileMenuOpen(false);
                 }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border-2 border-[#171717] shadow-[2px_2px_0px_#171717] flex items-center justify-between ${
-                  activeTab === 'FLASH SALE' ? 'bg-[#D9252A] text-white' : 'bg-[#FFFDF8] text-[#171717]'
+                className={`px-4 py-2.5 rounded-xl text-xs font-black text-left border flex items-center justify-between ${
+                  activeTab === 'FLASH SALE'
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                    : 'bg-[#17171D] text-[#FFFFFF] border-white/10'
                 }`}
               >
                 <span>{t('nav.flash_sale')}</span>
-                <span className="bg-[#D9252A] text-white text-[9px] font-black px-1.5 py-0.5 rounded border border-[#171717]">
+                <span className="bg-[#A51D24] text-white text-[9px] font-black px-1.5 py-0.5 rounded">
                   HOT
                 </span>
               </button>
@@ -425,20 +444,22 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTab('ABOUT');
                   setMobileMenuOpen(false);
                 }}
-                className={`col-span-2 px-4 py-2.5 rounded-xl text-xs font-black text-left border-2 border-[#171717] shadow-[2px_2px_0px_#171717] ${
-                  activeTab === 'ABOUT' ? 'bg-[#F28C28] text-white' : 'bg-[#FFFDF8] text-[#171717]'
+                className={`col-span-2 px-4 py-2.5 rounded-xl text-xs font-black text-left border ${
+                  activeTab === 'ABOUT'
+                    ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24]'
+                    : 'bg-[#17171D] text-[#FFFFFF] border-white/10'
                 }`}
               >
                 {t('nav.about')}
               </button>
             </div>
 
-            <div className="flex flex-col gap-2 pt-2 border-t-2 border-[#171717]">
+            <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
               <a
                 href="https://t.me/buybitsofficial"
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-2.5 bg-[#2AABEE] text-white border-2 border-[#171717] rounded-xl text-xs font-black shadow-[3px_3px_0px_#171717] flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#17171D] text-[#2AABEE] border border-[#2AABEE]/40 rounded-xl text-xs font-black flex items-center justify-center gap-2"
               >
                 <span>Chat Telegram @buybitsofficial</span>
               </a>

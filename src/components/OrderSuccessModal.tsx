@@ -91,29 +91,33 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      <div className="modal-content bg-[#FFFDF8] rounded-2xl max-w-xl w-full p-5 sm:p-7 border-2 border-[#171717] shadow-[6px_6px_0px_#171717] relative">
+      <div className="modal-content bg-[#17171D] text-[#FFFFFF] rounded-2xl max-w-xl w-full p-5 sm:p-7 border border-[rgba(255,122,0,0.32)] shadow-[0_0_45px_rgba(255,122,0,0.18)] relative">
         {/* Top Success / Pending Header */}
-        <div className="text-center pb-4 border-b-2 border-[#171717]">
+        <div className="text-center pb-4 border-b border-white/10">
           <div
-            className={`w-14 h-14 rounded-xl border-2 border-[#171717] flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0px_#171717] ${
-              isPaid ? 'bg-[#83B88A]/30 text-[#1F6B35]' : 'bg-[#F28C28]/20 text-[#D9690B]'
+            className={`w-14 h-14 rounded-xl border flex items-center justify-center mx-auto mb-3 ${
+              isPaid
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.25)]'
+                : 'bg-[#FF7A00]/15 border-[#FF7A00]/45 text-[#FF9D24] shadow-[0_0_20px_rgba(255,122,0,0.25)]'
             }`}
           >
             {isPaid ? <CheckCircle2 className="w-8 h-8" /> : <Clock className="w-8 h-8" />}
           </div>
           <span
-            className={`text-[10px] font-black border-2 border-[#171717] px-3 py-0.5 rounded-full uppercase tracking-wider font-space ${
-              isPaid ? 'text-[#1F6B35] bg-[#83B88A]/35' : 'text-[#171717] bg-[#F28C28]/25'
+            className={`text-[10px] font-black border px-3 py-0.5 rounded-full uppercase tracking-wider font-space ${
+              isPaid
+                ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/35'
+                : 'text-[#FF9D24] bg-[#FF7A00]/15 border-[#FF7A00]/40'
             }`}
           >
             {isPaid ? t('order_success.paid_badge') : pendingCopy.badge}
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-[#101321] uppercase tracking-tight font-display mt-2">
+          <h3 className="text-xl sm:text-2xl font-black text-[#FFFFFF] uppercase tracking-tight font-display mt-2">
             {isPaid ? t('order_success.title') : pendingCopy.title}
           </h3>
-          <p className="text-xs text-neutral-600 mt-1">
+          <p className="text-xs text-[#A1A1AA] mt-1">
             No. Invoice:{' '}
-            <span className="font-bold text-[#090D16] font-mono bg-white px-2 py-0.5 border border-[#090D16] rounded-md">
+            <span className="font-bold text-[#FF9D24] font-mono bg-[#111116] px-2 py-0.5 border border-white/15 rounded-md">
               #{order.orderNumber}
             </span>{' '}
             • {order.createdAt}
@@ -122,21 +126,25 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
         {/* Action Section */}
         <div
-          className={`my-5 p-6 rounded-xl border-2 border-[#090D16] text-center flex flex-col items-center shadow-[4px_4px_0px_#090D16] ${
-            isPaid ? 'bg-emerald-50' : 'bg-amber-50'
+          className={`my-5 p-6 rounded-xl border text-center flex flex-col items-center ${
+            isPaid
+              ? 'bg-emerald-500/10 border-emerald-500/35'
+              : 'bg-[#111116] border-[rgba(255,122,0,0.3)]'
           }`}
         >
           <div
-            className={`w-14 h-14 rounded-xl border-2 border-[#090D16] text-white flex items-center justify-center shadow-[3px_3px_0px_#090D16] mb-3 ${
-              isPaid ? 'bg-emerald-500' : 'bg-amber-500'
+            className={`w-14 h-14 rounded-xl text-[#09090D] flex items-center justify-center mb-3 ${
+              isPaid
+                ? 'bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.35)]'
+                : 'bg-gradient-to-br from-[#FF7A00] to-[#FF9D24] shadow-[0_0_20px_rgba(255,122,0,0.35)]'
             }`}
           >
             {isPaid ? <MessageCircle className="w-7 h-7" /> : <Clock className="w-7 h-7" />}
           </div>
-          <h4 className="text-base sm:text-lg font-black text-[#090D16] uppercase font-display mb-2">
+          <h4 className="text-base sm:text-lg font-black text-[#FFFFFF] uppercase font-display mb-2">
             {isPaid ? t('order_success.claim_title') : pendingCopy.boxTitle}
           </h4>
-          <p className="text-xs text-neutral-700 mb-4 max-w-md font-medium">
+          <p className="text-xs text-[#A1A1AA] mb-4 max-w-md font-medium">
             {isPaid ? t('order_success.claim_desc') : pendingCopy.boxDesc}
           </p>
 
@@ -144,9 +152,9 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer font-space"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#09090D] font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer font-space"
           >
-            <MessageCircle className="w-4 h-4 fill-white/20" />
+            <MessageCircle className="w-4 h-4" />
             <span>{isPaid ? t('order_success.claim_btn') : pendingCopy.waBtn}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
@@ -158,7 +166,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer text-center font-space"
+            className="w-full px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#09090D] text-xs font-black uppercase tracking-wider shadow-[0_0_16px_rgba(16,185,129,0.28)] transition-all flex items-center justify-center gap-2 cursor-pointer text-center font-space"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>{isPaid ? t('order_success.claim_btn') : pendingCopy.waBtn}</span>
@@ -166,7 +174,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-full px-5 py-3.5 rounded-xl bg-[#090D16] hover:bg-neutral-800 text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer text-center font-space"
+            className="chakra-btn-secondary w-full px-5 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer text-center font-space"
           >
             {{ id: 'Selesai & Simpan', en: 'Done & Close', zh: '完成并关闭', ms: 'Selesai & Tutup' }[language]}
           </button>

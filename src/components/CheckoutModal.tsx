@@ -487,11 +487,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
-      <div className="modal-content bg-[#FFFDF8] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[6px_6px_0px_#171717] border-2 border-[#171717] relative font-space">
+      <div className="modal-content bg-[#17171D] text-[#FFFFFF] rounded-2xl max-w-xl w-full p-4 sm:p-7 shadow-[0_0_45px_rgba(255,122,0,0.18)] border border-[rgba(255,122,0,0.32)] relative font-space">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 sm:top-5 right-4 sm:right-5 bg-[#F5F0E6] border-2 border-[#171717] shadow-[2px_2px_0px_#171717] text-[#171717] hover:bg-[#D9252A] hover:text-white p-1.5 rounded-lg transition-colors duration-150 cursor-pointer z-10 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="absolute top-4 sm:top-5 right-4 sm:right-5 bg-[#111116] border border-white/15 text-[#A1A1AA] hover:border-[#FF7A00] hover:text-white p-1.5 rounded-lg transition-colors duration-150 cursor-pointer z-10"
         >
           <X className="w-4 h-4 stroke-[2.5]" />
         </button>
@@ -500,7 +500,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           /* STEP 1: Customer Details & Order Breakdown */
           <div>
             <div className="mb-4">
-              <span className="text-[10px] font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 py-0.5 rounded-md uppercase tracking-wider font-space">
+              <span className="text-[10px] font-black text-[#FF9D24] bg-[#111116] border border-[rgba(255,122,0,0.35)] px-2.5 py-0.5 rounded-md uppercase tracking-wider font-space">
                 {pick({
                   id: 'Langkah 1 dari 2',
                   en: 'Step 1 of 2',
@@ -508,7 +508,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   ms: 'Langkah 1 daripada 2',
                 })}
               </span>
-              <h3 className="text-lg sm:text-xl font-black text-[#090D16] uppercase tracking-tight mt-2 font-display">
+              <h3 className="text-lg sm:text-xl font-black text-[#FFFFFF] uppercase tracking-tight mt-2 font-display">
                 {pick({
                   id: 'Data Pemesanan & Pengiriman',
                   en: 'Order & Delivery Information',
@@ -516,7 +516,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   ms: 'Maklumat Pesanan & Penghantaran',
                 })}
               </h3>
-              <p className="text-xs text-neutral-600 mt-0.5 font-medium">
+              <p className="text-xs text-[#A1A1AA] mt-0.5 font-medium">
                 {pick({
                   id: 'Kredensial akun (Email, Password, API Key) akan otomatis diberikan dan dikirim ke Email ini.',
                   en: 'Account credentials (Email, Password, API Key) will be automatically provided and sent to this Email.',
@@ -527,8 +527,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {/* List of Products being Checked Out */}
-            <div className="mb-4 p-3 bg-white rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16]">
-              <span className="text-[10px] font-black text-[#090D16] uppercase tracking-wider block mb-2 font-space">
+            <div className="mb-4 p-3 bg-[#111116] rounded-xl border border-white/10">
+              <span className="text-[10px] font-black text-[#FF9D24] uppercase tracking-wider block mb-2 font-space">
                 {pick({
                   id: `Produk yang Dipilih (${items.length} Item):`,
                   en: `Selected Products (${items.length} Items):`,
@@ -536,7 +536,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   ms: `Produk yang Dipilih (${items.length} Item):`,
                 })}
               </span>
-              <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-36 overflow-y-auto slim-scrollbar pr-1">
                 {items.map((item, idx) => {
                   const catalogProduct =
                     FLASH_SALE_PRODUCTS.find((p) => p.id === item.product.id) ||
@@ -553,25 +553,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="flex items-center justify-between bg-white p-2.5 rounded-lg border-2 border-[#090D16] text-xs font-space"
+                      className="flex items-center justify-between bg-[#17171D] p-2.5 rounded-lg border border-white/10 text-xs font-space"
                     >
                       <div className="flex items-center gap-2">
-                        <BrandLogo brand={item.product.brand} size="sm" />
+                        <div className="p-0.5 rounded-md bg-[#111116] border border-white/10">
+                          <BrandLogo brand={item.product.brand} size="sm" />
+                        </div>
                         <div>
-                          <h5 className="font-black text-[#090D16] text-xs uppercase font-display">
+                          <h5 className="font-black text-[#FFFFFF] text-xs uppercase font-display">
                             {locProd.name}
                           </h5>
-                          <span className="text-[10px] text-neutral-600 font-bold font-space">
+                          <span className="text-[10px] text-[#A1A1AA] font-bold font-space">
                             Qty: {item.quantity} • {item.product.selectedTier?.label || locProd.durationBadge}
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-black text-[#DC2626] font-space block">
+                        <span className="font-black text-[#FF9D24] font-space block">
                           {formatPriceByLanguage(itemBaseIdr * item.quantity, language)}
                         </span>
                         {item.quantity > 1 && (
-                          <span className="text-[10px] text-neutral-400 block font-space">
+                          <span className="text-[10px] text-[#A1A1AA] block font-space">
                             ({formatPriceByLanguage(itemBaseIdr, language)} / item)
                           </span>
                         )}
@@ -583,8 +585,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {checkoutError && (
-              <div className="mb-4 p-3 bg-rose-100 border-2 border-rose-600 rounded-xl flex items-center gap-2.5 text-xs text-rose-900 font-bold shadow-[2px_2px_0px_#e11d48]">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <div className="mb-4 p-3 bg-rose-500/15 border border-rose-500/40 rounded-xl flex items-center gap-2.5 text-xs text-rose-300 font-bold">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
                 <span>{checkoutError}</span>
               </div>
             )}
@@ -592,7 +594,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <form onSubmit={handleProceedToPayment} className="space-y-3 sm:space-y-4">
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
+                  <label className="block text-[11px] font-black text-[#A1A1AA] uppercase mb-1 font-space">
                     {t('checkout.full_name')}
                   </label>
                   <input
@@ -606,12 +608,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     })}
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
+                    className="w-full px-3.5 py-2.5 text-xs bg-[#111116] border border-white/15 focus:border-[#FF7A00] rounded-xl text-[#FFFFFF] font-bold placeholder-[#A1A1AA]/60 focus:outline-hidden transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1.5 font-space">
+                  <label className="block text-[11px] font-black text-[#A1A1AA] uppercase mb-1.5 font-space">
                     {pick({
                       id: 'Alamat Email (Penerima Akun / Kredensial) *',
                       en: 'Email Address (To Receive Credentials) *',
@@ -628,10 +630,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         setEmailMode('use_mine');
                         setCheckoutError(null);
                       }}
-                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border-2 border-[#090D16] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         emailMode === 'use_mine'
-                          ? 'bg-[#090D16] text-white shadow-[2px_2px_0px_#DC2626]'
-                          : 'bg-white text-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                          ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24] shadow-[0_0_16px_rgba(255,122,0,0.3)]'
+                          : 'bg-[#111116] text-[#A1A1AA] border-white/15 hover:border-[#FF7A00]/50 hover:text-white'
                       }`}
                     >
                       {pick({
@@ -648,10 +650,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         setEmailMode('create_new');
                         setCheckoutError(null);
                       }}
-                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border-2 border-[#090D16] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wide border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         emailMode === 'create_new'
-                          ? 'bg-[#DC2626] text-white shadow-[2px_2px_0px_#090D16]'
-                          : 'bg-white text-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                          ? 'bg-gradient-to-r from-[#FF7A00] to-[#FF9D24] text-[#09090D] border-[#FF9D24] shadow-[0_0_16px_rgba(255,122,0,0.3)]'
+                          : 'bg-[#111116] text-[#A1A1AA] border-white/15 hover:border-[#FF7A00]/50 hover:text-white'
                       }`}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -671,13 +673,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       placeholder="email@anda.com"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
+                      className="w-full px-3.5 py-2.5 text-xs bg-[#111116] border border-white/15 focus:border-[#FF7A00] rounded-xl text-[#FFFFFF] font-bold placeholder-[#A1A1AA]/60 focus:outline-hidden transition-colors"
                     />
                   ) : (
-                    <div className="p-3 bg-amber-50 border-2 border-[#090D16] rounded-xl shadow-[2px_2px_0px_#090D16] space-y-2.5 font-space">
+                    <div className="p-3 bg-[#111116] border border-[rgba(255,122,0,0.35)] rounded-xl space-y-2.5 font-space">
                       <div className="flex items-center gap-1.5">
-                        <Lock className="w-3 h-3 text-[#DC2626] flex-shrink-0" />
-                        <span className="text-[10px] font-black uppercase text-[#090D16] tracking-wide">
+                        <Lock className="w-3 h-3 text-[#FF7A00] flex-shrink-0" />
+                        <span className="text-[10px] font-black uppercase text-[#FF9D24] tracking-wide">
                           {(() => {
                             const productNames = items
                               .map((item) => localizeProduct(item.product, language).name)
@@ -694,23 +696,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                       <div className="space-y-1.5">
                         {/* Generated Email */}
-                        <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border-2 border-[#090D16]">
+                        <div className="flex items-center justify-between gap-2 bg-[#17171D] px-3 py-2 rounded-lg border border-white/15">
                           <div className="min-w-0">
-                            <span className="text-[9px] font-black uppercase text-neutral-500 block">
+                            <span className="text-[9px] font-black uppercase text-[#A1A1AA] block">
                               Email
                             </span>
-                            <span className="text-xs font-black text-[#090D16] font-mono truncate block">
+                            <span className="text-xs font-black text-[#FFFFFF] font-mono truncate block">
                               {generatedAccount.email}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCopyAccountField('email', generatedAccount.email)}
-                            className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                            className="px-2 py-1 rounded bg-[#111116] hover:bg-[#FF7A00] hover:text-[#09090D] border border-white/15 text-[10px] font-black text-[#FF9D24] flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors"
                           >
                             {copiedField === 'email' ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-600" />
+                                <Check className="w-3 h-3 text-emerald-400" />
                                 <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
                               </>
                             ) : (
@@ -723,23 +725,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </div>
 
                         {/* Generated Password */}
-                        <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border-2 border-[#090D16]">
+                        <div className="flex items-center justify-between gap-2 bg-[#17171D] px-3 py-2 rounded-lg border border-white/15">
                           <div className="min-w-0">
-                            <span className="text-[9px] font-black uppercase text-neutral-500 block">
+                            <span className="text-[9px] font-black uppercase text-[#A1A1AA] block">
                               Password
                             </span>
-                            <span className="text-xs font-black text-[#DC2626] font-mono truncate block">
+                            <span className="text-xs font-black text-[#FF9D24] font-mono truncate block">
                               {generatedAccount.password}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCopyAccountField('password', generatedAccount.password)}
-                            className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                            className="px-2 py-1 rounded bg-[#111116] hover:bg-[#FF7A00] hover:text-[#09090D] border border-white/15 text-[10px] font-black text-[#FF9D24] flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors"
                           >
                             {copiedField === 'password' ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-600" />
+                                <Check className="w-3 h-3 text-emerald-400" />
                                 <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
                               </>
                             ) : (
@@ -752,7 +754,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </div>
                       </div>
 
-                      <p className="text-[10px] font-bold text-amber-900">
+                      <p className="text-[10px] font-bold text-[#A1A1AA]">
                         {pick({
                           id: 'Simpan email & password di atas untuk login ke akun Anda.',
                           en: 'Save the email & password above to log into your account.',
@@ -765,7 +767,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black text-[#090D16] uppercase mb-1 font-space">
+                  <label className="block text-[11px] font-black text-[#A1A1AA] uppercase mb-1 font-space">
                     {pick({
                       id: 'Nomor WhatsApp (Opsional untuk Notifikasi)',
                       en: 'WhatsApp Number (Optional for Alerts)',
@@ -778,14 +780,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     placeholder="08123456789"
                     value={customerWhatsApp}
                     onChange={(e) => setCustomerWhatsApp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#090D16] rounded-xl text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden shadow-[2px_2px_0px_#090D16]"
+                    className="w-full px-3.5 py-2.5 text-xs bg-[#111116] border border-white/15 focus:border-[#FF7A00] rounded-xl text-[#FFFFFF] font-bold placeholder-[#A1A1AA]/60 focus:outline-hidden transition-colors"
                   />
                 </div>
               </div>
 
               {/* Payment Method Selector */}
               <div className="space-y-2">
-                <label className="block text-[11px] font-black text-[#090D16] uppercase font-space">
+                <label className="block text-[11px] font-black text-[#A1A1AA] uppercase font-space">
                   {pick({
                     id: 'Pilih Metode Pembayaran',
                     en: 'Select Payment Method',
@@ -797,13 +799,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('QRIS')}
-                    className={`py-3 px-4 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
+                    className={`py-3 px-4 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                       !isUsdtSelected
-                        ? 'bg-red-50 border-[#DC2626] shadow-[3px_3px_0px_#DC2626]'
-                        : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                        ? 'bg-[#FF7A00]/20 border-[#FF7A00] text-[#FF9D24] shadow-[0_0_16px_rgba(255,122,0,0.25)]'
+                        : 'bg-[#111116] border-white/15 text-[#A1A1AA] hover:border-[#FF7A00]/50 hover:text-white'
                     }`}
                   >
-                    <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                    <span className="text-xs font-black uppercase font-space">
                       QRIS
                     </span>
                   </button>
@@ -811,13 +813,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('USDT_BEP20')}
-                    className={`py-3 px-4 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
+                    className={`py-3 px-4 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                       isUsdtSelected
-                        ? 'bg-emerald-50 border-emerald-700 shadow-[3px_3px_0px_#047857]'
-                        : 'bg-white border-[#090D16] hover:bg-neutral-50 shadow-[2px_2px_0px_#090D16]'
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.25)]'
+                        : 'bg-[#111116] border-white/15 text-[#A1A1AA] hover:border-emerald-500/50 hover:text-white'
                     }`}
                   >
-                    <span className="text-xs font-black text-[#090D16] uppercase font-space">
+                    <span className="text-xs font-black uppercase font-space">
                       USDT (BEP20)
                     </span>
                   </button>
@@ -825,8 +827,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               {/* Price Breakdown */}
-              <div className="bg-white rounded-xl p-4 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] space-y-2 text-xs font-space">
-                <div className="flex justify-between text-neutral-600 font-bold">
+              <div className="bg-[#111116] rounded-xl p-4 border border-[rgba(255,122,0,0.28)] space-y-2 text-xs font-space">
+                <div className="flex justify-between text-[#A1A1AA] font-bold">
                   <span>
                     {pick({
                       id: `Subtotal (${items.length} item):`,
@@ -835,13 +837,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: `Subjumlah (${items.length} item):`,
                     })}
                   </span>
-                  <span className="font-black text-[#090D16]">
+                  <span className="font-black text-[#FFFFFF]">
                     {isUsdtSelected ? formatUsdt(previewTotalUsdt) : formatPriceByLanguage(baseTotalIdr, language)}
                   </span>
                 </div>
 
                 {isUsdtSelected ? (
-                  <div className="flex justify-between items-center text-neutral-600 font-bold">
+                  <div className="flex justify-between items-center text-[#A1A1AA] font-bold">
                     <span>
                       {pick({
                         id: 'Jaringan & Biaya Layanan:',
@@ -850,12 +852,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         ms: 'Rangkaian & Caj:',
                       })}
                     </span>
-                    <span className="font-black text-emerald-700 font-mono">
+                    <span className="font-black text-emerald-400 font-mono">
                       BEP20 • {pick({ id: 'Gratis (0 USDT)', en: 'Free (0 USDT)', zh: '免费 (0 USDT)', ms: 'Percuma (0 USDT)' })}
                     </span>
                   </div>
                 ) : (
-                  <div className="flex justify-between items-center text-neutral-600 font-bold">
+                  <div className="flex justify-between items-center text-[#A1A1AA] font-bold">
                     <span className="flex items-center gap-1.5">
                       <span>
                         {pick({
@@ -865,17 +867,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           ms: 'Caj Perkhidmatan:',
                         })}
                       </span>
-                      <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-600 px-1.5 py-0.5 rounded font-mono font-bold">
+                      <span className="text-[10px] bg-[#FF7A00]/15 text-[#FF9D24] border border-[#FF7A00]/35 px-1.5 py-0.5 rounded font-mono font-bold">
                         +{uniqueCode}
                       </span>
                     </span>
-                    <span className="font-black text-amber-900 font-mono">
+                    <span className="font-black text-[#FF9D24] font-mono">
                       +{formatPriceByLanguage(uniqueCode, language)}
                     </span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-neutral-600 font-bold">
+                <div className="flex justify-between text-[#A1A1AA] font-bold">
                   <span>
                     {pick({
                       id: isUsdtSelected ? 'Kurs Konversi USDT:' : 'Kurs Hari Ini:',
@@ -884,7 +886,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       ms: isUsdtSelected ? 'Kadar Tukaran USDT:' : 'Kadar Tukaran Semasa:',
                     })}
                   </span>
-                  <span className="font-black text-[#090D16]">
+                  <span className="font-black text-[#FFFFFF]">
                     {isUsdtSelected
                       ? `1 USDT ≈ ${formatIdr(currentExchangeRate)}`
                       : language === 'zh'
@@ -898,7 +900,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {!isUsdtSelected && language !== 'id' && (
-                  <div className="flex justify-between text-neutral-600 font-bold">
+                  <div className="flex justify-between text-[#A1A1AA] font-bold">
                     <span>
                       {pick({
                         id: 'Total dalam Rupiah (QRIS):',
@@ -907,11 +909,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         ms: 'Jumlah dalam Rupiah (QRIS):',
                       })}
                     </span>
-                    <span className="font-black text-[#090D16] font-mono">{formatIdr(previewFinalTotalIdr)}</span>
+                    <span className="font-black text-[#FFFFFF] font-mono">{formatIdr(previewFinalTotalIdr)}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between items-baseline text-[#090D16] font-black pt-2 border-t-2 border-[#090D16]">
+                <div className="flex justify-between items-baseline text-[#FFFFFF] font-black pt-2 border-t border-white/15">
                   <div>
                     <span className="text-sm font-black block font-space">
                       {pick({
@@ -921,7 +923,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         ms: 'Jumlah Bayaran:',
                       })}
                     </span>
-                    <span className="text-[10px] text-amber-800 font-bold block font-space">
+                    <span className="text-[10px] text-[#FF9D24] font-bold block font-space">
                       {isUsdtSelected
                         ? pick({
                             id: '✓ Transfer via jaringan BEP20 (BNB Smart Chain)',
@@ -940,7 +942,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <div className="text-right">
                     <span
                       className={`text-base sm:text-lg font-black font-space font-mono block ${
-                        isUsdtSelected ? 'text-emerald-700' : 'text-[#DC2626]'
+                        isUsdtSelected ? 'text-emerald-400' : 'text-[#FF9D24]'
                       }`}
                     >
                       {isUsdtSelected
@@ -948,7 +950,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         : formatPriceByLanguage(previewFinalTotalIdr, language)}
                     </span>
                     {(isUsdtSelected || language !== 'id') && (
-                      <span className="text-[11px] text-neutral-500 font-bold font-mono block">
+                      <span className="text-[11px] text-[#A1A1AA] font-bold font-mono block">
                         ≈ {formatIdr(previewFinalTotalIdr)}
                       </span>
                     )}
@@ -959,10 +961,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoadingCheckout}
-                className={`w-full py-3.5 rounded-xl text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space ${
+                className={`w-full py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-space ${
                   isUsdtSelected
-                    ? 'bg-emerald-600 hover:bg-emerald-700'
-                    : 'bg-[#DC2626] hover:bg-[#b91c1c]'
+                    ? 'bg-emerald-500 hover:bg-emerald-400 text-[#09090D] shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+                    : 'chakra-btn-primary'
                 }`}
               >
                 {isLoadingCheckout ? (
@@ -986,7 +988,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-yellow-300" />
+                    <Sparkles className="w-4 h-4" />
                     <span>
                       {isUsdtSelected
                         ? pick({
@@ -1013,7 +1015,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className="flex items-center justify-between gap-2 pr-10 sm:pr-12">
               <button
                 onClick={() => setStep('form')}
-                className="flex items-center gap-1 text-xs font-black text-[#090D16] hover:text-[#DC2626] cursor-pointer font-space uppercase"
+                className="flex items-center gap-1 text-xs font-black text-[#A1A1AA] hover:text-[#FF9D24] cursor-pointer font-space uppercase transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>
@@ -1025,8 +1027,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   })}
                 </span>
               </button>
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
-                <Clock className="w-3.5 h-3.5 animate-spin" />
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#FF9D24] bg-[#111116] border border-[rgba(255,122,0,0.35)] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5 animate-spin text-[#FF7A00]" />
                 <span>
                   {pick({
                     id: 'Sisa Waktu:',
@@ -1049,7 +1051,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     setUniqueCode(Math.floor(100 + Math.random() * 900));
                     setStep('form');
                   }}
-                  className="px-2.5 py-1 rounded bg-[#DC2626] text-white text-[10px] font-black uppercase border border-[#090D16] cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-[#A51D24] text-white text-[10px] font-black uppercase border border-white/15 cursor-pointer"
                 >
                   {pick({
                     id: 'Waktu Habis • Buat Ulang',
@@ -1063,28 +1065,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {/* Payment Card: USDT (BEP20) OR Official Indonesian Dynamic QRIS */}
             {activeOrder?.paymentMethodCode === 'USDT_BEP20' ? (
-              <div className="bg-white rounded-2xl border-2 border-[#090D16] p-4 sm:p-5 shadow-[4px_4px_0px_#090D16] flex flex-col items-center text-center relative overflow-hidden">
+              <div className="bg-[#111116] rounded-2xl border border-emerald-500/35 p-4 sm:p-5 flex flex-col items-center text-center relative overflow-hidden">
                 {/* Header BSC & USDT BEP20 */}
-                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b-2 border-neutral-200 mb-2 font-space">
-                  <div className="bg-amber-400 text-[#090D16] text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b border-white/10 mb-2 font-space">
+                  <div className="bg-[#FF7A00] text-[#09090D] text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded">
                     BNB SMART CHAIN
                   </div>
-                  <div className="bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                  <div className="bg-emerald-500 text-[#09090D] text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded">
                     USDT (BEP20)
                   </div>
                 </div>
 
                 <div className="mb-2">
-                  <div className="text-[11px] font-black text-emerald-700 uppercase tracking-wider mb-0.5 font-mono">
+                  <div className="text-[11px] font-black text-emerald-400 uppercase tracking-wider mb-0.5 font-mono">
                     Order ID: {activeOrder?.orderNumber}
                   </div>
-                  <h4 className="text-sm sm:text-base font-black text-[#090D16] uppercase tracking-tight font-display">
+                  <h4 className="text-sm sm:text-base font-black text-[#FFFFFF] uppercase tracking-tight font-display">
                     BuyBits Crypto Wallet
                   </h4>
                 </div>
 
-                {/* Scannable BEP20 Wallet QR */}
-                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[240px] w-full flex flex-col items-center">
+                {/* Scannable BEP20 Wallet QR — High contrast white backing */}
+                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-emerald-500/60 shadow-[0_0_24px_rgba(16,185,129,0.2)] my-1.5 max-w-[240px] w-full flex flex-col items-center">
                   <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
                     <span className="text-amber-700">BEP20 / BSC</span>
                     <span className="text-emerald-700">USDT ONLY</span>
@@ -1100,7 +1102,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 {/* Strict Network Notice & Wallet Address Box */}
                 <div className="w-full mt-2 space-y-2 text-left">
-                  <div className="px-3 py-1.5 bg-amber-100 border-2 border-[#090D16] rounded-lg text-[10px] font-black text-amber-950 text-center">
+                  <div className="px-3 py-1.5 bg-[#FF7A00]/15 border border-[#FF7A00]/40 rounded-lg text-[10px] font-black text-[#FF9D24] text-center">
                     {pick({
                       id: `⚠️ Wajib kirim lewat jaringan: ${USDT_BEP20_NETWORK}`,
                       en: `⚠️ Must send via network: ${USDT_BEP20_NETWORK}`,
@@ -1109,9 +1111,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     })}
                   </div>
 
-                  <div className="bg-[#F5F2EA] rounded-xl p-3 border-2 border-[#090D16]">
+                  <div className="bg-[#17171D] rounded-xl p-3 border border-white/15">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[10px] font-black text-neutral-600 uppercase font-space">
+                      <span className="text-[10px] font-black text-[#A1A1AA] uppercase font-space">
                         {pick({
                           id: 'Alamat Wallet USDT (BEP20):',
                           en: 'USDT (BEP20) Wallet Address:',
@@ -1127,11 +1129,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS
                           )
                         }
-                        className="px-2 py-1 rounded bg-white hover:bg-amber-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1 rounded bg-[#111116] hover:bg-[#FF7A00] hover:text-[#09090D] border border-white/15 text-[10px] font-black text-[#FF9D24] flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         {copiedField === 'wallet' ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-600" />
+                            <Check className="w-3 h-3 text-emerald-400" />
                             <span>{pick({ id: 'Disalin', en: 'Copied', zh: '已复制', ms: 'Disalin' })}</span>
                           </>
                         ) : (
@@ -1142,15 +1144,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         )}
                       </button>
                     </div>
-                    <div className="bg-white px-2.5 py-2 rounded-lg border border-[#090D16] font-mono text-[11px] font-black text-[#090D16] break-all select-all">
+                    <div className="bg-[#111116] px-2.5 py-2 rounded-lg border border-white/10 font-mono text-[11px] font-black text-[#FFFFFF] break-all select-all">
                       {activeOrder.cryptoWalletAddress || USDT_BEP20_WALLET_ADDRESS}
                     </div>
                   </div>
                 </div>
 
                 {/* Exact Amount To Pay (USDT) */}
-                <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
-                  <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
+                <div className="w-full bg-[#17171D] rounded-xl p-3.5 border border-emerald-500/35 mt-2 text-center">
+                  <span className="text-[10px] font-black text-[#A1A1AA] uppercase tracking-wider block font-space">
                     {pick({
                       id: 'Jumlah Tepat USDT yang Harus Dikirim:',
                       en: 'Exact USDT Amount to Send:',
@@ -1159,7 +1161,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     })}
                   </span>
                   <div className="flex items-center justify-center gap-2 mt-1">
-                    <span className="text-2xl sm:text-3xl font-black text-emerald-700 font-space font-mono">
+                    <span className="text-2xl sm:text-3xl font-black text-emerald-400 font-space font-mono">
                       {formatUsdt(activeOrder.totalUsdt || 0)}
                     </span>
                     <button
@@ -1170,48 +1172,48 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           Number(activeOrder.totalUsdt || 0).toFixed(2)
                         )
                       }
-                      className="px-2 py-1 rounded bg-white hover:bg-amber-200 border border-[#090D16] text-[10px] font-black text-[#090D16] flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-1 rounded bg-[#111116] hover:bg-[#FF7A00] hover:text-[#09090D] border border-white/15 text-[10px] font-black text-[#FF9D24] flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       {copiedField === 'usdt_amount' ? (
-                        <Check className="w-3 h-3 text-emerald-600" />
+                        <Check className="w-3 h-3 text-emerald-400" />
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
                       <span>{copiedField === 'usdt_amount' ? 'Disalin' : 'Salin'}</span>
                     </button>
                   </div>
-                  <div className="mt-1 text-[11px] font-bold text-neutral-600 font-mono">
+                  <div className="mt-1 text-[11px] font-bold text-[#A1A1AA] font-mono">
                     ≈ {formatIdr(activeOrder.finalTotalIdr || 0)}
                   </div>
                 </div>
               </div>
             ) : (
               /* Official Indonesian Dynamic QRIS Card using foto/qris.png */
-              <div className="bg-white rounded-2xl border-2 border-[#090D16] p-4 sm:p-5 shadow-[4px_4px_0px_#090D16] flex flex-col items-center text-center relative overflow-hidden">
+              <div className="bg-[#111116] rounded-2xl border border-[rgba(255,122,0,0.32)] p-4 sm:p-5 flex flex-col items-center text-center relative overflow-hidden">
                 {/* Header ALIPAY+ & QRIS */}
-                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b-2 border-neutral-200 mb-2 font-space">
-                  <div className="bg-[#1677FF] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                <div className="w-full flex items-center justify-center gap-2 pb-3 border-b border-white/10 mb-2 font-space">
+                  <div className="bg-[#1677FF] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded">
                     ALIPAY+
                   </div>
-                  <div className="bg-[#DC2626] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded border border-[#090D16] shadow-[1px_1px_0px_#090D16]">
+                  <div className="bg-gradient-to-r from-[#FF7A00] to-[#A51D24] text-white text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded">
                     QRIS
                   </div>
                 </div>
 
                 <div className="mb-2">
-                  <div className="text-[11px] font-black text-[#DC2626] uppercase tracking-wider mb-0.5 font-mono">
+                  <div className="text-[11px] font-black text-[#FF9D24] uppercase tracking-wider mb-0.5 font-mono">
                     Order ID: {activeOrder?.orderNumber}
                   </div>
-                  <h4 className="text-sm sm:text-base font-black text-[#090D16] uppercase tracking-tight font-display">
+                  <h4 className="text-sm sm:text-base font-black text-[#FFFFFF] uppercase tracking-tight font-display">
                     Toko Kelontong
                   </h4>
                 </div>
 
-                {/* Scannable Dynamic QRIS Container */}
-                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] my-1.5 max-w-[260px] sm:max-w-[280px] w-full flex flex-col items-center">
+                {/* Scannable Dynamic QRIS Container — Pure white QR backing for fast camera scan */}
+                <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border-2 border-[#FF7A00] shadow-[0_0_24px_rgba(255,122,0,0.25)] my-1.5 max-w-[260px] sm:max-w-[280px] w-full flex flex-col items-center">
                   <div className="w-full flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200 text-[9px] font-black font-space">
                     <span className="text-[#1677FF]">ALIPAY+ SUPPORTED</span>
-                    <span className="text-[#DC2626]">
+                    <span className="text-[#A51D24]">
                       {qrisPayload ? 'DYNAMIC QRIS' : 'GPN QRIS STATIS'}
                     </span>
                   </div>
@@ -1244,8 +1246,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {/* Exact Amount To Pay */}
-                <div className="w-full bg-[#F5F2EA] rounded-xl p-3.5 border-2 border-[#090D16] mt-2 text-center">
-                  <span className="text-[10px] font-black text-neutral-600 uppercase tracking-wider block font-space">
+                <div className="w-full bg-[#17171D] rounded-xl p-3.5 border border-[rgba(255,122,0,0.3)] mt-2 text-center">
+                  <span className="text-[10px] font-black text-[#A1A1AA] uppercase tracking-wider block font-space">
                     {pick({
                       id: 'Jumlah Nominal Tepat yang Harus Dibayar:',
                       en: 'Exact Amount to Pay:',
@@ -1254,16 +1256,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     })}
                   </span>
                   <div className="flex items-center justify-center gap-2 mt-1">
-                    <span className="text-2xl sm:text-3xl font-black text-[#DC2626] font-space font-mono">
+                    <span className="text-2xl sm:text-3xl font-black text-[#FF9D24] font-space font-mono">
                       {formatIdr(activeOrder?.finalTotalIdr || 0)}
                     </span>
                   </div>
                   {language !== 'id' && (
                     <div className="mt-1 flex items-center justify-center gap-1.5">
-                      <span className="text-xs font-black text-[#090D16] font-space font-mono">
+                      <span className="text-xs font-black text-[#FFFFFF] font-space font-mono">
                         ≈ {formatPriceByLanguage(activeOrder?.finalTotalIdr || 0, language)}
                       </span>
-                      <span className="text-[10px] text-neutral-500 font-bold">
+                      <span className="text-[10px] text-[#A1A1AA] font-bold">
                         ({language === 'zh' ? '已折算人民币 ¥' : language === 'ms' ? 'Kadar Ringgit RM' : 'USD Equivalent $'})
                       </span>
                     </div>
@@ -1281,7 +1283,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   setProofError(null);
                   setStep('upload');
                 }}
-                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150"
+                className="chakra-btn-primary w-full py-3.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
                 <span>
@@ -1302,7 +1304,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <button
                 type="button"
                 onClick={() => setStep('payment')}
-                className="flex items-center gap-1 text-xs font-black text-[#090D16] hover:text-[#DC2626] cursor-pointer font-space uppercase"
+                className="flex items-center gap-1 text-xs font-black text-[#A1A1AA] hover:text-[#FF9D24] cursor-pointer font-space uppercase transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>
@@ -1321,8 +1323,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       })}
                 </span>
               </button>
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#DC2626] bg-white border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
-                <Clock className="w-3.5 h-3.5 animate-spin" />
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#FF9D24] bg-[#111116] border border-[rgba(255,122,0,0.35)] px-2.5 sm:px-3 py-1 rounded-md font-mono whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5 animate-spin text-[#FF7A00]" />
                 <span>
                   {pick({
                     id: 'Sisa Waktu:',
@@ -1336,17 +1338,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {/* Order & Nominal Reminder Summary */}
-            <div className="bg-white rounded-xl p-3.5 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] flex items-center justify-between gap-3 text-xs font-space">
+            <div className="bg-[#111116] rounded-xl p-3.5 border border-white/15 flex items-center justify-between gap-3 text-xs font-space">
               <div>
-                <span className="text-[10px] font-black text-neutral-500 uppercase block">
+                <span className="text-[10px] font-black text-[#A1A1AA] uppercase block">
                   Order ID ({activeOrder?.paymentMethodCode === 'USDT_BEP20' ? 'USDT BEP20' : 'QRIS'})
                 </span>
-                <span className="font-mono font-black text-[#090D16]">
+                <span className="font-mono font-black text-[#FFFFFF]">
                   #{activeOrder?.orderNumber}
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-black text-neutral-500 uppercase block">
+                <span className="text-[10px] font-black text-[#A1A1AA] uppercase block">
                   {pick({
                     id: 'Total Tagihan',
                     en: 'Amount Due',
@@ -1357,8 +1359,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span
                   className={`font-mono font-black text-sm sm:text-base ${
                     activeOrder?.paymentMethodCode === 'USDT_BEP20'
-                      ? 'text-emerald-700'
-                      : 'text-[#DC2626]'
+                      ? 'text-emerald-400'
+                      : 'text-[#FF9D24]'
                   }`}
                 >
                   {activeOrder?.paymentMethodCode === 'USDT_BEP20' && activeOrder?.totalUsdt
@@ -1369,12 +1371,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {/* MANDATORY PAYMENT PROOF UPLOAD SECTION */}
-            <div className="p-4 bg-amber-50 border-2 border-[#090D16] shadow-[4px_4px_0px_#090D16] rounded-2xl space-y-3">
+            <div className="p-4 bg-[#111116] border border-[rgba(255,122,0,0.35)] rounded-2xl space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-400 border-2 border-[#090D16] text-[#090D16] flex items-center justify-center shadow-[1px_1px_0px_#090D16]">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF7A00] to-[#FF9D24] text-[#09090D] flex items-center justify-center shadow-[0_0_12px_rgba(255,122,0,0.35)]">
                   <UploadCloud className="w-4 h-4" />
                 </div>
-                <h4 className="text-xs font-black uppercase text-[#090D16] tracking-tight font-space">
+                <h4 className="text-xs font-black uppercase text-[#FFFFFF] tracking-tight font-space">
                   {pick({
                     id: 'Upload Pembayaran',
                     en: 'Upload Payment Receipt',
@@ -1395,12 +1397,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {proofImage ? (
                 /* Preview of Uploaded Proof */
-                <div className="p-3 bg-white rounded-xl border-2 border-[#7F1D1D] shadow-[3px_3px_0px_#DC2626] flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-lg overflow-hidden bg-neutral-100 border-2 border-[#090D16] flex-shrink-0 flex items-center justify-center">
+                <div className="p-3 bg-[#17171D] rounded-xl border border-emerald-500/45 flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-lg overflow-hidden bg-[#111116] border border-white/15 flex-shrink-0 flex items-center justify-center">
                     <img src={proofImage} alt="Bukti Transfer" className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1 text-[#DC2626] text-xs font-black uppercase font-space">
+                    <div className="flex items-center gap-1 text-emerald-400 text-xs font-black uppercase font-space">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
                         {pick({
@@ -1411,7 +1413,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         })}
                       </span>
                     </div>
-                    <p className="text-[10px] text-neutral-600 truncate font-mono mt-0.5">
+                    <p className="text-[10px] text-[#A1A1AA] truncate font-mono mt-0.5">
                       {proofFileName || 'bukti_transfer.png'}
                     </p>
                     <button
@@ -1420,7 +1422,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         setProofImage('');
                         setProofFileName('');
                       }}
-                      className="text-[10px] text-[#DC2626] font-black uppercase tracking-wider mt-0.5 flex items-center gap-1 cursor-pointer font-space"
+                      className="text-[10px] text-rose-400 hover:text-rose-300 font-black uppercase tracking-wider mt-0.5 flex items-center gap-1 cursor-pointer font-space"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>
@@ -1446,15 +1448,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   onClick={() => proofFileInputRef.current?.click()}
                   className={`p-4 rounded-xl border-2 border-dashed transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                     isDraggingProof
-                      ? 'border-[#DC2626] bg-red-100'
-                      : 'border-[#090D16] bg-white hover:bg-neutral-50'
+                      ? 'border-[#FF7A00] bg-[#FF7A00]/15'
+                      : 'border-white/20 bg-[#17171D] hover:border-[#FF7A00]/60'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-amber-100 border-2 border-[#090D16] text-[#090D16] flex items-center justify-center shadow-[2px_2px_0px_#090D16]">
+                  <div className="w-10 h-10 rounded-lg bg-[#111116] border border-[rgba(255,122,0,0.35)] text-[#FF7A00] flex items-center justify-center">
                     <FileImage className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-black text-[#090D16] block uppercase font-space">
+                    <span className="text-xs font-black text-[#FFFFFF] block uppercase font-space">
                       {pick({
                         id: 'Klik atau Tarik Foto Bukti Transfer ke Sini',
                         en: 'Click or Drag Transfer Receipt Here',
@@ -1462,14 +1464,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         ms: 'Klik atau Seret Gambar Resit Pemindahan ke Sini',
                       })}
                     </span>
-                    <span className="text-[10px] text-neutral-600 block font-space">
+                    <span className="text-[10px] text-[#A1A1AA] block font-space">
                       {pick({
                         id: 'Semua foto bisa diupload (Maks. 5MB) atau ',
                         en: 'Any photo format allowed (Max 5MB) or press ',
                         zh: '支持上传任意照片（最大 5MB）或按 ',
                         ms: 'Semua foto boleh dimuat naik (Maks. 5MB) atau tekan ',
                       })}
-                      <kbd className="px-1 py-0.5 bg-neutral-200 border border-[#090D16] rounded text-[9px] font-mono">Ctrl+V</kbd>
+                      <kbd className="px-1 py-0.5 bg-[#111116] border border-white/15 rounded text-[9px] font-mono text-[#FF9D24]">Ctrl+V</kbd>
                       {pick({
                         id: ' paste',
                         en: ' to paste',
@@ -1478,7 +1480,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       })}
                     </span>
                   </div>
-                  <span className="px-3 py-1 bg-[#090D16] text-white border-2 border-[#090D16] rounded-md text-[10px] font-black uppercase tracking-wider font-space shadow-[2px_2px_0px_#090D16]">
+                  <span className="px-3 py-1 bg-[#111116] text-[#FF9D24] border border-[rgba(255,122,0,0.35)] rounded-md text-[10px] font-black uppercase tracking-wider font-space">
                     {pick({
                       id: 'Unggah Bukti Struk',
                       en: 'Upload Receipt Image',
@@ -1490,8 +1492,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               )}
 
               {proofError && (
-                <div className="p-2.5 bg-rose-100 border-2 border-rose-600 rounded-lg flex items-center gap-2 text-xs text-rose-900 font-bold">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <div className="p-2.5 bg-rose-500/15 border border-rose-500/40 rounded-lg flex items-center gap-2 text-xs text-rose-300 font-bold">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
                   <span>{proofError}</span>
                 </div>
               )}
@@ -1504,11 +1506,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 id="btn-confirm-payment"
                 onClick={handleConfirmPayment}
                 disabled={isVerifyingPayment}
-                className="w-full py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[4px_4px_0px_#7F1D1D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090D16] active:translate-x-1 active:translate-y-1 active:shadow-[1px_1px_0px_#090D16] flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 disabled:opacity-60"
+                className="chakra-btn-primary w-full py-3.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isVerifyingPayment ? (
                   <>
-                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-4 h-4 border-2 border-[#09090D] border-t-transparent rounded-full animate-spin" />
                     <span>
                       {pick({
                         id: 'Memverifikasi Bukti Pembayaran...',
@@ -1538,13 +1540,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
         {/* Dedicated High-Contrast Telegram Support Card (shared on QRIS/USDT & Upload steps) */}
         {step !== 'form' && (
-          <div className="mt-3 p-3 bg-sky-50 border-2 border-[#090D16] shadow-[3px_3px_0px_#090D16] rounded-xl flex items-center justify-between gap-3 text-left font-space">
+          <div className="mt-3 p-3 bg-[#111116] border border-[#2AABEE]/35 rounded-xl flex items-center justify-between gap-3 text-left font-space">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#2AABEE] text-white border-2 border-[#090D16] flex items-center justify-center flex-shrink-0 shadow-[1px_1px_0px_#090D16]">
+              <div className="w-8 h-8 rounded-lg bg-[#2AABEE]/15 text-[#2AABEE] border border-[#2AABEE]/40 flex items-center justify-center flex-shrink-0">
                 <Send className="w-4 h-4 translate-x-[-0.5px]" />
               </div>
               <div>
-                <span className="text-xs font-black text-[#090D16] block font-space">
+                <span className="text-xs font-black text-[#FFFFFF] block font-space">
                   {pick({
                     id: 'Bantuan & Konfirmasi',
                     en: 'Help & Confirmation',
@@ -1552,8 +1554,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     ms: 'Bantuan & Pengesahan',
                   })}
                 </span>
-                <span className="text-[10px] text-neutral-600 font-bold block font-space">
-                  Telegram: <b>@buybitsofficial</b>
+                <span className="text-[10px] text-[#A1A1AA] font-bold block font-space">
+                  Telegram: <b className="text-[#2AABEE]">@buybitsofficial</b>
                 </span>
               </div>
             </div>
@@ -1562,7 +1564,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               href="https://t.me/buybitsofficial"
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-1.5 rounded-lg bg-[#2AABEE] text-white text-xs font-black uppercase tracking-wider flex items-center gap-1 border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex-shrink-0 cursor-pointer font-space"
+              className="px-3.5 py-1.5 rounded-lg bg-[#2AABEE] hover:bg-[#1E96D1] text-[#09090D] text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-colors flex-shrink-0 cursor-pointer font-space"
             >
               <span>
                 {pick({
