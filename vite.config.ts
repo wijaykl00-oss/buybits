@@ -6,6 +6,7 @@ import { defineConfig, Plugin } from 'vite';
 function apiServerPlugin(): Plugin {
   const mountApi = async (middlewares: any, label: string) => {
     try {
+      process.env.VITE_API_MIDDLEWARE = '1';
       const { app } = await import('./server/index.js');
       middlewares.use(app);
       console.log(`[Vite] Backend API routes successfully mounted on ${label} (/api)`);

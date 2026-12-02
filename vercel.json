@@ -1,0 +1,18 @@
+{
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 30,
+      "includeFiles": "data_store/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__path=$1"
+    },
+    {
+      "source": "/((?!api/|assets/|foto/|naruto/|.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

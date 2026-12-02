@@ -1,13 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { Order, InventoryItem, Product, AdminAuditLog } from '../src/types.js';
 import { ALL_PRODUCTS, USD_TO_IDR_RATE } from '../src/data/products.js';
 import { AdminAccountRecord, hashPasswordScrypt } from './adminAuth.js';
+import { getWritableDataDir, resolveReadableDataFile } from './dataDir.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.join(__dirname, '../data_store');
+const DATA_DIR = getWritableDataDir();
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 export interface DatabaseSchema {
@@ -124,8 +122,9 @@ export class Database {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
 
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const readableDbFile = resolveReadableDataFile('db.json');
+      if (fs.existsSync(readableDbFile)) {
+        const raw = fs.readFileSync(readableDbFile, 'utf-8');
         this.data = JSON.parse(raw);
         // Ensure inventory exists for all catalog products (including newly added products)
         if (!this.data.inventory || this.data.inventory.length === 0) {

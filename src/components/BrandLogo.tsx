@@ -7,6 +7,23 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
 }
 
+function renderImageLogo(
+  src: string,
+  alt: string,
+  sizeClasses: string,
+  className: string,
+  containerClass: string,
+  imgClass = 'w-full h-full object-cover'
+) {
+  return (
+    <div
+      className={`${sizeClasses} ${containerClass} overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
+    >
+      <img src={src} alt={alt} decoding="async" className={imgClass} />
+    </div>
+  );
+}
+
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   brand,
   className = '',
@@ -20,61 +37,33 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   switch (brand) {
     case 'claude':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#d97757] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
-        >
-          {/* Claude 8-pointed starburst / asterisk */}
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            className="w-3/5 h-3/5 text-white"
-          >
-            <line x1="12" y1="2" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
-          </svg>
-        </div>
+      return renderImageLogo(
+        '/logos/claude.png',
+        'Claude AI Logo',
+        sizeClasses,
+        className,
+        'bg-[#d97757]'
       );
 
     case 'google':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#1a73e8] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
-        >
-          {/* Google AI 4-point sparkle */}
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="w-3/5 h-3/5 text-white"
-          >
-            <path d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4772 12 22C12 16.4772 16.4772 12 22 12C16.4772 12 12 7.52285 12 2Z" />
-          </svg>
-        </div>
+      return renderImageLogo(
+        '/logos/gemini.png',
+        'Gemini AI Logo',
+        sizeClasses,
+        className,
+        'bg-white border border-neutral-200 p-1',
+        'w-full h-full object-contain'
       );
 
     case 'chatgpt':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#10a37f] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
-        >
-          {/* OpenAI Swirl */}
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-3/5 h-3/5 text-white"
-          >
-            <path d="M19.34 9.5a5.5 5.5 0 0 0-.49-3.9 5.57 5.57 0 0 0-4.9-2.76 5.8 5.8 0 0 0-2.31.48 5.53 5.53 0 0 0-4.3-2.18 5.6 5.6 0 0 0-5.32 3.86 5.52 5.52 0 0 0 .91 5.48 5.5 5.5 0 0 0-.49 3.9 5.57 5.57 0 0 0 4.9 2.76c.79 0 1.57-.16 2.31-.48a5.53 5.53 0 0 0 4.3 2.18 5.6 5.6 0 0 0 5.32-3.86 5.52 5.52 0 0 0-.91-5.48Z" />
-          </svg>
-        </div>
+    case 'openai':
+      return renderImageLogo(
+        '/logos/gpt.png',
+        'ChatGPT Logo',
+        sizeClasses,
+        className,
+        'bg-white border border-neutral-200 p-1.5',
+        'w-full h-full object-contain'
       );
 
     case 'kiro':
@@ -94,25 +83,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       );
 
     case 'cursor':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#171717] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
-        >
-          {/* 3D Isometric Cube Cursor Icon */}
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-3/5 h-3/5 text-white"
-          >
-            <path d="m21 16-9 5-9-5V8l9-5 9 5v8Z" />
-            <path d="m3 8 9 5 9-5" />
-            <path d="M12 13v8" />
-          </svg>
-        </div>
+      return renderImageLogo(
+        '/logos/cursor.png',
+        'Cursor AI Logo',
+        sizeClasses,
+        className,
+        'bg-[#0b1014]'
       );
 
     case 'qoder':
@@ -166,25 +142,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </div>
       );
 
-    case 'openai':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#10a37f] flex items-center justify-center shadow-sm flex-shrink-0 ${className}`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-3/5 h-3/5 text-white"
-          >
-            <circle cx="7.5" cy="15.5" r="4.5" />
-            <path d="m21 2-9.6 9.6" />
-            <path d="m15.5 7.5 3 3L22 7l-3-3-3.5 3.5Z" />
-          </svg>
-        </div>
+    case 'higgsfield':
+      return renderImageLogo(
+        '/logos/higgsfield.png',
+        'Higgsfield AI Logo',
+        sizeClasses,
+        className,
+        'bg-[#d3ff00]'
       );
 
     case 'netflix':
@@ -340,18 +304,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <span className="text-white font-black text-[11px] tracking-tight">
             AM
           </span>
-        </div>
-      );
-
-    case 'higgsfield':
-      return (
-        <div
-          className={`${sizeClasses} bg-[#111113] rounded-xl flex items-center justify-center shadow-xs flex-shrink-0 p-1.5 ${className}`}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full text-white">
-            <path d="M4 14c2-4 4-6 7-6s5 5 7 5c2 0 3-1 3-3" />
-            <path d="M4 17c3 0 5-3 8-3s4 4 8 2" />
-          </svg>
         </div>
       );
 

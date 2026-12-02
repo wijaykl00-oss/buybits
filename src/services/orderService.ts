@@ -336,6 +336,57 @@ export const MAX_PROOF_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const PROOF_FILE_INPUT_ACCEPT = 'image/*';
 
 /**
+ * Downsizes large smartphone camera photos (> ~1.8 MB base64) on the client so
+ * JSON upload payloads comfortably fit under Vercel's 4.5 MB serverless body limit
+ * without hurting receipt readability.
+ */
+async function compressProofImageIfNeeded(dataUrl: string): Promise<string> {
+  if (
+    typeof document === 'undefined' ||
+    typeof Image === 'undefined' ||
+    !dataUrl ||
+    dataUrl.length <= 2_400_000
+  ) {
+    return dataUrl;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX_DIM = 1600;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.85);
+        resolve(
+          compressed.startsWith('data:image/') && compressed.length < dataUrl.length
+            ? compressed
+            : dataUrl
+        );
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+/**
  * Shared client-side check before reading/uploading a payment proof photo.
  * Accepts any photo/image file up to 5 MB; rejects non-images and SVGs.
  */
@@ -426,6 +477,20 @@ export async function submitPaymentProof(
   const order = orders.find((o) => o.id === orderId || o.orderNumber === orderId);
   const targetId = order?.id || orderId;
   const uploadedAt = new Date().toISOString();
+  const optimizedImageUrl = await compressProofImageIfNeeded(proof.imageUrl);
+
+  const orderSnapshot = order
+    ? {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail,
+        customerWhatsApp: order.customerWhatsApp,
+        items: order.items,
+        uniqueCode: order.uniqueCode,
+        paymentMethodCode: order.paymentMethodCode || 'QRIS',
+      }
+    : undefined;
 
   const postProof = (idToPost: string) =>
     fetch(`/api/orders/${encodeURIComponent(idToPost)}/payment-proof`, {
@@ -435,8 +500,10 @@ export async function submitPaymentProof(
         orderId: idToPost,
         paymentProof: {
           ...proof,
+          imageUrl: optimizedImageUrl,
           uploadedAt,
         },
+        orderSnapshot,
       }),
     });
 

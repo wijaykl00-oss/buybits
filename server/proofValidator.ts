@@ -1,17 +1,15 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   PaymentProofValidation,
   PaymentCurrency,
   USDT_BEP20_WALLET_ADDRESS,
 } from '../src/types.js';
+import { getWritableDataDir } from './dataDir.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const PROOFS_DIR = path.join(__dirname, '../data_store/payment_proofs');
+const PROOFS_DIR = path.join(getWritableDataDir(), 'payment_proofs');
 
 export const MAX_PROOF_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const ALLOWED_PROOF_MIME_TYPES = [

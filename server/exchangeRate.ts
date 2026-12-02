@@ -1,10 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { getWritableDataDir, resolveReadableDataFile } from './dataDir.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.join(__dirname, '../data_store');
+const DATA_DIR = getWritableDataDir();
 const CACHE_FILE = path.join(DATA_DIR, 'exchange_rate.json');
 
 // Safe fallback exchange rate (used only if all APIs fail and no cache exists)
@@ -40,8 +38,9 @@ function isValidRate(rate: unknown): rate is number {
 
 function loadCachedRate(): StoredExchangeRate | null {
   try {
-    if (fs.existsSync(CACHE_FILE)) {
-      const raw = fs.readFileSync(CACHE_FILE, 'utf-8');
+    const readableCache = resolveReadableDataFile('exchange_rate.json');
+    if (fs.existsSync(readableCache)) {
+      const raw = fs.readFileSync(readableCache, 'utf-8');
       const parsed: StoredExchangeRate = JSON.parse(raw);
       if (isValidRate(parsed?.rate) && typeof parsed.timestamp === 'number') {
         return parsed;
@@ -164,13 +163,15 @@ export function initExchangeRateSystem(): void {
     fetchLiveExchangeRate().catch(() => {});
   }
 
-  // Automatic background refresh every 12 hours (well within 24h requirement)
-  const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
-  setInterval(() => {
-    fetchLiveExchangeRate().catch((err) => {
-      console.error('[ExchangeRate] Scheduled update error:', err);
-    });
-  }, TWELVE_HOURS_MS);
+  // Automatic background refresh every 12 hours (only on long-running servers)
+  if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    setInterval(() => {
+      fetchLiveExchangeRate().catch((err) => {
+        console.error('[ExchangeRate] Scheduled update error:', err);
+      });
+    }, TWELVE_HOURS_MS).unref();
+  }
 }
 
 /**

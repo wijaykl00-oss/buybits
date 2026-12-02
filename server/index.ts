@@ -7,7 +7,7 @@ import zlib from 'zlib';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { db, dbMutex } from './db.js';
 import { generateDynamicQRIS } from './qris.js';
-import { validateStockForCheckout, fulfillOrderAtomically } from './inventory.js';
+import { validateStockForCheckout, checkStockAvailabilitySync, fulfillOrderAtomically } from './inventory.js';
 import { validateAndStorePaymentProof } from './proofValidator.js';
 import {
   requireAdminAuth,
@@ -208,169 +208,218 @@ app.get('/api/exchange-rate', (_req, res) => {
   });
 });
 
+interface ValidatedOrderOutcome {
+  ok: boolean;
+  httpStatus: number;
+  order?: Order;
+  qrisPayload?: string;
+  finalTotalIdr?: number;
+  totalUsdt?: number;
+  expiresAt?: string;
+  error?: string;
+}
+
+/**
+ * Shared server-side order creation & price/stock validation.
+ * Used by both `/api/orders/checkout` and cold-start `/api/orders/:id/payment-proof` sync.
+ */
+async function createAndSaveValidatedOrder(
+  body: any,
+  options: { lockAlreadyHeld?: boolean } = {}
+): Promise<ValidatedOrderOutcome> {
+  const { customerName, customerEmail, customerWhatsApp, items } = body || {};
+
+  if (!customerEmail || typeof customerEmail !== 'string' || !customerEmail.includes('@')) {
+    return { ok: false, httpStatus: 400, error: 'Valid customer email is required' };
+  }
+
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    return { ok: false, httpStatus: 400, error: 'Cart cannot be empty' };
+  }
+
+  const requestedOrderId =
+    typeof body.orderId === 'string' && /^ord-[a-zA-Z0-9-]+$/.test(body.orderId)
+      ? body.orderId
+      : null;
+
+  if (requestedOrderId) {
+    const existing = db.getOrderById(requestedOrderId);
+    if (existing) {
+      return {
+        ok: true,
+        httpStatus: 200,
+        order: existing,
+        qrisPayload: existing.qrisPayload || '',
+        finalTotalIdr: existing.finalTotalIdr,
+        totalUsdt: existing.totalUsdt,
+        expiresAt: existing.expiresAt,
+      };
+    }
+  }
+
+  // Validate Stock first (avoid re-acquiring dbMutex if already inside locked handler)
+  const stockPayload = items.map((it: any) => ({
+    productId: it.productId || it.product?.id,
+    quantity: it.quantity || 1,
+  }));
+  const stockValidation = options.lockAlreadyHeld
+    ? checkStockAvailabilitySync(stockPayload)
+    : await validateStockForCheckout(stockPayload);
+
+  if (!stockValidation.valid) {
+    return {
+      ok: false,
+      httpStatus: 400,
+      error: `Stok produk berikut habis atau tidak mencukupi: ${stockValidation.outOfStockProducts.join(', ')}`,
+    };
+  }
+
+  // Server-Side Price Calculation (Do NOT trust client prices)
+  const cycle = getFlashSaleCycleInfo();
+  const currentRate = getExchangeRate();
+  let baseTotalIdr = 0;
+  const validatedCartItems: CartItem[] = [];
+
+  for (const item of items) {
+    const prodId = item.productId || item.product?.id;
+    const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const serverProduct = ALL_PRODUCTS.find((p) => p.id === prodId);
+
+    if (!serverProduct) {
+      return { ok: false, httpStatus: 400, error: `Invalid product ID: ${prodId}` };
+    }
+
+    const requestedTierLabel = item.selectedTier?.label || item.product?.selectedTier?.label;
+    const matchedTier = requestedTierLabel
+      ? serverProduct.tiers?.find((t) => t.label === requestedTierLabel)
+      : undefined;
+
+    const isFlashSale = serverProduct.inFlashSaleBatch === cycle.currentBatch;
+    const serverFinalPriceUsd =
+      matchedTier?.priceUsd ??
+      serverProduct.flashSalePriceUsd ??
+      (isFlashSale && !serverProduct.discountPercent
+        ? Number((serverProduct.priceUsd * 0.2).toFixed(2))
+        : serverProduct.priceUsd);
+
+    const itemUnitIdr =
+      matchedTier?.price ??
+      serverProduct.priceIdr ??
+      Math.round(serverFinalPriceUsd * currentRate);
+    const itemUnitUsd = Math.round((itemUnitIdr / currentRate) * 100) / 100;
+
+    baseTotalIdr += itemUnitIdr * quantity;
+
+    validatedCartItems.push({
+      product: matchedTier ? { ...serverProduct, selectedTier: matchedTier } : serverProduct,
+      quantity,
+      isFlashSale,
+      finalPriceUsd: itemUnitUsd,
+      finalPriceIdr: itemUnitIdr,
+      selectedTier: matchedTier,
+    });
+  }
+
+  const paymentMethodCode: PaymentMethodCode =
+    body.paymentMethodCode === 'USDT_BEP20' ? 'USDT_BEP20' : 'QRIS';
+  const isUsdt = paymentMethodCode === 'USDT_BEP20';
+
+  const uniqueCode = isUsdt
+    ? 0
+    : body.uniqueCode && body.uniqueCode >= 100 && body.uniqueCode <= 999
+    ? body.uniqueCode
+    : Math.floor(100 + Math.random() * 900);
+  const finalTotalIdr = isUsdt
+    ? Math.round(baseTotalIdr)
+    : Math.floor(baseTotalIdr / 1000) * 1000 + uniqueCode;
+  const calculatedTotalUsd = Math.round((finalTotalIdr / currentRate) * 100) / 100;
+  const totalUsdt = isUsdt
+    ? Math.max(0.01, Math.round((baseTotalIdr / currentRate) * 100) / 100)
+    : undefined;
+
+  const timestamp = Date.now();
+  const requestedOrderNumber =
+    typeof body.orderNumber === 'string' && /^AIS-[a-zA-Z0-9-]+$/.test(body.orderNumber)
+      ? body.orderNumber
+      : null;
+
+  const orderId =
+    requestedOrderId || `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
+  const orderNumber =
+    requestedOrderNumber && !db.getOrderById(requestedOrderNumber)
+      ? requestedOrderNumber
+      : `AIS-${timestamp.toString().slice(-6)}`;
+
+  const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
+
+  const qrisPayload = isUsdt
+    ? ''
+    : generateDynamicQRIS({
+        amount: finalTotalIdr,
+        orderId: orderNumber,
+        merchantName: 'BUYBITS ID OFFICIAL',
+      });
+
+  const newOrder: Order = {
+    id: orderId,
+    orderNumber,
+    createdAt: new Date().toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    customerName: (customerName || 'Pelanggan Buybits').trim(),
+    customerEmail: customerEmail.trim().toLowerCase(),
+    customerWhatsApp: customerWhatsApp?.trim(),
+    items: validatedCartItems,
+    totalUsd: calculatedTotalUsd,
+    totalIdr: baseTotalIdr,
+    exchangeRate: currentRate,
+    uniqueCode,
+    finalTotalIdr,
+    paymentMethod: isUsdt ? 'USDT (BEP20)' : 'Dynamic QRIS Realtime',
+    paymentMethodCode,
+    paymentCurrency: isUsdt ? 'USDT' : 'IDR',
+    totalUsdt,
+    cryptoWalletAddress: isUsdt ? USDT_BEP20_WALLET_ADDRESS : undefined,
+    cryptoNetwork: isUsdt ? USDT_BEP20_NETWORK : undefined,
+    status: 'PENDING',
+    qrisPayload: qrisPayload || undefined,
+    expiresAt,
+  };
+
+  db.saveOrder(newOrder);
+
+  return {
+    ok: true,
+    httpStatus: 201,
+    order: newOrder,
+    qrisPayload,
+    finalTotalIdr,
+    totalUsdt,
+    expiresAt,
+  };
+}
+
 // ==========================================
 // 2. POST /api/orders/checkout - Server Price Validation & Dynamic QRIS Generation
 // ==========================================
 app.post('/api/orders/checkout', async (req, res) => {
   try {
-    const { customerName, customerEmail, customerWhatsApp, items } = req.body;
-
-    if (!customerEmail || !customerEmail.includes('@')) {
-      return res.status(400).json({ success: false, error: 'Valid customer email is required' });
+    const outcome = await createAndSaveValidatedOrder(req.body);
+    if (!outcome.ok) {
+      return res.status(outcome.httpStatus).json({ success: false, error: outcome.error });
     }
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ success: false, error: 'Cart cannot be empty' });
-    }
-
-    // Validate Stock first
-    const stockValidation = await validateStockForCheckout(
-      items.map((it: any) => ({
-        productId: it.productId || it.product?.id,
-        quantity: it.quantity || 1,
-      }))
-    );
-
-    if (!stockValidation.valid) {
-      return res.status(400).json({
-        success: false,
-        error: `Stok produk berikut habis atau tidak mencukupi: ${stockValidation.outOfStockProducts.join(', ')}`,
-      });
-    }
-
-    // Server-Side Price Calculation (Do NOT trust client prices)
-    const cycle = getFlashSaleCycleInfo();
-    const currentRate = getExchangeRate();
-    let baseTotalIdr = 0;
-    const validatedCartItems: CartItem[] = [];
-
-    for (const item of items) {
-      const prodId = item.productId || item.product?.id;
-      const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
-      const serverProduct = ALL_PRODUCTS.find((p) => p.id === prodId);
-
-      if (!serverProduct) {
-        return res.status(400).json({ success: false, error: `Invalid product ID: ${prodId}` });
-      }
-
-      const requestedTierLabel = item.selectedTier?.label || item.product?.selectedTier?.label;
-      const matchedTier = requestedTierLabel
-        ? serverProduct.tiers?.find((t) => t.label === requestedTierLabel)
-        : undefined;
-
-      const isFlashSale = serverProduct.inFlashSaleBatch === cycle.currentBatch;
-      const serverFinalPriceUsd =
-        matchedTier?.priceUsd ??
-        serverProduct.flashSalePriceUsd ??
-        (isFlashSale && !serverProduct.discountPercent
-          ? Number((serverProduct.priceUsd * 0.2).toFixed(2))
-          : serverProduct.priceUsd);
-
-      const itemUnitIdr =
-        matchedTier?.price ??
-        serverProduct.priceIdr ??
-        Math.round(serverFinalPriceUsd * currentRate);
-      const itemUnitUsd = Math.round((itemUnitIdr / currentRate) * 100) / 100;
-
-      baseTotalIdr += itemUnitIdr * quantity;
-
-      validatedCartItems.push({
-        product: matchedTier ? { ...serverProduct, selectedTier: matchedTier } : serverProduct,
-        quantity,
-        isFlashSale,
-        finalPriceUsd: itemUnitUsd,
-        finalPriceIdr: itemUnitIdr,
-        selectedTier: matchedTier,
-      });
-    }
-
-    const paymentMethodCode: PaymentMethodCode =
-      req.body.paymentMethodCode === 'USDT_BEP20' ? 'USDT_BEP20' : 'QRIS';
-    const isUsdt = paymentMethodCode === 'USDT_BEP20';
-
-    // Unique 3-digit verification code for IDR QRIS only; USDT BEP20 uses exact USD/USDT value
-    const uniqueCode = isUsdt
-      ? 0
-      : req.body.uniqueCode && req.body.uniqueCode >= 100 && req.body.uniqueCode <= 999
-      ? req.body.uniqueCode
-      : Math.floor(100 + Math.random() * 900);
-    const finalTotalIdr = isUsdt
-      ? Math.round(baseTotalIdr)
-      : Math.floor(baseTotalIdr / 1000) * 1000 + uniqueCode;
-    const calculatedTotalUsd = Math.round((finalTotalIdr / currentRate) * 100) / 100;
-    const totalUsdt = isUsdt
-      ? Math.max(0.01, Math.round((baseTotalIdr / currentRate) * 100) / 100)
-      : undefined;
-
-    const timestamp = Date.now();
-    const requestedOrderId =
-      typeof req.body.orderId === 'string' && /^ord-[a-zA-Z0-9-]+$/.test(req.body.orderId)
-        ? req.body.orderId
-        : null;
-    const requestedOrderNumber =
-      typeof req.body.orderNumber === 'string' && /^AIS-[a-zA-Z0-9-]+$/.test(req.body.orderNumber)
-        ? req.body.orderNumber
-        : null;
-
-    const orderId =
-      requestedOrderId && !db.getOrderById(requestedOrderId)
-        ? requestedOrderId
-        : `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
-    const orderNumber =
-      requestedOrderNumber && !db.getOrderById(requestedOrderNumber)
-        ? requestedOrderNumber
-        : `AIS-${timestamp.toString().slice(-6)}`;
-
-    // Expiration: 15 minutes from now
-    const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
-
-    const qrisPayload = isUsdt
-      ? ''
-      : generateDynamicQRIS({
-          amount: finalTotalIdr,
-          orderId: orderNumber,
-          merchantName: 'BUYBITS ID OFFICIAL',
-        });
-
-    const newOrder: Order = {
-      id: orderId,
-      orderNumber,
-      createdAt: new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      customerName: (customerName || 'Pelanggan Buybits').trim(),
-      customerEmail: customerEmail.trim().toLowerCase(),
-      customerWhatsApp: customerWhatsApp?.trim(),
-      items: validatedCartItems,
-      totalUsd: calculatedTotalUsd,
-      totalIdr: baseTotalIdr,
-      exchangeRate: currentRate,
-      uniqueCode,
-      finalTotalIdr,
-      paymentMethod: isUsdt ? 'USDT (BEP20)' : 'Dynamic QRIS Realtime',
-      paymentMethodCode,
-      paymentCurrency: isUsdt ? 'USDT' : 'IDR',
-      totalUsdt,
-      cryptoWalletAddress: isUsdt ? USDT_BEP20_WALLET_ADDRESS : undefined,
-      cryptoNetwork: isUsdt ? USDT_BEP20_NETWORK : undefined,
-      status: 'PENDING',
-      qrisPayload: qrisPayload || undefined,
-      expiresAt,
-    };
-
-    db.saveOrder(newOrder);
-
-    res.status(201).json({
+    res.status(outcome.httpStatus).json({
       success: true,
-      order: newOrder,
-      qrisPayload,
-      finalTotalIdr,
-      totalUsdt,
-      expiresAt,
+      order: outcome.order,
+      qrisPayload: outcome.qrisPayload,
+      finalTotalIdr: outcome.finalTotalIdr,
+      totalUsdt: outcome.totalUsdt,
+      expiresAt: outcome.expiresAt,
     });
   } catch (err: any) {
     console.error('[API Checkout Error]', err);
@@ -419,9 +468,28 @@ app.post('/api/orders/:id/payment-proof', async (req, res) => {
   const release = await dbMutex.acquire();
   try {
     const { id } = req.params;
-    const { paymentProof } = req.body;
+    const { paymentProof, orderSnapshot } = req.body;
 
-    const order = db.getOrderById(id);
+    let order = db.getOrderById(id);
+    if (!order && orderSnapshot && typeof orderSnapshot === 'object') {
+      const created = await createAndSaveValidatedOrder(
+        {
+          ...orderSnapshot,
+          orderId: orderSnapshot.orderId || orderSnapshot.id || id,
+        },
+        { lockAlreadyHeld: true }
+      );
+      if (!created.ok) {
+        return res.status(created.httpStatus).json({
+          success: false,
+          uploadStatus: 'FAILED',
+          validationStatus: 'ERROR',
+          error: created.error,
+        });
+      }
+      order = created.order;
+    }
+
     if (!order) {
       return res.status(404).json({
         success: false,
@@ -1003,7 +1071,7 @@ const distIndexHtml = path.join(distDir, 'index.html');
 const isStandaloneEntry =
   !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
-if ((isStandaloneEntry || process.env.NODE_ENV === 'production') && fs.existsSync(distIndexHtml)) {
+if (!process.env.VERCEL && (isStandaloneEntry || process.env.NODE_ENV === 'production') && fs.existsSync(distIndexHtml)) {
   app.use(
     express.static(distDir, {
       setHeaders: (res, filePath) => {
@@ -1053,7 +1121,11 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 export { app, PORT };
 
-if (process.env.NODE_ENV !== 'test') {
+if (
+  !process.env.VERCEL &&
+  process.env.VITE_API_MIDDLEWARE !== '1' &&
+  process.env.NODE_ENV !== 'test'
+) {
   app.listen(PORT, () => {
     console.log(`[Buybits Backend] Server running on http://localhost:${PORT}`);
   });

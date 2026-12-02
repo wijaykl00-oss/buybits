@@ -10,6 +10,29 @@ export interface FulfillmentResult {
 }
 
 /**
+ * Synchronous stock validation when the caller already holds `dbMutex`.
+ */
+export function checkStockAvailabilitySync(items: { productId: string; quantity: number }[]): {
+  valid: boolean;
+  outOfStockProducts: string[];
+} {
+  const outOfStockProducts: string[] = [];
+
+  for (const item of items) {
+    const available = db.getAvailableStockForProduct(item.productId);
+    if (available < item.quantity) {
+      const prod = ALL_PRODUCTS.find((p) => p.id === item.productId);
+      outOfStockProducts.push(prod?.name || item.productId);
+    }
+  }
+
+  return {
+    valid: outOfStockProducts.length === 0,
+    outOfStockProducts,
+  };
+}
+
+/**
  * Validates requested item stock before allowing checkout
  */
 export async function validateStockForCheckout(items: { productId: string; quantity: number }[]): Promise<{
@@ -18,20 +41,7 @@ export async function validateStockForCheckout(items: { productId: string; quant
 }> {
   const release = await dbMutex.acquire();
   try {
-    const outOfStockProducts: string[] = [];
-
-    for (const item of items) {
-      const available = db.getAvailableStockForProduct(item.productId);
-      if (available < item.quantity) {
-        const prod = ALL_PRODUCTS.find((p) => p.id === item.productId);
-        outOfStockProducts.push(prod?.name || item.productId);
-      }
-    }
-
-    return {
-      valid: outOfStockProducts.length === 0,
-      outOfStockProducts,
-    };
+    return checkStockAvailabilitySync(items);
   } finally {
     release();
   }
