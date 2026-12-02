@@ -1,6 +1,6 @@
 import { db, dbMutex } from './db.js';
 import { Order, DigitalCredential, InventoryItem } from '../src/types.js';
-import { ALL_PRODUCTS } from '../src/data/products.js';
+import { findCatalogProduct } from '../src/data/products.js';
 
 export interface FulfillmentResult {
   success: boolean;
@@ -21,7 +21,7 @@ export function checkStockAvailabilitySync(items: { productId: string; quantity:
   for (const item of items) {
     const available = db.getAvailableStockForProduct(item.productId);
     if (available < item.quantity) {
-      const prod = ALL_PRODUCTS.find((p) => p.id === item.productId);
+      const prod = findCatalogProduct(item.productId);
       outOfStockProducts.push(prod?.name || item.productId);
     }
   }

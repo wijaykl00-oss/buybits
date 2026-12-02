@@ -1710,6 +1710,17 @@ export const CUSTOMER_FAVORITE_PRODUCTS: Product[] = [
   FLASH_SALE_PRODUCTS.find(p => p.id === 'chatgpt-plus-flash') || FLASH_SALE_PRODUCTS[15],
 ];
 
+/**
+ * Deduplicated full catalog combining regular SKUs and flash-sale/promo SKUs.
+ */
+export const CATALOG_PRODUCTS: Product[] = Array.from(
+  new Map([...ALL_PRODUCTS, ...FLASH_SALE_PRODUCTS].map((p) => [p.id, p])).values()
+);
+
+export function findCatalogProduct(productId: string): Product | undefined {
+  return CATALOG_PRODUCTS.find((p) => p.id === productId);
+}
+
 import {
   getActiveExchangeRate,
   convertUsdToIdr as convertUsdToIdrUnified,
@@ -1723,7 +1734,7 @@ import {
   formatUsdAsIdr as formatUsdAsIdrUnified,
   formatPriceByLanguage as formatPriceByLanguageUnified,
   SAFE_DEFAULT_RATE,
-} from '../services/currencyService';
+} from '../services/currencyService.js';
 
 // Dynamic rate getter; retains USD_TO_IDR_RATE alias for backward compatibility
 export const USD_TO_IDR_RATE = SAFE_DEFAULT_RATE;

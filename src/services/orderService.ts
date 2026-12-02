@@ -6,7 +6,7 @@ import {
   USDT_BEP20_WALLET_ADDRESS,
   USDT_BEP20_NETWORK,
 } from '../types';
-import { ALL_PRODUCTS, convertUsdToIdr, convertIdrToUsd, getFlashSaleCycleInfo } from '../data/products';
+import { findCatalogProduct, convertUsdToIdr, convertIdrToUsd, getFlashSaleCycleInfo } from '../data/products';
 import { getActiveExchangeRate, convertIdrToUsdt } from './currencyService';
 import { generateDynamicQRIS } from './qrisEngine';
 
@@ -154,7 +154,7 @@ export function createCheckoutOrder(params: {
   const validatedItems: CartItem[] = [];
 
   for (const item of items) {
-    const prod = ALL_PRODUCTS.find((p) => p.id === item.product.id) || item.product;
+    const prod = findCatalogProduct(item.product.id) || item.product;
     const isFlashSale = prod.inFlashSaleBatch === cycle.currentBatch;
     const activeTier = item.product.selectedTier || item.selectedTier;
     const tierPrice = activeTier?.price;

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Order, InventoryItem, Product, AdminAuditLog } from '../src/types.js';
-import { ALL_PRODUCTS, USD_TO_IDR_RATE } from '../src/data/products.js';
+import { CATALOG_PRODUCTS } from '../src/data/products.js';
 import { AdminAccountRecord, hashPasswordScrypt } from './adminAuth.js';
 import { getWritableDataDir, resolveReadableDataFile } from './dataDir.js';
 
@@ -101,7 +101,7 @@ function createInventoryForProduct(product: Product, now: string, count = 10): I
 
 function generateInitialInventory(): InventoryItem[] {
   const now = new Date().toISOString();
-  return ALL_PRODUCTS.flatMap((product) => createInventoryForProduct(product, now, 10));
+  return CATALOG_PRODUCTS.flatMap((product) => createInventoryForProduct(product, now, 10));
 }
 
 export class Database {
@@ -133,7 +133,7 @@ export class Database {
         } else {
           const existingProductIds = new Set(this.data.inventory.map((it) => it.productId));
           const now = new Date().toISOString();
-          const missingItems = ALL_PRODUCTS.filter((p) => !existingProductIds.has(p.id)).flatMap((p) =>
+          const missingItems = CATALOG_PRODUCTS.filter((p) => !existingProductIds.has(p.id)).flatMap((p) =>
             createInventoryForProduct(p, now, 10)
           );
           if (missingItems.length > 0) {

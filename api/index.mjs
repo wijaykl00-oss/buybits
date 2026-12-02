@@ -1831,6 +1831,12 @@ var CUSTOMER_FAVORITE_PRODUCTS = [
   FLASH_SALE_PRODUCTS.find((p) => p.id === "claude-max-5x-3bln-flash") || FLASH_SALE_PRODUCTS[6],
   FLASH_SALE_PRODUCTS.find((p) => p.id === "chatgpt-plus-flash") || FLASH_SALE_PRODUCTS[15]
 ];
+var CATALOG_PRODUCTS = Array.from(
+  new Map([...ALL_PRODUCTS, ...FLASH_SALE_PRODUCTS].map((p) => [p.id, p])).values()
+);
+function findCatalogProduct(productId) {
+  return CATALOG_PRODUCTS.find((p) => p.id === productId);
+}
 var WIB_OFFSET_MS = 7 * 60 * 60 * 1e3;
 var ROTATION_INTERVAL_MS = 6 * 60 * 60 * 1e3;
 function getFlashSaleRotation(products, nowMs = Date.now()) {
@@ -2116,7 +2122,7 @@ function createInventoryForProduct(product, now, count = 10) {
 }
 function generateInitialInventory() {
   const now = (/* @__PURE__ */ new Date()).toISOString();
-  return ALL_PRODUCTS.flatMap((product) => createInventoryForProduct(product, now, 10));
+  return CATALOG_PRODUCTS.flatMap((product) => createInventoryForProduct(product, now, 10));
 }
 var Database = class {
   constructor() {
@@ -2142,7 +2148,7 @@ var Database = class {
         } else {
           const existingProductIds = new Set(this.data.inventory.map((it) => it.productId));
           const now = (/* @__PURE__ */ new Date()).toISOString();
-          const missingItems = ALL_PRODUCTS.filter((p) => !existingProductIds.has(p.id)).flatMap(
+          const missingItems = CATALOG_PRODUCTS.filter((p) => !existingProductIds.has(p.id)).flatMap(
             (p) => createInventoryForProduct(p, now, 10)
           );
           if (missingItems.length > 0) {
@@ -2387,7 +2393,7 @@ function checkStockAvailabilitySync(items) {
   for (const item of items) {
     const available = db.getAvailableStockForProduct(item.productId);
     if (available < item.quantity) {
-      const prod = ALL_PRODUCTS.find((p) => p.id === item.productId);
+      const prod = findCatalogProduct(item.productId);
       outOfStockProducts.push(prod?.name || item.productId);
     }
   }
@@ -3506,7 +3512,7 @@ async function createAndSaveValidatedOrder(body, options = {}) {
   for (const item of items) {
     const prodId = item.productId || item.product?.id;
     const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
-    const serverProduct = ALL_PRODUCTS.find((p) => p.id === prodId);
+    const serverProduct = findCatalogProduct(prodId);
     if (!serverProduct) {
       return { ok: false, httpStatus: 400, error: `Invalid product ID: ${prodId}` };
     }

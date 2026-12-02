@@ -16,7 +16,7 @@ import {
   ADMIN_COOKIE_NAME,
   AuthenticatedAdminRequest,
 } from './adminAuth.js';
-import { ALL_PRODUCTS, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
+import { ALL_PRODUCTS, findCatalogProduct, convertUsdToIdr, USD_TO_IDR_RATE, getFlashSaleCycleInfo } from '../src/data/products.js';
 import {
   Order,
   CartItem,
@@ -283,7 +283,7 @@ async function createAndSaveValidatedOrder(
   for (const item of items) {
     const prodId = item.productId || item.product?.id;
     const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
-    const serverProduct = ALL_PRODUCTS.find((p) => p.id === prodId);
+    const serverProduct = findCatalogProduct(prodId);
 
     if (!serverProduct) {
       return { ok: false, httpStatus: 400, error: `Invalid product ID: ${prodId}` };
