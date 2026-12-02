@@ -6,7 +6,20 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SEED_DATA_DIR = path.resolve(__dirname, '../data_store');
+function resolveSeedDataDir(): string {
+  const candidates = [
+    path.resolve(__dirname, '../data_store'),
+    path.resolve(process.cwd(), 'data_store'),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(dir)) {
+      return dir;
+    }
+  }
+  return candidates[0];
+}
+
+export const SEED_DATA_DIR = resolveSeedDataDir();
 
 let cachedWritableDir: string | null = null;
 

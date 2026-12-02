@@ -1,5 +1,5 @@
-import { Product, Review } from '../types';
-import { Language } from '../i18n/translations';
+import { Product, Review } from '../types.js';
+import { Language } from '../i18n/translations.js';
 
 // ============================================================================
 // DIVERSE MULTI-NATIONAL REVIEWER NAMES (China, Indonesia, Malaysia, International)

@@ -27,64 +27,6 @@ interface BubbleConfig {
   delay: number;
 }
 
-interface HeldLogoSpec {
-  src: string;
-  alt: string;
-  spriteAspect: string;
-  spriteSizeClass: string;
-  badgePosStyle: React.CSSProperties;
-  badgeStyleClass: string;
-  imgClass: string;
-}
-
-const HELD_LOGO_SPECS: Record<HeroShowcaseEmblem, HeldLogoSpec> = {
-  gpt: {
-    src: '/logos/gpt.png',
-    alt: 'GPT Logo',
-    spriteAspect: '368 / 520',
-    spriteSizeClass: 'h-[92%] max-w-[92%]',
-    badgePosStyle: { top: '34%', left: '-4%', transform: 'rotate(-8deg)' },
-    badgeStyleClass: 'bg-white border-2 border-[#171717] p-1 sm:p-1.5',
-    imgClass: 'w-full h-full object-contain',
-  },
-  cursor: {
-    src: '/logos/cursor.png',
-    alt: 'Cursor AI Logo',
-    spriteAspect: '520 / 316',
-    spriteSizeClass: 'w-[96%] max-h-[82%]',
-    badgePosStyle: { top: '52%', left: '1%', transform: 'rotate(-8deg)' },
-    badgeStyleClass: 'bg-[#0b1014] border-2 border-[#171717]',
-    imgClass: 'w-full h-full object-cover',
-  },
-  higgsfield: {
-    src: '/logos/higgsfield.png',
-    alt: 'Higgsfield AI Logo',
-    spriteAspect: '345 / 520',
-    spriteSizeClass: 'h-[92%] max-w-[92%]',
-    badgePosStyle: { top: '47%', left: '28%', transform: 'rotate(-3deg)' },
-    badgeStyleClass: 'bg-[#d3ff00] border-2 border-[#171717]',
-    imgClass: 'w-full h-full object-cover',
-  },
-  gemini: {
-    src: '/logos/gemini.png',
-    alt: 'Gemini AI Logo',
-    spriteAspect: '261 / 520',
-    spriteSizeClass: 'h-[92%] max-w-[92%]',
-    badgePosStyle: { top: '-1%', left: '-16%', transform: 'rotate(-6deg)' },
-    badgeStyleClass: 'bg-white border-2 border-[#171717] p-1',
-    imgClass: 'w-full h-full object-contain',
-  },
-  claude: {
-    src: '/logos/claude.png',
-    alt: 'Claude AI Logo',
-    spriteAspect: '225 / 520',
-    spriteSizeClass: 'h-[94%] max-w-[90%]',
-    badgePosStyle: { top: '26%', left: '19%', transform: 'rotate(3deg)' },
-    badgeStyleClass: 'bg-[#d97757] border-2 border-[#171717]',
-    imgClass: 'w-full h-full object-cover',
-  },
-};
-
 function renderFooterIcon(emblem: HeroShowcaseEmblem) {
   switch (emblem) {
     case 'gpt':
@@ -165,8 +107,6 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
     ];
   }, [card.cardIndex]);
 
-  const logoSpec = HELD_LOGO_SPECS[card.emblemType];
-
   // Crisp alternating Konoha Crimson Red vs Midnight Charcoal Navy neo-brutalist frames
   const bgClasses = card.isRed
     ? 'bg-gradient-to-b from-[#D9252A] to-[#AD171C] text-[#FFFDF8] border-2 border-[#171717] ring-1 ring-inset ring-white/20 shadow-[5px_5px_0px_#171717] hover:shadow-[7px_7px_0px_#171717]'
@@ -176,17 +116,17 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
     <div
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`${bgClasses} min-w-[154px] xs:min-w-[166px] sm:min-w-[180px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-3.5 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-default transition-all duration-200 hover:-translate-y-1.5 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none`}
+      className={`${bgClasses} min-w-[158px] xs:min-w-[170px] sm:min-w-[186px] md:min-w-0 snap-center rounded-2xl p-2 sm:p-3 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-default transition-all duration-200 hover:-translate-y-1.5 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none`}
     >
       {/* Subtle Konoha Swirl Watermark & Soft Radial Chakra Aura */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         <div
           className="absolute inset-0 transition-opacity duration-200"
           style={{
-            opacity: isHovered ? 0.9 : 0.55,
+            opacity: isHovered ? 0.92 : 0.55,
             background: card.isRed
-              ? 'radial-gradient(circle at 50% 45%, rgba(255,180,90,0.22) 0%, rgba(217,37,42,0) 68%)'
-              : 'radial-gradient(circle at 50% 45%, rgba(242,140,40,0.18) 0%, rgba(16,19,33,0) 68%)',
+              ? 'radial-gradient(circle at 50% 44%, rgba(255,180,90,0.24) 0%, rgba(217,37,42,0) 68%)'
+              : 'radial-gradient(circle at 50% 44%, rgba(242,140,40,0.2) 0%, rgba(16,19,33,0) 68%)',
           }}
         />
 
@@ -259,41 +199,23 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
         </div>
       </div>
 
-      {/* Dominant Enlarged Chibi Naruto + Held AI Brand Logo */}
-      <div className="w-full flex-1 flex items-center justify-center relative z-20 pointer-events-none pt-1 min-h-0">
+      {/* Dominant Enlarged Chibi Naruto Physically Gripping the AI Logo */}
+      <div className="w-full flex-1 flex items-center justify-center relative z-20 pointer-events-none min-h-0">
         <div
           style={{ animationDuration: `${card.floatDuration}s` }}
-          className="zg-boy w-full h-full flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.05]"
+          className="zg-boy w-full h-full flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.06]"
         >
-          <div
-            style={{ aspectRatio: logoSpec.spriteAspect }}
-            className={`relative flex items-center justify-center ${logoSpec.spriteSizeClass}`}
-          >
-            <img
-              src={card.boySprite}
-              alt={`Naruto Uzumaki - ${card.title}`}
-              decoding="async"
-              className="w-full h-full object-contain filter drop-shadow-[0_6px_6px_rgba(0,0,0,0.34)] select-none"
-            />
-
-            {/* Sharp Held AI Logo Tile */}
-            <div
-              style={logoSpec.badgePosStyle}
-              className={`absolute w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 rounded-xl overflow-hidden flex items-center justify-center shadow-[2px_3px_0px_rgba(23,23,23,0.9)] transition-all duration-200 group-hover:scale-110 group-hover:shadow-[0_0_16px_rgba(255,210,120,0.7)] ${logoSpec.badgeStyleClass}`}
-            >
-              <img
-                src={logoSpec.src}
-                alt={logoSpec.alt}
-                decoding="async"
-                className={logoSpec.imgClass}
-              />
-            </div>
-          </div>
+          <img
+            src={card.boySprite}
+            alt={`Naruto Uzumaki holding ${card.title}`}
+            decoding="async"
+            className="w-[95%] h-[95%] max-h-[155px] xs:max-h-[172px] sm:max-h-[205px] md:max-h-[168px] lg:max-h-[205px] xl:max-h-[225px] object-contain filter drop-shadow-[0_6px_8px_rgba(0,0,0,0.34)] transition-all duration-200 group-hover:drop-shadow-[0_0_16px_rgba(255,205,110,0.45)] select-none"
+          />
         </div>
       </div>
 
       {/* Bottom Product Icon + Clean Uppercase Label */}
-      <div className="w-full pt-1.5 relative z-30 pointer-events-none flex items-center justify-center gap-1.5">
+      <div className="w-full pt-1 relative z-30 pointer-events-none flex items-center justify-center gap-1.5">
         {renderFooterIcon(card.emblemType)}
         <span className="text-[11px] sm:text-xs font-black tracking-wider uppercase font-space truncate text-[#FFFDF8]">
           {card.title}

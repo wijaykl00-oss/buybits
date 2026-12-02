@@ -1,5 +1,5 @@
-import { Product } from '../types';
-import { INDONESIAN_REVIEWS_POOL } from './reviews';
+import { Product } from '../types.js';
+import { INDONESIAN_REVIEWS_POOL } from './reviews.js';
 
 /**
  * EXACT 19 PRODUCTS IN BUYBITS STORE CATALOG

@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { app } from '../server/index.js';
+import { app } from './index.js';
 
 /**
  * Vercel Serverless Function entrypoint forwarding all `/api/*` requests to Express `app`.
- * Restores the original path/query when rewritten from `/api/(.*)` -> `/api/index?__path=$1`.
+ * Bundled into `api/index.mjs` so Node ESM runs with zero TypeScript/extensionless import issues.
  */
 export default function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.url) {
