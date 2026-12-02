@@ -108,77 +108,77 @@ export const AboutView: React.FC = () => {
   const faqs = faqsByLang[language] ?? faqsByLang.id;
 
   return (
-    <div className="py-8 sm:py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-[#FFFFFF]">
+    <div className="py-8 sm:py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       {/* Hero Header */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#17171D] border border-[rgba(255,122,0,0.35)] text-[#FF9D24] text-xs font-black uppercase tracking-wider font-space">
-          <ShieldCheck className="w-4 h-4 text-[#FF7A00]" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFDF8] border-2 border-[#171717] text-[#101321] text-xs font-black uppercase tracking-wider font-space shadow-[3px_3px_0px_#171717]">
+          <ShieldCheck className="w-4 h-4 text-[#F28C28]" />
           <span>{t('about.badge')}</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-[#FFFFFF] uppercase tracking-tight font-display">
+        <h1 className="text-3xl sm:text-5xl font-black text-[#101321] uppercase tracking-tight font-display">
           {t('about.title')}
         </h1>
-        <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-2xl mx-auto leading-relaxed font-medium">
+        <p className="text-xs sm:text-sm text-[#171717]/75 max-w-2xl mx-auto leading-relaxed font-medium">
           {t('about.desc')}
         </p>
       </div>
 
       {/* Guarantees Matrix */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-[#17171D] rounded-2xl p-6 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center">
+        <div className="bg-[#FFFDF8] rounded-2xl p-6 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#83B88A]/25 border-2 border-[#171717] text-[#1F6B35] flex items-center justify-center shadow-[2px_2px_0px_#171717]">
             <Award className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-black text-[#FFFFFF] uppercase font-display">
+          <h3 className="text-base font-black text-[#101321] uppercase font-display">
             {t('about.card1_title')}
           </h3>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
+          <p className="text-xs text-[#171717]/75 leading-relaxed font-medium">
             {t('about.card1_desc')}
           </p>
         </div>
 
-        <div className="bg-[#17171D] rounded-2xl p-6 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#FF9D24] text-[#09090D] flex items-center justify-center shadow-[0_0_16px_rgba(255,122,0,0.35)]">
+        <div className="bg-[#FFFDF8] rounded-2xl p-6 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#F28C28] border-2 border-[#171717] text-white flex items-center justify-center shadow-[2px_2px_0px_#171717]">
             <Zap className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-black text-[#FFFFFF] uppercase font-display">
+          <h3 className="text-base font-black text-[#101321] uppercase font-display">
             {t('about.card2_title')}
           </h3>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
+          <p className="text-xs text-[#171717]/75 leading-relaxed font-medium">
             {t('about.card2_desc')}
           </p>
         </div>
 
-        <div className="bg-[#17171D] rounded-2xl p-6 border border-[rgba(255,122,0,0.20)] hover:border-[#FF7A00] transition-all space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-[#A51D24]/25 border border-[#A51D24] text-[#FF9D24] flex items-center justify-center">
+        <div className="bg-[#FFFDF8] rounded-2xl p-6 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#D9252A] transition-all space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#101321] border-2 border-[#171717] text-white flex items-center justify-center shadow-[2px_2px_0px_#D9252A]">
             <Lock className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-black text-[#FFFFFF] uppercase font-display">
+          <h3 className="text-base font-black text-[#101321] uppercase font-display">
             {t('about.card3_title')}
           </h3>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed font-medium">
+          <p className="text-xs text-[#171717]/75 leading-relaxed font-medium">
             {t('about.card3_desc')}
           </p>
         </div>
       </div>
 
       {/* FAQ Accordion Section */}
-      <div className="bg-[#17171D] rounded-2xl p-6 sm:p-8 border border-[rgba(255,122,0,0.22)] space-y-6">
-        <div className="flex items-center gap-2 pb-4 border-b border-white/10">
-          <HelpCircle className="w-5 h-5 text-[#FF7A00]" />
-          <h2 className="text-xl font-black text-[#FFFFFF] uppercase tracking-tight font-display">
+      <div className="bg-[#FFFDF8] rounded-2xl p-6 sm:p-8 border-2 border-[#171717] shadow-[6px_6px_0px_#171717] space-y-6">
+        <div className="flex items-center gap-2 pb-4 border-b-2 border-[#171717]">
+          <HelpCircle className="w-5 h-5 text-[#F28C28]" />
+          <h2 className="text-xl font-black text-[#101321] uppercase tracking-tight font-display">
             {t('about.faq_title')}
           </h2>
         </div>
 
-        <div className="divide-y divide-white/10 space-y-4">
+        <div className="divide-y-2 divide-[#171717]/10 space-y-4">
           {faqs.map((faq, i) => (
             <div key={i} className="pt-4 first:pt-0 space-y-1.5">
-              <h4 className="text-xs sm:text-sm font-black text-[#FFFFFF] font-space flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#FF7A00] shrink-0" />
+              <h4 className="text-xs sm:text-sm font-black text-[#101321] font-space flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#F28C28] shrink-0" />
                 {faq.q}
               </h4>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed pl-4 font-medium">
+              <p className="text-xs text-[#171717]/75 leading-relaxed pl-4 font-medium">
                 {faq.a}
               </p>
             </div>
@@ -187,9 +187,9 @@ export const AboutView: React.FC = () => {
       </div>
 
       {/* Customer Support CTA Card */}
-      <div className="bg-[#111116] text-[#FFFFFF] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#FF7A00]/40 shadow-[0_0_24px_rgba(255,122,0,0.14)]">
+      <div className="bg-[#101321] text-[#FFFDF8] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border-2 border-[#171717] shadow-[6px_6px_0px_#F28C28]">
         <div className="space-y-1 text-center sm:text-left">
-          <span className="text-[10px] font-black text-[#FF9D24] uppercase tracking-wider font-space bg-[#FF7A00]/15 px-2.5 py-0.5 rounded border border-[#FF7A00]/35">
+          <span className="text-[10px] font-black text-[#83B88A] uppercase tracking-wider font-space bg-[#83B88A]/15 px-2.5 py-0.5 rounded border border-[#83B88A]/40">
             {pick({
               id: 'Layanan Pelanggan 24/7',
               en: '24/7 Customer Support',
@@ -205,7 +205,7 @@ export const AboutView: React.FC = () => {
               ms: 'Perlukan Bantuan atau Akaun Khas Enterprise?',
             })}
           </h3>
-          <p className="text-xs text-[#A1A1AA] max-w-md">
+          <p className="text-xs text-[#FFFDF8]/75 max-w-md">
             {pick({
               id: 'Hubungi admin customer support kami melalui Telegram untuk konsultasi cepat.',
               en: 'Contact our Telegram admin support for quick assistance.',
@@ -219,7 +219,7 @@ export const AboutView: React.FC = () => {
           href="https://t.me/buybitsofficial"
           target="_blank"
           rel="noreferrer"
-          className="chakra-btn-primary px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 whitespace-nowrap cursor-pointer font-space"
+          className="px-6 py-3 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap cursor-pointer font-space"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Telegram: @buybitsofficial</span>

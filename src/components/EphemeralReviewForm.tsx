@@ -72,10 +72,10 @@ export const EphemeralReviewForm: React.FC<EphemeralReviewFormProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-3.5 rounded-xl border border-[rgba(255,122,0,0.25)] bg-[#111116] mb-3.5 space-y-2.5 font-space"
+      className="p-3.5 rounded-xl border-2 border-[#090D16] bg-white shadow-[2px_2px_0px_#090D16] mb-3.5 space-y-2.5 font-space"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-black uppercase tracking-wider text-[#FF9D24]">
+        <span className="text-[11px] font-black uppercase tracking-wider text-[#090D16]">
           {pick({
             id: 'Tulis Ulasan',
             en: 'Write a Review',
@@ -111,13 +111,13 @@ export const EphemeralReviewForm: React.FC<EphemeralReviewFormProps> = ({
               >
                 <Star
                   className={`w-4 h-4 ${
-                    isFilled ? 'text-[#FF9D24] fill-[#FF9D24]' : 'text-neutral-600'
+                    isFilled ? 'text-amber-400 fill-amber-400' : 'text-neutral-300'
                   }`}
                 />
               </button>
             );
           })}
-          <span className="ml-1 text-[10px] font-black text-[#A1A1AA]">
+          <span className="ml-1 text-[10px] font-black text-neutral-700">
             {rating}/5
           </span>
         </div>
@@ -135,7 +135,7 @@ export const EphemeralReviewForm: React.FC<EphemeralReviewFormProps> = ({
             zh: '昵称（选填，默认 Kamu）',
             ms: 'Nama (pilihan, lalai: Kamu)',
           })}
-          className="sm:col-span-4 px-2.5 py-2 text-xs font-bold text-[#FFFFFF] placeholder-[#A1A1AA]/60 bg-[#17171D] border border-white/15 focus:border-[#FF7A00] rounded-lg focus:outline-hidden transition-colors"
+          className="sm:col-span-4 px-2.5 py-2 text-xs font-bold text-[#090D16] placeholder-neutral-400 bg-[#FDFBF7] border-2 border-[#090D16] rounded-lg focus:outline-hidden focus:bg-white"
         />
 
         <textarea
@@ -152,16 +152,16 @@ export const EphemeralReviewForm: React.FC<EphemeralReviewFormProps> = ({
             zh: '在这里分享您的使用体验或评论...',
             ms: 'Tulis pengalaman atau komen anda di sini...',
           })}
-          className="sm:col-span-8 px-2.5 py-1.5 text-xs font-medium text-[#FFFFFF] placeholder-[#A1A1AA]/60 bg-[#17171D] border border-white/15 focus:border-[#FF7A00] rounded-lg focus:outline-hidden resize-none transition-colors"
+          className="sm:col-span-8 px-2.5 py-1.5 text-xs font-medium text-[#090D16] placeholder-neutral-400 bg-[#FDFBF7] border-2 border-[#090D16] rounded-lg focus:outline-hidden focus:bg-white resize-none"
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-[10px] font-bold min-h-[14px]">
           {error ? (
-            <span className="text-rose-400">{error}</span>
+            <span className="text-[#DC2626]">{error}</span>
           ) : justSubmitted ? (
-            <span className="text-emerald-400">
+            <span className="text-emerald-700">
               {pick({
                 id: 'Ulasan ditampilkan di halaman ini.',
                 en: 'Review added to this page view.',
@@ -174,7 +174,7 @@ export const EphemeralReviewForm: React.FC<EphemeralReviewFormProps> = ({
 
         <button
           type="submit"
-          className="chakra-btn-primary ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider cursor-pointer"
+          className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#b91c1c] text-white text-[11px] font-black uppercase tracking-wider border-2 border-[#090D16] shadow-[2px_2px_0px_#090D16] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
         >
           <Send className="w-3 h-3" />
           <span>

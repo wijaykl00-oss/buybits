@@ -76,12 +76,12 @@ export const TrustSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-12 sm:py-16 bg-[#09090D] text-[#FFFFFF] relative overflow-hidden border-t border-[rgba(255,122,0,0.20)]">
+    <section className="py-12 sm:py-16 bg-[#101321] text-[#FFFDF8] relative overflow-hidden border-t-2 border-[#171717]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black text-[#FF9D24] bg-[#17171D] border border-[rgba(255,122,0,0.35)] px-3.5 py-1 rounded-full uppercase tracking-wider font-space shadow-[0_0_14px_rgba(255,122,0,0.14)]">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#FF7A00]" />
+          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black text-white bg-[#D9252A] border-2 border-[#171717] px-3.5 py-1 rounded-full uppercase tracking-wider font-space shadow-[3px_3px_0px_#171717]">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#F28C28]" />
             {pick({
               id: 'STANDAR KUALITAS BUYBITS',
               en: 'BUYBITS QUALITY STANDARDS',
@@ -89,7 +89,7 @@ export const TrustSection: React.FC = () => {
               ms: 'PIAWAIAN KUALITI BUYBITS',
             })}
           </span>
-          <h2 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight mt-4 text-[#FFFFFF]">
+          <h2 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight mt-4 text-[#FFFDF8]">
             {pick({
               id: 'MENGAPA RIBUAN PELANGGAN MEMILIH KAMI?',
               en: 'WHY THOUSANDS OF BUYERS CHOOSE US',
@@ -97,7 +97,7 @@ export const TrustSection: React.FC = () => {
               ms: 'MENGAPA RIBUAN PELANGGAN MEMILIH KAMI?',
             })}
           </h2>
-          <p className="text-xs sm:text-sm text-[#A1A1AA] mt-2">
+          <p className="text-xs sm:text-sm text-[#FFFDF8]/70 mt-2">
             {pick({
               id: 'Komitmen kami memberikan layanan produk akun digital dan AI terbaik dengan keamanan dan kenyamanan maksimal.',
               en: 'Our commitment to providing top-tier digital AI accounts with maximum reliability and security.',
@@ -107,28 +107,28 @@ export const TrustSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 5 Pillars Grid — Dark Chakra Cards */}
+        {/* 5 Pillars Grid — Konoha Editorial Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {trustPillars.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
               <div
                 key={idx}
-                className="bg-[#17171D] border border-[rgba(255,122,0,0.20)] rounded-2xl p-6 transition-all duration-200 hover:border-[#FF7A00] hover:shadow-[0_0_24px_rgba(255,122,0,0.18)] group"
+                className="bg-[#181D33] border-2 border-[#FFFDF8]/15 rounded-2xl p-6 transition-all duration-150 hover:border-[#F28C28] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#F28C28] group shadow-[3px_3px_0px_#171717]"
               >
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#A51D24] border border-[#FF9D24]/40 text-white flex items-center justify-center shadow-[0_0_16px_rgba(255,122,0,0.25)]">
+                  <div className="w-12 h-12 rounded-xl bg-[#F28C28] border-2 border-[#171717] text-white flex items-center justify-center shadow-[3px_3px_0px_#171717] transition-transform">
                     <Icon className="w-6 h-6" />
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#111116] text-[#FF9D24] border border-[rgba(255,122,0,0.3)] font-space">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#101321] text-[#83B88A] border border-[#83B88A]/40 font-space">
                     {pillar.badge}
                   </span>
                 </div>
 
-                <h3 className="font-display text-base sm:text-lg font-black uppercase text-[#FFFFFF] tracking-tight mb-2 group-hover:text-[#FF9D24] transition-colors">
+                <h3 className="font-display text-base sm:text-lg font-black uppercase text-[#FFFDF8] tracking-tight mb-2 group-hover:text-[#F28C28] transition-colors">
                   {pillar.title}
                 </h3>
-                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                <p className="text-xs text-[#FFFDF8]/70 leading-relaxed">
                   {pillar.description}
                 </p>
               </div>

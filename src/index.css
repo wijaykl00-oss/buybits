@@ -56,93 +56,67 @@
 
   .slim-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 122, 0, 0.35) #111116;
+    scrollbar-color: #cbd5e1 #f8fafc;
   }
   .slim-scrollbar::-webkit-scrollbar {
     width: 6px;
   }
   .slim-scrollbar::-webkit-scrollbar-track {
-    background: #111116;
+    background: #f1f5f9;
     border-radius: 8px;
   }
   .slim-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 122, 0, 0.35);
+    background: #cbd5e1;
     border-radius: 8px;
   }
   .slim-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #FF7A00;
+    background: #94a3b8;
   }
 
   :root {
-    --bg-primary: #09090D;
-    --bg-secondary: #111116;
-    --bg-card: #17171D;
-    --naruto-orange: #FF7A00;
-    --chakra-glow: #FF9D24;
-    --dark-red: #A51D24;
-    --text-main: #FFFFFF;
-    --text-secondary: #A1A1AA;
-    --border-chakra: rgba(255, 122, 0, 0.20);
+    --konoha-cream: #F5F0E6;
+    --naruto-orange: #F28C28;
+    --akatsuki-red: #D9252A;
+    --midnight-navy: #101321;
+    --konoha-green: #83B88A;
+    --soft-white: #FFFDF8;
+    --dark-outline: #171717;
   }
 
-  /* Dark Chakra Ninja Atmospheric Utilities */
-  .paper-bg,
-  .dark-chakra-bg {
-    background-color: #09090D;
+  /* Realistic Konoha Paper & Washi Editorial Utilities */
+  .paper-bg {
+    background-color: #F5F0E6;
     background-image:
-      radial-gradient(rgba(255, 122, 0, 0.055) 0.75px, transparent 0.75px);
-    background-size: 26px 26px;
+      radial-gradient(rgba(23, 23, 23, 0.06) 0.75px, transparent 0.75px);
+    background-size: 24px 24px;
     background-position: 0 0;
   }
 
   .paper-sheet {
-    background-color: #17171D;
-    border-color: rgba(255, 122, 0, 0.20);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    background-color: #FFFDF8;
+    border-color: #171717;
+    box-shadow: 0 2px 6px rgba(16, 19, 33, 0.06);
   }
 
   .paper-card-soldout {
-    background-color: #131318;
-    border-color: #272730;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    background-color: #EAE4D7;
+    border-color: #B8B0A0;
+    box-shadow: 0 1px 2px rgba(16, 19, 33, 0.04);
   }
 
-  .chakra-btn-primary {
-    background: linear-gradient(135deg, #FF7A00 0%, #FF9D24 100%);
-    color: #09090D;
-    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+  .konoha-card {
+    background-color: #FFFDF8;
+    border: 2px solid #171717;
+    box-shadow: 4px 4px 0px #171717;
   }
 
-  .chakra-btn-primary:hover {
-    box-shadow: 0 0 20px rgba(255, 122, 0, 0.45);
-    filter: brightness(1.04);
-  }
-
-  .chakra-btn-secondary {
-    background-color: #17171D;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #FFFFFF;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-  }
-
-  .chakra-btn-secondary:hover {
-    border-color: #FF7A00;
-    box-shadow: 0 0 14px rgba(255, 122, 0, 0.22);
+  .konoha-card:hover {
+    box-shadow: 5px 5px 0px #F28C28;
   }
 
   .konoha-leaf-drift {
     animation: konoha-leaf-float 9s ease-in-out infinite;
     will-change: transform;
-  }
-
-  .shuriken-spin {
-    animation: shuriken-rotate 1.6s linear infinite;
-    will-change: transform;
-  }
-
-  .chakra-ember {
-    animation: chakra-ember-rise 6s ease-in-out infinite;
-    will-change: transform, opacity;
   }
 
   @keyframes konoha-leaf-float {
@@ -151,26 +125,6 @@
     }
     50% {
       transform: translate3d(6px, -8px, 0) rotate(8deg);
-    }
-  }
-
-  @keyframes shuriken-rotate {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes chakra-ember-rise {
-    0%, 100% {
-      transform: translate3d(0, 6px, 0) scale(0.9);
-      opacity: 0.35;
-    }
-    50% {
-      transform: translate3d(4px, -12px, 0) scale(1.15);
-      opacity: 0.8;
     }
   }
 }

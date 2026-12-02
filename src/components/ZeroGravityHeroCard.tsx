@@ -64,10 +64,10 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
     ];
   }, [card.cardIndex]);
 
-  // Alternating Dark Chakra themes: Crimson Ember (#280B0F / #A51D24) vs Midnight Dark (#17171D)
+  // Exact design-system alternating themes: Akatsuki Red (#D9252A) vs Midnight Navy (#101321)
   const bgClasses = card.isRed
-    ? 'bg-gradient-to-b from-[#2A0D12] via-[#1C0A0F] to-[#111116] text-[#FFFFFF] border border-[#A51D24]/60 hover:border-[#FF7A00] shadow-[0_8px_24px_rgba(165,29,36,0.25)] hover:shadow-[0_0_24px_rgba(255,122,0,0.3)]'
-    : 'bg-[#17171D] text-[#FFFFFF] border border-[rgba(255,122,0,0.22)] hover:border-[#FF7A00] shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:shadow-[0_0_24px_rgba(255,122,0,0.25)]';
+    ? 'bg-[#D9252A] text-[#FFFDF8] border-2 border-[#171717] shadow-[4px_4px_0px_#171717]'
+    : 'bg-[#101321] text-[#FFFDF8] border-2 border-[#171717] shadow-[4px_4px_0px_#171717]';
 
   const isOpenAi = card.emblemType === 'openai';
 
@@ -75,16 +75,16 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
     <div
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`${bgClasses} min-w-[132px] xs:min-w-[144px] sm:min-w-[158px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-4 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-default transition-all duration-200 hover:scale-[1.02] relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none`}
+      className={`${bgClasses} min-w-[132px] xs:min-w-[144px] sm:min-w-[158px] md:min-w-0 snap-center rounded-2xl p-2.5 sm:p-4 aspect-[4/5] flex flex-col items-center justify-between text-center cursor-default transition-transform duration-150 hover:-translate-y-1 relative flex-shrink-0 md:flex-shrink overflow-hidden group select-none`}
     >
       {/* Subtle Konoha Swirl Watermark & Zero-Gravity Chakra Motifs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Konoha Spiral Accent */}
+        {/* Konoha Spiral Accent (subtle editorial stroke) */}
         <svg
           viewBox="0 0 120 120"
           fill="none"
           className={`w-28 h-28 absolute -top-4 -right-4 ${
-            card.isRed ? 'text-[#FF7A00]/15' : 'text-[#FF7A00]/10'
+            card.isRed ? 'text-[#9F181D]/35' : 'text-white/[0.06]'
           }`}
         >
           <path
@@ -105,7 +105,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="w-14 h-14 sm:w-20 sm:h-20 text-[#FF9D24]"
+              className={`w-14 h-14 sm:w-20 sm:h-20 ${card.isRed ? 'text-white' : 'text-[#F28C28]'}`}
             >
               <path d="M19.34 9.5a5.5 5.5 0 0 0-.49-3.9 5.57 5.57 0 0 0-4.9-2.76 5.8 5.8 0 0 0-2.31.48 5.53 5.53 0 0 0-4.3-2.18 5.6 5.6 0 0 0-5.32 3.86 5.52 5.52 0 0 0 .91 5.48 5.5 5.5 0 0 0-.49 3.9 5.57 5.57 0 0 0 4.9 2.76c.79 0 1.57-.16 2.31-.48a5.53 5.53 0 0 0 4.3 2.18 5.6 5.6 0 0 0 5.32-3.86 5.52 5.52 0 0 0-.91-5.48Z" />
             </svg>
@@ -116,7 +116,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
               stroke="currentColor"
               strokeWidth="2.2"
               strokeLinecap="round"
-              className="w-14 h-14 sm:w-20 sm:h-20 text-[#FF7A00]"
+              className={`w-14 h-14 sm:w-20 sm:h-20 ${card.isRed ? 'text-white' : 'text-[#F28C28]'}`}
             >
               <line x1="12" y1="2" x2="12" y2="22" />
               <line x1="2" y1="12" x2="22" y2="12" />
@@ -127,7 +127,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
         </div>
       </div>
 
-      {/* Zero-Gravity Bubbles & Subtle Chakra Stars */}
+      {/* Zero-Gravity Bubbles & Subtle Twinkling Chakra Stars */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
         {bubbles.map((b) => (
           <img
@@ -144,11 +144,11 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
               animationDuration: `${b.duration}s`,
               animationDelay: `${b.delay}s`,
             }}
-            className="zg-bubble select-none opacity-45"
+            className="zg-bubble select-none opacity-65"
           />
         ))}
 
-        {/* Small Chakra Sparkle Stars */}
+        {/* Small Decorative Stars */}
         <div
           className={`absolute transition-opacity duration-200 ${
             isHovered ? 'opacity-100' : 'opacity-65'
@@ -160,7 +160,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
         >
           <svg
             viewBox="0 0 24 24"
-            className="w-3 h-3 fill-[#FF9D24]"
+            className={`w-3 h-3 ${card.isRed ? 'fill-[#FFFDF8]' : 'fill-[#F28C28]'}`}
           >
             <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
           </svg>
@@ -173,7 +173,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
             left: `${12 + (card.cardIndex * 6) % 16}%`,
           }}
         >
-          <svg viewBox="0 0 24 24" className="w-2.5 h-2.5 fill-[#FF7A00]">
+          <svg viewBox="0 0 24 24" className="w-2.5 h-2.5 fill-[#FFFDF8]">
             <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
           </svg>
         </div>
@@ -189,7 +189,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
             src={card.boySprite}
             alt={`Naruto Uzumaki - ${card.title}`}
             decoding="async"
-            className="w-[82%] h-[82%] sm:w-[88%] sm:h-[88%] max-h-[115px] xs:max-h-[130px] sm:max-h-[175px] object-contain filter drop-shadow-[0_6px_12px_rgba(255,122,0,0.22)] select-none"
+            className="w-[82%] h-[82%] sm:w-[88%] sm:h-[88%] max-h-[115px] xs:max-h-[130px] sm:max-h-[175px] object-contain filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.28)] select-none"
           />
         </div>
       </div>
@@ -200,11 +200,11 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#FF9D24"
+            stroke="currentColor"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-3.5 h-3.5 flex-shrink-0"
+            className="w-3.5 h-3.5 text-[#FFFDF8] flex-shrink-0"
           >
             <path d="M19.34 9.5a5.5 5.5 0 0 0-.49-3.9 5.57 5.57 0 0 0-4.9-2.76 5.8 5.8 0 0 0-2.31.48 5.53 5.53 0 0 0-4.3-2.18 5.6 5.6 0 0 0-5.32 3.86 5.52 5.52 0 0 0 .91 5.48 5.5 5.5 0 0 0-.49 3.9 5.57 5.57 0 0 0 4.9 2.76c.79 0 1.57-.16 2.31-.48a5.53 5.53 0 0 0 4.3 2.18 5.6 5.6 0 0 0 5.32-3.86 5.52 5.52 0 0 0-.91-5.48Z" />
           </svg>
@@ -212,7 +212,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#FF7A00"
+            stroke="#F28C28"
             strokeWidth="2.8"
             strokeLinecap="round"
             className="w-3.5 h-3.5 flex-shrink-0"
@@ -223,7 +223,7 @@ export const ZeroGravityHeroCard: React.FC<ZeroGravityHeroCardProps> = React.mem
             <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
           </svg>
         )}
-        <span className="text-[10px] sm:text-xs font-black tracking-wider uppercase font-space truncate text-[#FFFFFF]">
+        <span className="text-[10px] sm:text-xs font-black tracking-wider uppercase font-space truncate text-[#FFFDF8]">
           {card.title}
         </span>
       </div>
