@@ -24,56 +24,58 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const { language, t } = useLanguage();
 
-  const claudePro = products.find((p) => p.name.toLowerCase().includes('claude pro')) || products[0];
-  const claudeMax5x = products.find((p) => p.name.toLowerCase().includes('claude max 5x')) || products[1];
-  const claudeMax20x = products.find((p) => p.name.toLowerCase().includes('claude max 20x')) || products[2];
+  const gptProduct = products.find((p) => p.brand === 'chatgpt') || products[0];
+  const cursorProduct = products.find((p) => p.brand === 'cursor') || products[1];
+  const higgsfieldProduct = products.find((p) => p.brand === 'higgsfield') || products[2];
+  const geminiProduct = products.find((p) => p.brand === 'google') || products[3];
+  const claudeProduct = products.find((p) => p.brand === 'claude') || products[4];
 
   const heroCards: ZeroGravityHeroCardData[] = [
     {
-      title: 'CLAUDE PRO',
-      badge: { id: '1 BULAN', en: '1 MONTH', zh: '1个月', ms: '1 BULAN' }[language],
+      title: 'GPT',
+      badge: 'PLUS / PRO',
       isRed: true,
-      product: claudePro,
+      product: gptProduct,
       boySprite: '/naruto/naruto-card-1.png',
       cardIndex: 1,
       floatDuration: 3.8,
-      emblemType: 'claude',
+      emblemType: 'gpt',
     },
     {
-      title: 'CLAUDE PRO',
-      badge: { id: '3 BULAN', en: '3 MONTHS', zh: '3个月', ms: '3 BULAN' }[language],
+      title: 'CURSOR',
+      badge: 'AI IDE',
       isRed: false,
-      product: claudePro,
+      product: cursorProduct,
       boySprite: '/naruto/naruto-card-2.png',
       cardIndex: 2,
       floatDuration: 4.3,
-      emblemType: 'openai',
+      emblemType: 'cursor',
     },
     {
-      title: 'CLAUDE MAX 5X',
-      badge: 'PROMO',
+      title: 'HIGGSFIELD',
+      badge: 'VIDEO AI',
       isRed: true,
-      product: claudeMax5x,
+      product: higgsfieldProduct,
       boySprite: '/naruto/naruto-card-3.png',
       cardIndex: 3,
       floatDuration: 3.6,
-      emblemType: 'claude',
+      emblemType: 'higgsfield',
     },
     {
-      title: 'CLAUDE MAX 5X',
-      badge: 'EXCLUSIVE',
+      title: 'GEMINI',
+      badge: 'ULTRA / PRO',
       isRed: false,
-      product: claudeMax5x,
+      product: geminiProduct,
       boySprite: '/naruto/naruto-card-4.png',
       cardIndex: 4,
       floatDuration: 4.5,
-      emblemType: 'openai',
+      emblemType: 'gemini',
     },
     {
-      title: 'CLAUDE MAX 20X',
-      badge: 'VIP',
+      title: 'CLAUDE',
+      badge: 'MAX / PRO',
       isRed: true,
-      product: claudeMax20x,
+      product: claudeProduct,
       boySprite: '/naruto/naruto-card-5.png',
       cardIndex: 5,
       floatDuration: 4.0,
