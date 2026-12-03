@@ -110,19 +110,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Minimal Konoha Decorative Leaves & Crisp Shuriken Accent (Sparingly placed) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-[1]">
-        {/* Soft Stylized Konoha Clouds behind card boundary */}
-        <svg
-          viewBox="0 0 1440 170"
-          fill="none"
-          preserveAspectRatio="none"
-          className="w-full h-24 sm:h-32 absolute top-[320px] sm:top-[355px] inset-x-0"
-        >
-          <path
-            d="M0 118C55 88 120 92 162 120C196 86 266 84 304 114C348 76 420 76 462 112C510 74 585 74 630 112C680 78 750 80 792 114C844 74 920 72 968 112C1022 72 1105 70 1158 110C1208 76 1280 76 1326 112C1368 86 1412 92 1440 108V170H0V118Z"
-            fill="#FFFDF8"
-            fillOpacity="0.92"
-          />
-        </svg>
+        {/* Soft Stylized Konoha Clouds behind card boundary extending full to bottom */}
+        <div className="absolute top-[300px] sm:top-[340px] bottom-0 inset-x-0 flex flex-col opacity-[0.92] pointer-events-none">
+          <svg
+            viewBox="0 0 1440 170"
+            fill="none"
+            preserveAspectRatio="none"
+            className="w-full h-24 sm:h-32 shrink-0 block"
+          >
+            <path
+              d="M0 118C55 88 120 92 162 120C196 86 266 84 304 114C348 76 420 76 462 112C510 74 585 74 630 112C680 78 750 80 792 114C844 74 920 72 968 112C1022 72 1105 70 1158 110C1208 76 1280 76 1326 112C1368 86 1412 92 1440 108V170H0V118Z"
+              fill="#FFFDF8"
+            />
+          </svg>
+          <div className="w-full flex-1 bg-[#FFFDF8] -mt-px" />
+        </div>
 
         {/* Left Edge Ninja Shuriken Accent */}
         <svg
