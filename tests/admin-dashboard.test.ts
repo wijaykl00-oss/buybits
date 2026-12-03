@@ -1,0 +1,365 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import zlib from 'node:zlib';
+import fs from 'node:fs';
+import path from 'node:path';
+import { app } from '../server/index.js';
+import { db, Database } from '../server/db.js';
+import { getWritableDataDir } from '../server/dataDir.js';
+
+let passed = 0;
+let failed = 0;
+
+async function runTest(name: string, fn: () => void | Promise<void>) {
+  try {
+    await fn();
+    console.log(`✅ [PASS] ${name}`);
+    passed++;
+  } catch (err: any) {
+    console.error(`❌ [FAIL] ${name}: ${err?.message || err}`);
+    failed++;
+  }
+}
+
+function crc32(buf: Buffer): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) {
+      c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function makePngChunk(type: string, data: Buffer): Buffer {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, 'ascii');
+  const crcBuf = Buffer.alloc(4);
+  crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+  return Buffer.concat([len, typeBuf, data, crcBuf]);
+}
+
+function createValidPngDataUrl(seed = 1): string {
+  const width = 200;
+  const height = 200;
+  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+
+  const rawRows: Buffer[] = [];
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 3);
+    row[0] = 0;
+    for (let x = 0; x < width; x++) {
+      const idx = 1 + x * 3;
+      row[idx] = (x * 13 + y * 7 + seed * 31) & 0xff;
+      row[idx + 1] = (x * 5 + y * 17 + seed * 19) & 0xff;
+      row[idx + 2] = (x * 23 + y * 3 + seed * 11) & 0xff;
+    }
+    rawRows.push(row);
+  }
+  const idatData = zlib.deflateSync(Buffer.concat(rawRows));
+  const pngBuf = Buffer.concat([
+    sig,
+    makePngChunk('IHDR', ihdr),
+    makePngChunk('IDAT', idatData),
+    makePngChunk('IEND', Buffer.alloc(0)),
+  ]);
+  return `data:image/png;base64,${pngBuf.toString('base64')}`;
+}
+
+async function main() {
+  console.log('===============================================================');
+  console.log('TEST INTEGRASI: ADMIN DASHBOARD (TRANSAKSI, PRODUK & KEAMANAN)');
+  console.log('===============================================================');
+
+  db.resetDb();
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address() as { port: number };
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    let adminToken = '';
+    let adminCookie = '';
+
+    await runTest('1. Keamanan: Pelanggan/unauthenticated ditolak akses /api/admin/orders & /api/admin/products (401)', async () => {
+      const r1 = await fetch(`${baseUrl}/api/admin/orders`);
+      const r2 = await fetch(`${baseUrl}/api/admin/products`);
+      const r3 = await fetch(`${baseUrl}/api/admin/products/chatgpt-plus`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Hacked', description: 'Hacked', priceIdr: 1000 }),
+      });
+      assert.equal(r1.status, 401);
+      assert.equal(r2.status, 401);
+      assert.equal(r3.status, 401);
+    });
+
+    await runTest('2. Admin Login berhasil dengan admin/admin123 (password ter-hash scrypt di DB, bukan plaintext) & Logout bekerja', async () => {
+      const dbPath = path.join(getWritableDataDir(), 'db.json');
+      const rawDbText = fs.readFileSync(dbPath, 'utf-8');
+      assert.equal(rawDbText.includes('admin123'), false, 'Plaintext password must NEVER exist in db.json');
+
+      const badLogin = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'wrong-password' }),
+      });
+      assert.equal(badLogin.status, 401);
+
+      const okLogin = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'admin123' }),
+      });
+      assert.equal(okLogin.status, 200);
+      const data = await okLogin.json();
+      assert.equal(data.success, true);
+      assert.equal(data.admin.username, 'admin');
+      assert.equal(data.admin.role, 'ADMIN');
+      assert.ok(data.token);
+      adminToken = data.token;
+      adminCookie = okLogin.headers.get('set-cookie') || '';
+      assert.ok(adminCookie.includes('buybits_admin_token='));
+
+      const meRes = await fetch(`${baseUrl}/api/admin/me`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(meRes.status, 200);
+
+      const logoutRes = await fetch(`${baseUrl}/api/admin/logout`, { method: 'POST' });
+      assert.equal(logoutRes.status, 200);
+    });
+
+    let orderA: any;
+    let orderB: any;
+    let orderC: any;
+
+    await runTest('3. Checkout pelanggan masuk ke Monitoring Transaksi dengan invoice unik', async () => {
+      const mkCheckout = async (idx: number) => {
+        const res = await fetch(`${baseUrl}/api/orders/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: `Pelanggan ${idx}`,
+            customerEmail: `pelanggan${idx}@buybits.xyz`,
+            items: [{ product: { id: 'chatgpt-plus' }, quantity: 1 }],
+            uniqueCode: 100 + idx,
+          }),
+        });
+        assert.equal(res.status, 201);
+        const body = await res.json();
+        return body.order;
+      };
+
+      orderA = await mkCheckout(1);
+      orderB = await mkCheckout(2);
+      orderC = await mkCheckout(3);
+
+      const invoiceSet = new Set([orderA.orderNumber, orderB.orderNumber, orderC.orderNumber]);
+      assert.equal(invoiceSet.size, 3, 'Setiap transaksi harus punya nomor invoice unik');
+
+      const adminRes = await fetch(`${baseUrl}/api/admin/orders`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(adminRes.status, 200);
+      const adminData = await adminRes.json();
+      assert.equal(adminData.orders.length, 3);
+      assert.equal(adminData.stats.pendingTransactions, 3);
+    });
+
+    await runTest('4. Bukti transfer tersimpan & terlihat di dashboard', async () => {
+      const upRes = await fetch(`${baseUrl}/api/orders/${orderA.id}/payment-proof`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentProof: {
+            imageUrl: createValidPngDataUrl(11),
+            senderName: 'Pelanggan 1',
+          },
+        }),
+      });
+      assert.equal(upRes.status, 200);
+
+      await fetch(`${baseUrl}/api/orders/${orderB.id}/payment-proof`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentProof: {
+            imageUrl: createValidPngDataUrl(22),
+            senderName: 'Pelanggan 2',
+          },
+        }),
+      });
+
+      const adminRes = await fetch(`${baseUrl}/api/admin/orders`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      const adminData = await adminRes.json();
+      const foundA = adminData.orders.find((o: any) => o.id === orderA.id);
+      assert.ok(foundA?.paymentProof?.imageUrl?.startsWith('data:image/png;base64,'));
+      assert.equal(foundA.status, 'PENDING');
+    });
+
+    await runTest('5. Admin ubah PENDING -> PAID & FAILED, cegah double-PAID, total pendapatan hanya dari PAID unik, tersimpan permanen', async () => {
+      const paidRes = await fetch(`${baseUrl}/api/admin/orders/${orderA.id}/status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ status: 'PAID' }),
+      });
+      assert.equal(paidRes.status, 200);
+      const paidData = await paidRes.json();
+      assert.equal(paidData.order.status, 'PAID');
+
+      // Attempt double-PAID -> 409 Conflict
+      const doublePaidRes = await fetch(`${baseUrl}/api/admin/orders/${orderA.id}/status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ status: 'PAID' }),
+      });
+      assert.equal(doublePaidRes.status, 409);
+
+      // Mark orderB -> FAILED with required reason
+      const failRes = await fetch(`${baseUrl}/api/admin/orders/${orderB.id}/status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ status: 'FAILED', reason: 'Bukti buram tidak valid' }),
+      });
+      assert.equal(failRes.status, 200);
+      const failData = await failRes.json();
+      assert.equal(failData.order.status, 'FAILED');
+      assert.equal(failData.stats.totalPaidTransactions, 1);
+      assert.equal(failData.stats.totalPaidRevenueIdr, orderA.finalTotalIdr);
+      assert.equal(failData.stats.pendingTransactions, 1); // orderC still PENDING
+      assert.equal(failData.stats.failedTransactions, 1); // orderB FAILED
+
+      // Verify persistence across fresh Database instance reload from disk
+      const freshDb = new Database();
+      const reloadedA = freshDb.getOrderById(orderA.id);
+      const reloadedB = freshDb.getOrderById(orderB.id);
+      assert.equal(reloadedA?.status, 'PAID');
+      assert.equal(reloadedB?.status, 'FAILED');
+    });
+
+    await runTest('6 & 7. Admin Edit Data Produk tersimpan ke DB & langsung muncul di website (GET /api/products + checkout)', async () => {
+      const editRes = await fetch(`${baseUrl}/api/admin/products/chatgpt-plus`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          name: 'ChatGPT Plus VIP Admin Edit',
+          description: 'Deskripsi baru hasil edit dari Admin Dashboard',
+          priceIdr: 45000,
+          originalPriceIdr: 350000,
+          imageUrl: '/logos/gpt.png',
+          isBestSeller: true,
+          bestSellerBadgeText: 'TOP PICK',
+          isFlashSaleBadge: true,
+          flashSaleBadgeText: 'HOT PROMO',
+          isActive: true,
+        }),
+      });
+      assert.equal(editRes.status, 200);
+      const editData = await editRes.json();
+      assert.equal(editData.product.name, 'ChatGPT Plus VIP Admin Edit');
+      assert.equal(editData.product.priceIdr, 45000);
+      assert.equal(editData.product.originalPriceIdr, 350000);
+      assert.equal(editData.product.bestSellerBadgeText, 'TOP PICK');
+      assert.equal(editData.product.flashSaleBadgeText, 'HOT PROMO');
+
+      // Website public catalog reflects changes immediately
+      const pubRes = await fetch(`${baseUrl}/api/products`);
+      const pubData = await pubRes.json();
+      const pubProd = pubData.products.find((p: any) => p.id === 'chatgpt-plus');
+      assert.equal(pubProd.name, 'ChatGPT Plus VIP Admin Edit');
+      assert.equal(pubProd.description, 'Deskripsi baru hasil edit dari Admin Dashboard');
+      assert.equal(pubProd.priceIdr, 45000);
+      assert.equal(pubProd.originalPriceIdr, 350000);
+      assert.equal(pubProd.imageUrl, '/logos/gpt.png');
+      assert.equal(pubProd.isBestSeller, true);
+      assert.equal(pubProd.bestSellerBadgeText, 'TOP PICK');
+      assert.equal(pubProd.isFlashSaleBadge, true);
+      assert.equal(pubProd.flashSaleBadgeText, 'HOT PROMO');
+
+      // Checkout uses the updated selling price (45000 + uniqueCode)
+      const coRes = await fetch(`${baseUrl}/api/orders/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: 'Price Check User',
+          customerEmail: 'pricecheck@buybits.xyz',
+          items: [{ product: { id: 'chatgpt-plus' }, quantity: 1 }],
+          uniqueCode: 321,
+        }),
+      });
+      assert.equal(coRes.status, 201);
+      const coData = await coRes.json();
+      assert.equal(coData.finalTotalIdr, 45321);
+
+      // Deactivating product hides it from /api/products & blocks checkout
+      const offRes = await fetch(`${baseUrl}/api/admin/products/chatgpt-plus`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          name: 'ChatGPT Plus VIP Admin Edit',
+          description: 'Deskripsi baru hasil edit dari Admin Dashboard',
+          priceIdr: 45000,
+          originalPriceIdr: 350000,
+          imageUrl: '/logos/gpt.png',
+          isBestSeller: true,
+          bestSellerBadgeText: 'TOP PICK',
+          isFlashSaleBadge: true,
+          flashSaleBadgeText: 'HOT PROMO',
+          isActive: false,
+        }),
+      });
+      assert.equal(offRes.status, 200);
+
+      const pubRes2 = await fetch(`${baseUrl}/api/products`);
+      const pubData2 = await pubRes2.json();
+      assert.equal(
+        pubData2.products.some((p: any) => p.id === 'chatgpt-plus'),
+        false,
+        'Produk nonaktif tidak boleh tampil di website pelanggan'
+      );
+
+      // Admin catalog still sees inactive product so admin can re-enable it
+      const admProdsRes = await fetch(`${baseUrl}/api/admin/products`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      const admProdsData = await admProdsRes.json();
+      const admDisabled = admProdsData.products.find((p: any) => p.id === 'chatgpt-plus');
+      assert.equal(admDisabled.isActive, false);
+    });
+  } finally {
+    server.close();
+    db.resetDb();
+  }
+
+  console.log('===============================================================');
+  console.log(`HASIL ADMIN TEST: ${passed} LULUS, ${failed} GAGAL (Total: ${passed + failed})`);
+  console.log('===============================================================');
+  process.exit(failed > 0 ? 1 : 0);
+}
+
+main();

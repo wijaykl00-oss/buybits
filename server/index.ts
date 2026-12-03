@@ -21,6 +21,8 @@ import {
   Order,
   CartItem,
   InventoryItem,
+  Product,
+  ProductOverride,
   PaymentMethodCode,
   USDT_BEP20_WALLET_ADDRESS,
   USDT_BEP20_NETWORK,
@@ -52,18 +54,20 @@ app.use((req, res, next) => {
 // 0. SECURITY & ANTI-SCRAPER DEFENSE MIDDLEWARE
 // ==========================================
 const rateLimitWindowMs = 60 * 1000; // 1 minute
-const ipRequestHistory = new Map<string, number[]>();
+const rateLimitBuckets: Array<Map<string, number[]>> = [];
 const MAX_RATE_LIMIT_IPS = 10000;
 
-// Periodically evict stale IPs so ipRequestHistory never leaks RAM unboundedly
+// Periodically evict stale IPs so rate-limiter buckets never leak RAM unboundedly
 setInterval(() => {
   const cutoff = Date.now() - rateLimitWindowMs;
-  for (const [ip, timestamps] of ipRequestHistory.entries()) {
-    const active = timestamps.filter((t) => t > cutoff);
-    if (active.length === 0) {
-      ipRequestHistory.delete(ip);
-    } else if (active.length !== timestamps.length) {
-      ipRequestHistory.set(ip, active);
+  for (const bucket of rateLimitBuckets) {
+    for (const [ip, timestamps] of bucket.entries()) {
+      const active = timestamps.filter((t) => t > cutoff);
+      if (active.length === 0) {
+        bucket.delete(ip);
+      } else if (active.length !== timestamps.length) {
+        bucket.set(ip, active);
+      }
     }
   }
 }, 5 * 60 * 1000).unref();
@@ -100,8 +104,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// In-memory sliding window rate limiter
+// In-memory sliding window rate limiter with isolated per-route bucket
 const apiRateLimiter = (maxRequestsPerMinute: number) => {
+  const ipRequestHistory = new Map<string, number[]>();
+  rateLimitBuckets.push(ipRequestHistory);
+
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const rawIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
     const now = Date.now();
@@ -170,21 +177,26 @@ app.use('/api/orders/checkout', apiRateLimiter(20)); // Strict 20 req/min for ch
 
 
 // ==========================================
-// 1. GET /api/products - Live catalog with stock (single-pass O(M) lookup + short cache)
+// 1. GET /api/products - Live catalog with stock & admin overrides
 // ==========================================
 app.get('/api/products', (_req, res) => {
   const cycle = getFlashSaleCycleInfo();
   const stockByProduct = db.getAvailableStockMap();
-  const productsWithStock = ALL_PRODUCTS.map((prod) => ({
-    ...prod,
-    availableStock: stockByProduct.get(prod.id) || 0,
-    isFlashSaleActive: prod.inFlashSaleBatch === cycle.currentBatch,
-  }));
+  const enrichActive = (list: Product[]) =>
+    list
+      .filter((prod) => prod.isActive !== false)
+      .map((prod) => ({
+        ...prod,
+        availableStock: stockByProduct.get(prod.id) || 0,
+        isFlashSaleActive: prod.inFlashSaleBatch === cycle.currentBatch,
+      }));
 
-  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.json({
     success: true,
-    products: productsWithStock,
+    products: enrichActive(db.getEffectiveAllProducts()),
+    flashSaleProducts: enrichActive(db.getEffectiveFlashSaleProducts()),
+    customerFavoriteProducts: enrichActive(db.getEffectiveCustomerFavoriteProducts()),
     currentFlashSaleBatch: cycle.currentBatch,
     secondsRemaining: cycle.secondsRemaining,
   });
@@ -283,10 +295,17 @@ async function createAndSaveValidatedOrder(
   for (const item of items) {
     const prodId = item.productId || item.product?.id;
     const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
-    const serverProduct = findCatalogProduct(prodId);
+    const serverProduct = db.getEffectiveCatalogProduct(prodId);
 
     if (!serverProduct) {
       return { ok: false, httpStatus: 400, error: `Invalid product ID: ${prodId}` };
+    }
+    if (serverProduct.isActive === false) {
+      return {
+        ok: false,
+        httpStatus: 400,
+        error: `Produk ${serverProduct.name} sedang tidak aktif atau dinonaktifkan admin.`,
+      };
     }
 
     const requestedTierLabel = item.selectedTier?.label || item.product?.selectedTier?.label;
@@ -344,11 +363,24 @@ async function createAndSaveValidatedOrder(
       : null;
 
   const orderId =
-    requestedOrderId || `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
-  const orderNumber =
+    requestedOrderId || `ord-${timestamp}-${crypto.randomBytes(3).toString('hex')}`;
+
+  let orderNumber =
     requestedOrderNumber && !db.getOrderById(requestedOrderNumber)
       ? requestedOrderNumber
       : `AIS-${timestamp.toString().slice(-6)}`;
+  if (db.getOrderById(orderNumber)) {
+    for (let i = 0; i < 10; i++) {
+      const candidate = `AIS-${timestamp.toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+      if (!db.getOrderById(candidate)) {
+        orderNumber = candidate;
+        break;
+      }
+    }
+    if (db.getOrderById(orderNumber)) {
+      orderNumber = `AIS-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    }
+  }
 
   const expiresAt = new Date(timestamp + 15 * 60 * 1000).toISOString();
 
@@ -363,6 +395,7 @@ async function createAndSaveValidatedOrder(
   const newOrder: Order = {
     id: orderId,
     orderNumber,
+    createdAtIso: new Date(timestamp).toISOString(),
     createdAt: new Date().toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'long',
@@ -751,74 +784,84 @@ app.get('/api/admin/me', requireAdminAuth, (req: AuthenticatedAdminRequest, res)
   });
 });
 
-// GET /api/admin/orders (Protected)
-app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
-  const allOrders = db.getOrders();
-  const ordersWithProof = allOrders.filter((o) => Boolean(o.paymentProof));
+function computeAdminOrderStats(allOrders: Order[]) {
+  const seenIds = new Set<string>();
+  let totalPaidTransactions = 0;
+  let totalPaidRevenueIdr = 0;
+  let pendingTransactions = 0;
+  let failedTransactions = 0;
+  let waitingVerification = 0;
 
-  const waitingVerification = ordersWithProof.filter((o) => o.status === 'PENDING').length;
-  const approvedPayments = allOrders.filter(
-    (o) => o.status === 'PAID' || o.status === 'FULFILLED'
-  ).length;
-  const rejectedPayments = allOrders.filter((o) => o.status === 'REJECTED').length;
+  for (const o of allOrders) {
+    if (!o?.id || seenIds.has(o.id)) continue;
+    seenIds.add(o.id);
 
-  return res.json({
-    success: true,
-    orders: allOrders,
-    stats: {
-      waitingVerification,
-      approvedPayments,
-      rejectedPayments,
-    },
-    auditLogs: db.getAuditLogs().slice(0, 50),
-  });
-});
-
-// POST /api/admin/orders/:id/approve (Protected + Concurrency Safe)
-app.post('/api/admin/orders/:id/approve', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
-  const release = await dbMutex.acquire();
-  try {
-    const { id } = req.params;
-    const order = db.getOrderById(id);
-    if (!order) {
-      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+    if (o.status === 'PAID' || o.status === 'FULFILLED') {
+      totalPaidTransactions += 1;
+      totalPaidRevenueIdr += Number(o.finalTotalIdr) || 0;
+    } else if (o.status === 'FAILED' || o.status === 'REJECTED') {
+      failedTransactions += 1;
+    } else if (o.status === 'PENDING') {
+      pendingTransactions += 1;
+      if (o.paymentProof) {
+        waitingVerification += 1;
+      }
     }
+  }
 
-    if (!order.paymentProof) {
-      return res.status(400).json({
-        success: false,
+  return {
+    totalPaidTransactions,
+    totalPaidRevenueIdr,
+    pendingTransactions,
+    failedTransactions,
+    waitingVerification,
+    approvedPayments: totalPaidTransactions,
+    rejectedPayments: failedTransactions,
+  };
+}
+
+function applyAdminOrderDecision(
+  order: Order,
+  targetStatus: 'PAID' | 'REJECTED' | 'FAILED',
+  admin: { sub: string; username: string },
+  options: { reason?: string; requireProofForPaid?: boolean } = {}
+): { ok: true; message: string } | { ok: false; httpStatus: number; error: string } {
+  if (targetStatus === 'PAID') {
+    if (options.requireProofForPaid && !order.paymentProof) {
+      return {
+        ok: false,
+        httpStatus: 400,
         error: 'Pesanan ini belum memiliki bukti transfer untuk diverifikasi.',
-      });
+      };
     }
-
-    // Prevent race condition / double processing by two admins
     if (order.status === 'PAID' || order.status === 'FULFILLED') {
-      return res.status(409).json({
-        success: false,
+      return {
+        ok: false,
+        httpStatus: 409,
         error: `Pesanan #${order.orderNumber} sudah diverifikasi lunas sebelumnya${order.verifiedByAdminName ? ` oleh ${order.verifiedByAdminName}` : ''}.`,
-      });
+      };
     }
-
-    if (order.status === 'REJECTED') {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} berstatus REJECTED. Pelanggan harus mengunggah bukti baru terlebih dahulu.`,
-      });
+    if (order.status === 'REJECTED' || order.status === 'FAILED') {
+      return {
+        ok: false,
+        httpStatus: 409,
+        error: `Pesanan #${order.orderNumber} berstatus ${order.status}. Pelanggan harus mengunggah bukti baru terlebih dahulu.`,
+      };
     }
 
     const now = new Date().toISOString();
     order.status = 'PAID';
     order.paidAt = now;
-    order.verifiedByAdminId = req.admin!.sub;
-    order.verifiedByAdminName = req.admin!.username;
+    order.verifiedByAdminId = admin.sub;
+    order.verifiedByAdminName = admin.username;
     order.verifiedAt = now;
     order.rejectionReason = undefined;
     order.adminHistory = [
       ...(order.adminHistory || []),
       {
         action: 'APPROVE',
-        adminId: req.admin!.sub,
-        adminUsername: req.admin!.username,
+        adminId: admin.sub,
+        adminUsername: admin.username,
         timestamp: now,
       },
     ];
@@ -829,14 +872,158 @@ app.post('/api/admin/orders/:id/approve', requireAdminAuth, async (req: Authenti
       orderId: order.id,
       orderNumber: order.orderNumber,
       action: 'APPROVE',
-      adminId: req.admin!.sub,
-      adminUsername: req.admin!.username,
+      adminId: admin.sub,
+      adminUsername: admin.username,
       timestamp: now,
     });
 
+    return {
+      ok: true,
+      message: `Pembayaran pesanan #${order.orderNumber} berhasil diterima (PAID).`,
+    };
+  }
+
+  // REJECTED / FAILED
+  if (order.status === 'PAID' || order.status === 'FULFILLED') {
+    return {
+      ok: false,
+      httpStatus: 409,
+      error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} dan tidak dapat ditolak.`,
+    };
+  }
+  if (order.status === 'REJECTED' || order.status === 'FAILED') {
+    return {
+      ok: false,
+      httpStatus: 409,
+      error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} sebelumnya.`,
+    };
+  }
+
+  const cleanReason =
+    options.reason?.trim() || 'Pembayaran ditolak atau tidak valid menurut verifikasi admin.';
+  const now = new Date().toISOString();
+  order.status = targetStatus;
+  order.rejectionReason = cleanReason;
+  order.verifiedByAdminId = admin.sub;
+  order.verifiedByAdminName = admin.username;
+  order.verifiedAt = now;
+  if (order.paymentProof?.validation) {
+    order.paymentProof.validation = {
+      ...order.paymentProof.validation,
+      status: 'REJECTED',
+      reason: cleanReason,
+    };
+  }
+  order.adminHistory = [
+    ...(order.adminHistory || []),
+    {
+      action: targetStatus === 'FAILED' ? 'STATUS_UPDATE' : 'REJECT',
+      adminId: admin.sub,
+      adminUsername: admin.username,
+      reason: cleanReason,
+      timestamp: now,
+    },
+  ];
+
+  db.saveOrder(order);
+  db.addAuditLog({
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    action: targetStatus === 'FAILED' ? 'STATUS_UPDATE' : 'REJECT',
+    adminId: admin.sub,
+    adminUsername: admin.username,
+    reason: cleanReason,
+    timestamp: now,
+  });
+
+  return {
+    ok: true,
+    message:
+      targetStatus === 'FAILED'
+        ? `Status pesanan #${order.orderNumber} diubah menjadi FAILED.`
+        : `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`,
+  };
+}
+
+// GET /api/admin/orders (Protected)
+app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
+  const allOrders = db.getOrders();
+  const stats = computeAdminOrderStats(allOrders);
+
+  return res.json({
+    success: true,
+    orders: allOrders,
+    stats,
+    auditLogs: db.getAuditLogs().slice(0, 50),
+  });
+});
+
+// POST /api/admin/orders/:id/status (Protected + Concurrency Safe)
+app.post('/api/admin/orders/:id/status', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const { status, reason } = req.body || {};
+
+    if (status !== 'PAID' && status !== 'FAILED') {
+      return res.status(400).json({
+        success: false,
+        error: 'Status tujuan harus PAID atau FAILED.',
+      });
+    }
+
+    const order = db.getOrderById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+    }
+
+    if (status === 'FAILED' && (!reason || typeof reason !== 'string' || !reason.trim())) {
+      return res.status(400).json({
+        success: false,
+        error: 'Alasan penolakan wajib diisi saat mengubah status ke FAILED.',
+      });
+    }
+
+    const result = applyAdminOrderDecision(order, status, req.admin!, {
+      reason: typeof reason === 'string' ? reason : undefined,
+      requireProofForPaid: false,
+    });
+
+    if ('error' in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
+    }
+
     return res.json({
       success: true,
-      message: `Pembayaran pesanan #${order.orderNumber} berhasil diterima (PAID).`,
+      message: result.message,
+      order,
+      stats: computeAdminOrderStats(db.getOrders()),
+    });
+  } finally {
+    release();
+  }
+});
+
+// POST /api/admin/orders/:id/approve (Protected + Concurrency Safe)
+app.post('/api/admin/orders/:id/approve', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const order = db.getOrderById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
+    }
+
+    const result = applyAdminOrderDecision(order, 'PAID', req.admin!, {
+      requireProofForPaid: true,
+    });
+    if ('error' in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
+    }
+
+    return res.json({
+      success: true,
+      message: result.message,
       order,
     });
   } finally {
@@ -848,9 +1035,7 @@ app.post('/api/admin/orders/:id/approve', requireAdminAuth, async (req: Authenti
 app.post('/api/admin/orders/:id/reject', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
   const release = await dbMutex.acquire();
   try {
-    const { id } = req.params;
     const { reason } = req.body || {};
-
     if (!reason || typeof reason !== 'string' || !reason.trim()) {
       return res.status(400).json({
         success: false,
@@ -858,67 +1043,149 @@ app.post('/api/admin/orders/:id/reject', requireAdminAuth, async (req: Authentic
       });
     }
 
-    const order = db.getOrderById(id);
+    const order = db.getOrderById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan.' });
     }
 
-    // Prevent rejecting an already-paid order
-    if (order.status === 'PAID' || order.status === 'FULFILLED') {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} dan tidak dapat ditolak.`,
-      });
+    const result = applyAdminOrderDecision(order, 'REJECTED', req.admin!, { reason });
+    if ('error' in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
     }
-
-    if (order.status === 'REJECTED') {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} sudah ditolak sebelumnya.`,
-      });
-    }
-
-    const cleanReason = reason.trim();
-    const now = new Date().toISOString();
-    order.status = 'REJECTED';
-    order.rejectionReason = cleanReason;
-    order.verifiedByAdminId = req.admin!.sub;
-    order.verifiedByAdminName = req.admin!.username;
-    order.verifiedAt = now;
-    if (order.paymentProof?.validation) {
-      order.paymentProof.validation = {
-        ...order.paymentProof.validation,
-        status: 'REJECTED',
-        reason: cleanReason,
-      };
-    }
-    order.adminHistory = [
-      ...(order.adminHistory || []),
-      {
-        action: 'REJECT',
-        adminId: req.admin!.sub,
-        adminUsername: req.admin!.username,
-        reason: cleanReason,
-        timestamp: now,
-      },
-    ];
-
-    db.saveOrder(order);
-    db.addAuditLog({
-      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      action: 'REJECT',
-      adminId: req.admin!.sub,
-      adminUsername: req.admin!.username,
-      reason: cleanReason,
-      timestamp: now,
-    });
 
     return res.json({
       success: true,
-      message: `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`,
+      message: result.message,
       order,
+    });
+  } finally {
+    release();
+  }
+});
+
+// GET /api/admin/products (Protected)
+app.get('/api/admin/products', requireAdminAuth, (_req, res) => {
+  const stockByProduct = db.getAvailableStockMap();
+  const catalog = db.getAllEffectiveCatalogProducts().map((prod) => ({
+    ...prod,
+    availableStock: stockByProduct.get(prod.id) || 0,
+  }));
+
+  return res.json({
+    success: true,
+    products: catalog,
+  });
+});
+
+// PUT /api/admin/products/:id (Protected + Concurrency Safe)
+app.put('/api/admin/products/:id', requireAdminAuth, async (req: AuthenticatedAdminRequest, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const baseProduct = findCatalogProduct(id);
+    if (!baseProduct) {
+      return res.status(404).json({ success: false, error: 'Produk tidak ditemukan.' });
+    }
+
+    const {
+      name,
+      description,
+      priceIdr,
+      originalPriceIdr,
+      imageUrl,
+      isBestSeller,
+      bestSellerBadgeText,
+      isFlashSaleBadge,
+      flashSaleBadgeText,
+      isActive,
+    } = req.body || {};
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ success: false, error: 'Nama produk wajib diisi.' });
+    }
+    if (typeof description !== 'string' || !description.trim()) {
+      return res.status(400).json({ success: false, error: 'Deskripsi produk wajib diisi.' });
+    }
+
+    const parsedPriceIdr = Number(priceIdr);
+    if (!Number.isFinite(parsedPriceIdr) || parsedPriceIdr < 100) {
+      return res.status(400).json({
+        success: false,
+        error: 'Harga jual produk harus berupa angka valid minimal Rp 100.',
+      });
+    }
+
+    let parsedOriginalIdr: number | undefined;
+    if (originalPriceIdr !== undefined && originalPriceIdr !== null && originalPriceIdr !== '') {
+      const n = Number(originalPriceIdr);
+      if (!Number.isFinite(n) || n < 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Harga normal / harga coret harus berupa angka valid (>= 0).',
+        });
+      }
+      parsedOriginalIdr = Math.round(n);
+    }
+
+    let validatedImageUrl: string | undefined = undefined;
+    if (typeof imageUrl === 'string') {
+      const trimmedImg = imageUrl.trim();
+      if (trimmedImg === '') {
+        validatedImageUrl = '';
+      } else if (
+        trimmedImg.startsWith('/') ||
+        trimmedImg.startsWith('https://') ||
+        trimmedImg.startsWith('http://') ||
+        /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(trimmedImg)
+      ) {
+        if (trimmedImg.length > 2_800_000) {
+          return res.status(400).json({
+            success: false,
+            error: 'Ukuran gambar produk terlalu besar (maksimal 2 MB).',
+          });
+        }
+        validatedImageUrl = trimmedImg;
+      } else {
+        return res.status(400).json({
+          success: false,
+          error: 'Format gambar harus berupa URL valid (https:// atau /path) atau unggahan gambar PNG/JPG/WEBP.',
+        });
+      }
+    }
+
+    const override: ProductOverride = {
+      name: name.trim(),
+      description: description.trim(),
+      tagline: description.trim(),
+      priceIdr: Math.round(parsedPriceIdr),
+      originalPriceIdr: parsedOriginalIdr ?? 0,
+      imageUrl: validatedImageUrl,
+      isBestSeller: typeof isBestSeller === 'boolean' ? isBestSeller : undefined,
+      bestSellerBadgeText:
+        typeof bestSellerBadgeText === 'string' ? bestSellerBadgeText.trim() : undefined,
+      isFlashSaleBadge: typeof isFlashSaleBadge === 'boolean' ? isFlashSaleBadge : undefined,
+      flashSaleBadgeText:
+        typeof flashSaleBadgeText === 'string' ? flashSaleBadgeText.trim() : undefined,
+      isActive: typeof isActive === 'boolean' ? isActive : true,
+    };
+
+    db.saveProductOverride(id, override);
+    db.addAuditLog({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: id,
+      orderNumber: `PROD:${id}`,
+      action: 'PRODUCT_UPDATE',
+      adminId: req.admin!.sub,
+      adminUsername: req.admin!.username,
+      reason: `Update produk "${override.name}" (Rp ${override.priceIdr?.toLocaleString('id-ID')})`,
+      timestamp: new Date().toISOString(),
+    });
+
+    const updatedProduct = db.getEffectiveCatalogProduct(id);
+    return res.json({
+      success: true,
+      message: `Produk "${updatedProduct?.name}" berhasil disimpan.`,
+      product: updatedProduct,
     });
   } finally {
     release();

@@ -72,14 +72,16 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = React.m
             onQuickView(product);
           }}
         >
-          <BrandLogo brand={product.brand} size="md" />
+          <BrandLogo brand={product.brand} size="md" imageUrl={rawProduct.imageUrl} alt={product.name} />
         </div>
 
         {/* Row 1: Badges Row */}
         <div className="flex flex-wrap items-center gap-1.5 mb-2 font-space pr-10">
-          <span className="bg-[#F5F0E6] text-[#171717] border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-            {t('product.best_seller')}
-          </span>
+          {rawProduct.isBestSeller !== false && (
+            <span className="bg-[#F5F0E6] text-[#171717] border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+              {rawProduct.bestSellerBadgeText || t('product.best_seller')}
+            </span>
+          )}
 
           {product.durationBadge && (
             <span className="bg-[#101321] text-[#FFFDF8] border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase">
@@ -87,18 +89,22 @@ export const FlashSaleProductCard: React.FC<FlashSaleProductCardProps> = React.m
             </span>
           )}
 
-          <span className="bg-[#D9252A] text-white border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase">
-            {product.categoryBadgeText || t('product.best_seller')}
-          </span>
+          {rawProduct.isBestSeller !== false && (
+            <span className="bg-[#D9252A] text-white border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase">
+              {rawProduct.bestSellerBadgeText || product.categoryBadgeText || t('product.best_seller')}
+            </span>
+          )}
         </div>
 
         {/* Row 2: FLASH SALE Pill Badge */}
-        <div className="mb-2">
-          <span className="bg-[#101321] text-[#F28C28] border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase inline-flex items-center gap-1 font-space">
-            <Zap className="w-3 h-3 fill-[#F28C28] text-[#F28C28]" />
-            <span>{t('product.flash_sale')}</span>
-          </span>
-        </div>
+        {rawProduct.isFlashSaleBadge !== false && (
+          <div className="mb-2">
+            <span className="bg-[#101321] text-[#F28C28] border-2 border-[#171717] rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase inline-flex items-center gap-1 font-space">
+              <Zap className="w-3 h-3 fill-[#F28C28] text-[#F28C28]" />
+              <span>{rawProduct.flashSaleBadgeText || t('product.flash_sale')}</span>
+            </span>
+          </div>
+        )}
 
         {/* Product Title */}
         <h3

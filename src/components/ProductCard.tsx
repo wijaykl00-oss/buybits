@@ -29,6 +29,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
   const isSoldOut = product.availableStock === 0 || (product.priceIdr ? product.priceIdr <= 0 : product.priceUsd < 0.1);
   const isFlashSaleEligible = !isSoldOut && (isFlashSaleActive || product.inFlashSaleBatch === 1);
+  const showBestSellerBadge =
+    product.isBestSeller !== undefined
+      ? product.isBestSeller
+      : product.categoryBadgeText === 'BEST SELLER';
+  const showFlashSaleBadge =
+    product.isFlashSaleBadge !== undefined ? product.isFlashSaleBadge : isFlashSaleEligible;
 
   // IDR Base Price
   const baseIdr = product.priceIdr || convertUsdToIdr(product.priceUsd);
@@ -83,7 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               onQuickView(product);
             }}
           >
-            <BrandLogo brand={product.brand} size="md" />
+            <BrandLogo brand={product.brand} size="md" imageUrl={product.imageUrl} alt={localized.name} />
           </div>
 
           <button
@@ -124,16 +130,16 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             </span>
           )}
 
-          {product.categoryBadgeText === 'BEST SELLER' && (
+          {showBestSellerBadge && (
             <span className="bg-[#D9252A] text-white border-2 border-[#171717] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase font-space">
-              BEST SELLER
+              {product.bestSellerBadgeText || 'BEST SELLER'}
             </span>
           )}
 
-          {isFlashSaleEligible && (
+          {showFlashSaleBadge && (
             <span className="bg-[#101321] text-[#F28C28] border-2 border-[#171717] text-[10px] font-black px-2 py-0.5 rounded-full uppercase flex items-center gap-1 font-space">
               <Zap className="w-3 h-3 fill-[#F28C28] text-[#F28C28]" />
-              <span>FLASH SALE</span>
+              <span>{product.flashSaleBadgeText || 'FLASH SALE'}</span>
             </span>
           )}
         </div>
@@ -159,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           }}
           className="text-xs text-[#171717]/75 line-clamp-2 mt-1 leading-relaxed min-h-[36px]"
         >
-          {localized.tagline || localized.description}
+          {product.hasCustomDescription ? localized.description : localized.tagline || localized.description}
         </p>
 
         {/* Trust Badge: Konoha Green Accent */}

@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   TrendingUp,
   MessageSquare,
-  Star,
   Users,
   Send,
 } from 'lucide-react';
@@ -32,7 +31,6 @@ import { TrustSection } from './components/TrustSection';
 import { useLanguage } from './context/LanguageContext';
 import { BlackoutDefense } from './security/BlackoutDefense';
 import { AntiAiWatermark } from './security/AntiAiWatermark';
-import { ImageShield } from './components/ImageShield';
 
 const MenuView = lazy(() => import('./components/MenuView').then((m) => ({ default: m.MenuView })));
 const ProdukAkunView = lazy(() =>
@@ -83,6 +81,10 @@ function StorefrontApp() {
     }
     return ALL_PRODUCTS;
   });
+  const [flashSaleProducts, setFlashSaleProducts] = useState<Product[]>(FLASH_SALE_PRODUCTS);
+  const [customerFavoriteProducts, setCustomerFavoriteProducts] = useState<Product[]>(
+    CUSTOMER_FAVORITE_PRODUCTS
+  );
 
   const [activeTab, setActiveTab] = useState<'HOME' | 'PRODUK AKUN' | 'MENU' | 'FLASH SALE' | 'ABOUT'>('HOME');
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -132,14 +134,23 @@ function StorefrontApp() {
   const [cycleInfo] = useState(getFlashSaleCycleInfo());
   const hasMountedProductsRef = useRef(false);
 
-  // Fetch live product catalog & stock from server
+  // Fetch live product catalog & admin overrides from server
   const fetchLiveProducts = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch('/api/products', signal ? { signal } : undefined);
+      const res = await fetch('/api/products', {
+        cache: 'no-store',
+        ...(signal ? { signal } : {}),
+      });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.products)) {
           setProducts(data.products);
+        }
+        if (data.success && Array.isArray(data.flashSaleProducts)) {
+          setFlashSaleProducts(data.flashSaleProducts);
+        }
+        if (data.success && Array.isArray(data.customerFavoriteProducts)) {
+          setCustomerFavoriteProducts(data.customerFavoriteProducts);
         }
       }
     } catch (err: any) {
@@ -151,7 +162,19 @@ function StorefrontApp() {
   useEffect(() => {
     const controller = new AbortController();
     fetchLiveProducts(controller.signal);
-    return () => controller.abort();
+
+    const handleRefreshOnFocus = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLiveProducts();
+      }
+    };
+    window.addEventListener('focus', handleRefreshOnFocus);
+    document.addEventListener('visibilitychange', handleRefreshOnFocus);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', handleRefreshOnFocus);
+      document.removeEventListener('visibilitychange', handleRefreshOnFocus);
+    };
   }, [fetchLiveProducts]);
 
   // Save cart to local storage & clear draft if cart becomes empty
@@ -197,6 +220,8 @@ function StorefrontApp() {
       if (product.availableStock === 0 || product.priceUsd < 0.1) return; // Prevent adding sold out products
 
       const catalogProduct =
+        flashSaleProducts.find((p) => p.id === product.id) ||
+        products.find((p) => p.id === product.id) ||
         FLASH_SALE_PRODUCTS.find((p) => p.id === product.id) ||
         ALL_PRODUCTS.find((p) => p.id === product.id) ||
         product;
@@ -233,7 +258,7 @@ function StorefrontApp() {
 
       setIsCartOpen(true);
     },
-    [getItemKey]
+    [getItemKey, flashSaleProducts, products]
   );
 
   // Dedicated Product Detail Modal Handler
@@ -253,6 +278,8 @@ function StorefrontApp() {
       closeProductDetail(); // Ensure detail modal is closed before checkout opens
 
       const catalogProduct =
+        flashSaleProducts.find((p) => p.id === product.id) ||
+        products.find((p) => p.id === product.id) ||
         FLASH_SALE_PRODUCTS.find((p) => p.id === product.id) ||
         ALL_PRODUCTS.find((p) => p.id === product.id) ||
         product;
@@ -276,7 +303,7 @@ function StorefrontApp() {
 
       setIsCheckoutOpen(true);
     },
-    [closeProductDetail]
+    [closeProductDetail, flashSaleProducts, products]
   );
 
   const closeCheckout = useCallback(() => {
@@ -358,8 +385,19 @@ function StorefrontApp() {
     [cartItems]
   );
 
-  // Top trending products for home showcase (Exactly 6 products matching user photo)
-  const topTrendingProducts = CUSTOMER_FAVORITE_PRODUCTS;
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.isActive !== false),
+    [products]
+  );
+  const activeFlashSaleProducts = useMemo(
+    () => flashSaleProducts.filter((p) => p.isActive !== false),
+    [flashSaleProducts]
+  );
+  // Top trending products for home showcase (live synced with admin product overrides)
+  const topTrendingProducts = useMemo(
+    () => customerFavoriteProducts.filter((p) => p.isActive !== false),
+    [customerFavoriteProducts]
+  );
 
   return (
     <>
@@ -439,7 +477,7 @@ function StorefrontApp() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onSelectProduct={openProductDetail}
-              products={products}
+              products={activeProducts}
             />
 
             {/* MARQUEE TICKER BAR WITH RED ASTERISKS */}
@@ -447,7 +485,7 @@ function StorefrontApp() {
 
             {/* FLASH SALE ROTATING SECTION */}
             <FlashSaleSection
-              products={FLASH_SALE_PRODUCTS}
+              products={activeFlashSaleProducts}
               onQuickView={openProductDetail}
               onBuyNow={handleBuyNow}
               onAddToCart={handleAddToCart}
@@ -506,124 +544,6 @@ function StorefrontApp() {
 
             {/* Comprehensive Trust & Service Quality Section */}
             <TrustSection />
-
-            {/* Customer Testimonials Bar */}
-            <section className="py-12 bg-[#F5F0E6] border-t-2 border-[#171717]">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center max-w-xl mx-auto mb-8">
-                  <span className="text-[10px] font-black text-[#171717] bg-[#83B88A]/35 px-3 py-1 rounded-full uppercase tracking-wider border-2 border-[#171717] font-space shadow-[2px_2px_0px_#171717]">
-                    {t('home.reviews_badge')}
-                  </span>
-                  <h3 className="font-display text-xl sm:text-3xl font-black text-[#101321] uppercase tracking-tight mt-3">
-                    {t('home.reviews_title')}
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <ImageShield
-                          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"
-                          alt="Rian Pratama"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
-                          imgClassName="w-full h-full object-cover rounded-full"
-                        />
-                        <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
-                            Rian Pratama
-                          </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
-                            Jakarta • Verified Buyer
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex text-[#F28C28]">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
-                      {{
-                        id: '"Claude Pro nya beneran private legal, batas prompt luas banget buat bantu skripsi coding machine learning saya. Hubungi Telegram @buybitsofficial juga langsung dibalas cepat!"',
-                        en: '"Claude Pro is completely legal and private, the generous prompt limit helps immensely with my ML coding thesis. Telegram support @buybitsofficial replied immediately!"',
-                        zh: '“Claude Pro 确实是正版独享，额度非常充足，对我做机器学习代码毕设帮助巨大。联系 Telegram @buybitsofficial 客服回复也非常快！”',
-                        ms: '"Claude Pro memang peribadi & sah, had prompt sangat luas untuk bantu projek pengekodan ML saya. Sokongan Telegram @buybitsofficial pun terus balas pantas!"',
-                      }[language]}
-                    </p>
-                  </div>
-
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <ImageShield
-                          src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80"
-                          alt="Fajar Nugroho"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
-                          imgClassName="w-full h-full object-cover rounded-full"
-                        />
-                        <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
-                            Fajar Nugroho
-                          </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
-                            Bandung • Verified Buyer
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex text-[#F28C28]">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
-                      {{
-                        id: '"Cursor Pro & Claude Max nya mantul abis. Fitur tab completion jalan mulus, response time kencang dan gak pernah kena limit token. Hemat jutaan rupiah!"',
-                        en: '"Cursor Pro & Claude Max are outstanding. Tab completion runs silky smooth, response times are blazing fast with no token limits. Saved thousands!"',
-                        zh: '“Cursor Pro 和 Claude Max 太好用了！Tab 自动补全丝滑流畅，响应速度极快，几乎不触发限流，帮我省下了大笔订阅费！”',
-                        ms: '"Cursor Pro & Claude Max sangat mantap! Tab completion berjalan lancar, masa tindak balas pantas dan tidak pernah terkena had token. Sangat jimat!"',
-                      }[language]}
-                    </p>
-                  </div>
-
-                  <div className="bg-[#FFFDF8] rounded-2xl p-5 border-2 border-[#171717] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#F28C28] transition-all space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <ImageShield
-                          src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
-                          alt="Dewi Anggraini"
-                          className="w-9 h-9 rounded-full border-2 border-[#171717]"
-                          imgClassName="w-full h-full object-cover rounded-full"
-                        />
-                        <div>
-                          <h4 className="text-xs font-black text-[#101321] font-display">
-                            Dewi Anggraini
-                          </h4>
-                          <p className="text-[10px] text-[#171717]/65 font-space">
-                            Surabaya • Verified Buyer
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex text-[#F28C28]">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-xs text-[#171717]/80 leading-relaxed font-medium">
-                      {{
-                        id: '"Sudah langganan ke-3 kali disini. Bayar QRIS langsung otomatis terverifikasi detik itu juga tanpa perlu konfirmasi manual ribet. Recommended seller!"',
-                        en: '"My 3rd order here. Instant QRIS payment verification within seconds with zero manual hassle. Highly recommended seller!"',
-                        zh: '“已经在这里回购第三次了。付款几秒内自动核验成功，完全不用手动联系确认。非常推荐的靠谱卖家！”',
-                        ms: '"Sudah kali ke-3 melanggan di sini. Bayar QRIS terus disahkan automatik dalam beberapa saat tanpa perlu pengesahan manual. Penjual sangat disyorkan!"',
-                      }[language]}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
           </div>
         )}
 
@@ -637,7 +557,7 @@ function StorefrontApp() {
             }
           >
             <ProdukAkunView
-              products={products}
+              products={activeProducts}
               onQuickView={openProductDetail}
               onBuyNow={handleBuyNow}
               onAddToCart={handleAddToCart}
@@ -656,7 +576,7 @@ function StorefrontApp() {
             }
           >
             <MenuView
-              products={products}
+              products={activeProducts}
               onQuickView={openProductDetail}
               onBuyNow={handleBuyNow}
               onAddToCart={handleAddToCart}
@@ -670,7 +590,7 @@ function StorefrontApp() {
         {/* 4. FLASH SALE FULL VIEW */}
         {activeTab === 'FLASH SALE' && (
           <FlashSaleSection
-            products={FLASH_SALE_PRODUCTS}
+            products={activeFlashSaleProducts}
             onQuickView={openProductDetail}
             onBuyNow={handleBuyNow}
             onAddToCart={handleAddToCart}

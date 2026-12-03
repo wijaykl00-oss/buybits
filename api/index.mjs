@@ -1,7 +1,7 @@
 // server/index.ts
 import "dotenv/config";
 import express from "express";
-import crypto3 from "crypto";
+import crypto4 from "crypto";
 import fs5 from "fs";
 import path5 from "path";
 import zlib from "zlib";
@@ -10,6 +10,7 @@ import { fileURLToPath as fileURLToPath2, pathToFileURL } from "url";
 // server/db.ts
 import fs2 from "fs";
 import path2 from "path";
+import crypto2 from "crypto";
 
 // src/data/reviews.ts
 var INDONESIAN_REVIEWS_POOL = [
@@ -168,6 +169,11 @@ async function syncExchangeRate(force = false) {
 if (typeof window !== "undefined") {
   syncExchangeRate().catch(() => {
   });
+}
+function convertIdrToUsd(amountIdr, customRates) {
+  if (!amountIdr || isNaN(amountIdr)) return 0;
+  const rates = customRates || activeRates;
+  return Math.round(amountIdr / rates.USD_IDR * 100) / 100;
 }
 
 // src/data/products.ts
@@ -1837,6 +1843,9 @@ var CATALOG_PRODUCTS = Array.from(
 function findCatalogProduct(productId) {
   return CATALOG_PRODUCTS.find((p) => p.id === productId);
 }
+function convertIdrToUsd2(amountIdr) {
+  return convertIdrToUsd(amountIdr);
+}
 var WIB_OFFSET_MS = 7 * 60 * 60 * 1e3;
 var ROTATION_INTERVAL_MS = 6 * 60 * 60 * 1e3;
 function getFlashSaleRotation(products, nowMs = Date.now()) {
@@ -1900,7 +1909,22 @@ function getFlashSaleCycleInfo() {
 import crypto from "crypto";
 var ADMIN_COOKIE_NAME = "buybits_admin_token";
 var TOKEN_TTL_MS = 12 * 60 * 60 * 1e3;
-var SESSION_SECRET = process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
+var fallbackSessionSecret = null;
+function setFallbackSessionSecret(secret) {
+  if (secret && typeof secret === "string" && secret.trim().length >= 32) {
+    fallbackSessionSecret = secret.trim();
+  }
+}
+function getSessionSecret() {
+  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (envSecret) {
+    return envSecret;
+  }
+  if (!fallbackSessionSecret) {
+    fallbackSessionSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return fallbackSessionSecret;
+}
 function hashPasswordScrypt(password) {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
@@ -1929,7 +1953,7 @@ function createAdminSessionToken(admin) {
     exp: now + TOKEN_TTL_MS
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
-  const signature = crypto.createHmac("sha256", SESSION_SECRET).update(encodedPayload).digest("base64url");
+  const signature = crypto.createHmac("sha256", getSessionSecret()).update(encodedPayload).digest("base64url");
   return `${encodedPayload}.${signature}`;
 }
 function verifyAdminSessionToken(token) {
@@ -1938,7 +1962,7 @@ function verifyAdminSessionToken(token) {
   if (parts.length !== 2) return null;
   const [encodedPayload, providedSig] = parts;
   if (!encodedPayload || !providedSig) return null;
-  const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(encodedPayload).digest("base64url");
+  const expectedSig = crypto.createHmac("sha256", getSessionSecret()).update(encodedPayload).digest("base64url");
   const a = Buffer.from(providedSig, "utf-8");
   const b = Buffer.from(expectedSig, "utf-8");
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
@@ -2058,6 +2082,7 @@ function resolveReadableDataFile(filename) {
 // server/db.ts
 var DATA_DIR = getWritableDataDir();
 var DB_FILE = path2.join(DATA_DIR, "db.json");
+var DEFAULT_INITIAL_ADMIN_HASH = "scrypt$e02fcebf1467a7fd6ee847e0be76afe6$6d1718c023e20c88fa16e2bf797778037296dfb82b28227c45337d59a74e09e6d1d4d8e5df6e416a8b6d6716058e72b50ce69f9f951c0ccc730a3fd806d9d3ff";
 var AsyncMutex = class {
   constructor() {
     this.queue = [];
@@ -2159,41 +2184,81 @@ var Database = class {
         if (!this.data.admins || this.data.admins.length === 0) {
           this.data.admins = this.createInitialAdmins();
           this.saveSync();
+        } else {
+          this.syncConfiguredAdminFromEnv();
         }
         if (!this.data.adminAuditLogs) {
           this.data.adminAuditLogs = [];
         }
+        if (!this.data.productOverrides) {
+          this.data.productOverrides = {};
+        }
+        if (!this.data.sessionSecret) {
+          this.data.sessionSecret = crypto2.randomBytes(32).toString("hex");
+          this.saveSync();
+        }
+        setFallbackSessionSecret(this.data.sessionSecret);
       } else {
+        const sessionSecret = crypto2.randomBytes(32).toString("hex");
         this.data = {
           orders: [],
           inventory: generateInitialInventory(),
           processedWebhooks: [],
           admins: this.createInitialAdmins(),
-          adminAuditLogs: []
+          adminAuditLogs: [],
+          productOverrides: {},
+          sessionSecret
         };
+        setFallbackSessionSecret(sessionSecret);
         this.saveSync();
       }
     } catch (err) {
       console.error("[DB] Failed to load database file, creating fresh in-memory DB", err);
+      const sessionSecret = crypto2.randomBytes(32).toString("hex");
       this.data = {
         orders: [],
         inventory: generateInitialInventory(),
         processedWebhooks: [],
         admins: this.createInitialAdmins(),
-        adminAuditLogs: []
+        adminAuditLogs: [],
+        productOverrides: {},
+        sessionSecret
       };
+      setFallbackSessionSecret(sessionSecret);
     }
   }
-  createInitialAdmins() {
+  resolveConfiguredAdminCredential() {
     const username = process.env.ADMIN_USERNAME?.trim() || "admin";
     const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
     const envPlain = process.env.ADMIN_PASSWORD?.trim();
-    const passwordHash = envHash && envHash.startsWith("scrypt$") ? envHash : hashPasswordScrypt(envPlain || "BuybitsAdmin#2026");
-    if (!envHash && !envPlain) {
-      console.warn(
-        '[SECURITY] ADMIN_PASSWORD / ADMIN_PASSWORD_HASH belum diset di .env; menggunakan akun admin default (username: "admin") dengan password ter-hash scrypt.'
-      );
+    if (envHash && envHash.startsWith("scrypt$")) {
+      return { username, passwordHash: envHash, isExplicitEnv: true };
     }
+    if (envPlain) {
+      return { username, passwordHash: hashPasswordScrypt(envPlain), isExplicitEnv: true };
+    }
+    return { username, passwordHash: DEFAULT_INITIAL_ADMIN_HASH, isExplicitEnv: false };
+  }
+  syncConfiguredAdminFromEnv() {
+    const { username, passwordHash, isExplicitEnv } = this.resolveConfiguredAdminCredential();
+    if (!isExplicitEnv || !this.data.admins) return;
+    const idx = this.data.admins.findIndex((a) => a.username.toLowerCase() === username.toLowerCase());
+    if (idx === -1) {
+      this.data.admins.push({
+        id: `adm-${Date.now()}`,
+        username,
+        passwordHash,
+        role: "ADMIN",
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      this.saveSync();
+    } else if (process.env.ADMIN_PASSWORD_HASH?.trim() && this.data.admins[idx].passwordHash !== passwordHash) {
+      this.data.admins[idx] = { ...this.data.admins[idx], passwordHash };
+      this.saveSync();
+    }
+  }
+  createInitialAdmins() {
+    const { username, passwordHash } = this.resolveConfiguredAdminCredential();
     return [
       {
         id: "adm-buybits-001",
@@ -2304,15 +2369,107 @@ var Database = class {
   getAuditLogs() {
     return this.data.adminAuditLogs || [];
   }
+  // --- Product Overrides & Effective Catalog ---
+  getProductOverrides() {
+    return this.data.productOverrides || {};
+  }
+  getProductOverride(productId) {
+    return this.data.productOverrides?.[productId];
+  }
+  saveProductOverride(productId, override) {
+    if (!this.data.productOverrides) {
+      this.data.productOverrides = {};
+    }
+    this.data.productOverrides[productId] = {
+      ...this.data.productOverrides[productId] || {},
+      ...override,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    this.saveSync();
+  }
+  applyProductOverride(base, catalogGroup) {
+    const ov = this.data.productOverrides?.[base.id];
+    const group = catalogGroup || (ALL_PRODUCTS.some((p) => p.id === base.id) && FLASH_SALE_PRODUCTS.some((p) => p.id === base.id) ? "BOTH" : FLASH_SALE_PRODUCTS.some((p) => p.id === base.id) ? "FLASH_SALE" : "REGULAR");
+    if (!ov) {
+      return {
+        ...base,
+        isActive: base.isActive ?? true,
+        catalogGroup: group
+      };
+    }
+    const effPriceIdr = typeof ov.priceIdr === "number" && ov.priceIdr > 0 ? Math.round(ov.priceIdr) : base.priceIdr ?? Math.round(base.priceUsd * 16600);
+    const effPriceUsd = typeof ov.priceIdr === "number" && ov.priceIdr > 0 ? convertIdrToUsd2(effPriceIdr) : ov.priceUsd ?? base.priceUsd;
+    let effOriginalPriceIdr = base.originalPriceIdr;
+    let effOriginalPriceUsd = base.originalPriceUsd;
+    let effDiscountPercent = base.discountPercent;
+    if (typeof ov.originalPriceIdr === "number") {
+      if (ov.originalPriceIdr > 0) {
+        effOriginalPriceIdr = Math.round(ov.originalPriceIdr);
+        effOriginalPriceUsd = convertIdrToUsd2(effOriginalPriceIdr);
+        effDiscountPercent = effOriginalPriceIdr > effPriceIdr ? Math.round((effOriginalPriceIdr - effPriceIdr) / effOriginalPriceIdr * 100) : 0;
+      } else {
+        effOriginalPriceIdr = 0;
+        effOriginalPriceUsd = 0;
+        effDiscountPercent = 0;
+      }
+    } else if (typeof ov.priceIdr === "number" && effOriginalPriceIdr && effOriginalPriceIdr > effPriceIdr) {
+      effDiscountPercent = Math.round((effOriginalPriceIdr - effPriceIdr) / effOriginalPriceIdr * 100);
+    } else if (typeof ov.priceIdr === "number" && effOriginalPriceIdr && effOriginalPriceIdr <= effPriceIdr) {
+      effDiscountPercent = 0;
+    }
+    const hasCustomName = typeof ov.name === "string" && ov.name.trim().length > 0;
+    const hasCustomDescription = typeof ov.description === "string" && ov.description.trim().length > 0;
+    return {
+      ...base,
+      name: hasCustomName ? ov.name.trim() : base.name,
+      description: hasCustomDescription ? ov.description.trim() : base.description,
+      tagline: hasCustomDescription ? ov.description.trim() : ov.tagline ?? base.tagline,
+      priceIdr: effPriceIdr,
+      priceUsd: effPriceUsd,
+      flashSalePriceUsd: typeof ov.priceIdr === "number" ? void 0 : base.flashSalePriceUsd,
+      originalPriceIdr: effOriginalPriceIdr,
+      originalPriceUsd: effOriginalPriceUsd,
+      discountPercent: effDiscountPercent,
+      imageUrl: ov.imageUrl !== void 0 ? ov.imageUrl || void 0 : base.imageUrl,
+      isBestSeller: ov.isBestSeller !== void 0 ? ov.isBestSeller : base.isBestSeller,
+      bestSellerBadgeText: ov.bestSellerBadgeText !== void 0 ? ov.bestSellerBadgeText : base.bestSellerBadgeText,
+      isFlashSaleBadge: ov.isFlashSaleBadge !== void 0 ? ov.isFlashSaleBadge : base.isFlashSaleBadge,
+      flashSaleBadgeText: ov.flashSaleBadgeText !== void 0 ? ov.flashSaleBadgeText : base.flashSaleBadgeText,
+      isActive: ov.isActive !== void 0 ? ov.isActive : base.isActive ?? true,
+      hasCustomName: hasCustomName || base.hasCustomName,
+      hasCustomDescription: hasCustomDescription || base.hasCustomDescription,
+      catalogGroup: group
+    };
+  }
+  getEffectiveAllProducts() {
+    return ALL_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+  getEffectiveFlashSaleProducts() {
+    return FLASH_SALE_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+  getEffectiveCustomerFavoriteProducts() {
+    return CUSTOMER_FAVORITE_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+  getAllEffectiveCatalogProducts() {
+    return CATALOG_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+  getEffectiveCatalogProduct(productId) {
+    const base = findCatalogProduct(productId);
+    return base ? this.applyProductOverride(base) : void 0;
+  }
   // Reset helper for testing
   resetDb() {
+    const sessionSecret = this.data.sessionSecret || crypto2.randomBytes(32).toString("hex");
     this.data = {
       orders: [],
       inventory: generateInitialInventory(),
       processedWebhooks: [],
       admins: this.createInitialAdmins(),
-      adminAuditLogs: []
+      adminAuditLogs: [],
+      productOverrides: {},
+      sessionSecret
     };
+    setFallbackSessionSecret(sessionSecret);
     this.saveSync();
   }
 };
@@ -2482,7 +2639,7 @@ async function fulfillOrderAtomically(orderId, transactionId) {
 }
 
 // server/proofValidator.ts
-import crypto2 from "crypto";
+import crypto3 from "crypto";
 import fs3 from "fs";
 import path3 from "path";
 import { GoogleGenAI, Type } from "@google/genai";
@@ -2724,7 +2881,7 @@ function parseAndValidateImageDataUrl(imageDataUrl) {
       error: inspection.error || "Struktur file gambar rusak atau tidak valid."
     };
   }
-  const fileHash = crypto2.createHash("sha256").update(buffer).digest("hex");
+  const fileHash = crypto3.createHash("sha256").update(buffer).digest("hex");
   return {
     valid: true,
     mimeType: detectedMime,
@@ -3343,16 +3500,18 @@ app.use((req, res, next) => {
   next();
 });
 var rateLimitWindowMs = 60 * 1e3;
-var ipRequestHistory = /* @__PURE__ */ new Map();
+var rateLimitBuckets = [];
 var MAX_RATE_LIMIT_IPS = 1e4;
 setInterval(() => {
   const cutoff = Date.now() - rateLimitWindowMs;
-  for (const [ip, timestamps] of ipRequestHistory.entries()) {
-    const active = timestamps.filter((t) => t > cutoff);
-    if (active.length === 0) {
-      ipRequestHistory.delete(ip);
-    } else if (active.length !== timestamps.length) {
-      ipRequestHistory.set(ip, active);
+  for (const bucket of rateLimitBuckets) {
+    for (const [ip, timestamps] of bucket.entries()) {
+      const active = timestamps.filter((t) => t > cutoff);
+      if (active.length === 0) {
+        bucket.delete(ip);
+      } else if (active.length !== timestamps.length) {
+        bucket.set(ip, active);
+      }
     }
   }
 }, 5 * 60 * 1e3).unref();
@@ -3386,6 +3545,8 @@ app.use((req, res, next) => {
   next();
 });
 var apiRateLimiter = (maxRequestsPerMinute) => {
+  const ipRequestHistory = /* @__PURE__ */ new Map();
+  rateLimitBuckets.push(ipRequestHistory);
   return (req, res, next) => {
     const rawIp = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "127.0.0.1";
     const now = Date.now();
@@ -3443,15 +3604,17 @@ app.use("/api/orders/checkout", apiRateLimiter(20));
 app.get("/api/products", (_req, res) => {
   const cycle = getFlashSaleCycleInfo();
   const stockByProduct = db.getAvailableStockMap();
-  const productsWithStock = ALL_PRODUCTS.map((prod) => ({
+  const enrichActive = (list) => list.filter((prod) => prod.isActive !== false).map((prod) => ({
     ...prod,
     availableStock: stockByProduct.get(prod.id) || 0,
     isFlashSaleActive: prod.inFlashSaleBatch === cycle.currentBatch
   }));
-  res.setHeader("Cache-Control", "public, max-age=10, stale-while-revalidate=20");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.json({
     success: true,
-    products: productsWithStock,
+    products: enrichActive(db.getEffectiveAllProducts()),
+    flashSaleProducts: enrichActive(db.getEffectiveFlashSaleProducts()),
+    customerFavoriteProducts: enrichActive(db.getEffectiveCustomerFavoriteProducts()),
     currentFlashSaleBatch: cycle.currentBatch,
     secondsRemaining: cycle.secondsRemaining
   });
@@ -3512,9 +3675,16 @@ async function createAndSaveValidatedOrder(body, options = {}) {
   for (const item of items) {
     const prodId = item.productId || item.product?.id;
     const quantity = Math.max(1, parseInt(item.quantity, 10) || 1);
-    const serverProduct = findCatalogProduct(prodId);
+    const serverProduct = db.getEffectiveCatalogProduct(prodId);
     if (!serverProduct) {
       return { ok: false, httpStatus: 400, error: `Invalid product ID: ${prodId}` };
+    }
+    if (serverProduct.isActive === false) {
+      return {
+        ok: false,
+        httpStatus: 400,
+        error: `Produk ${serverProduct.name} sedang tidak aktif atau dinonaktifkan admin.`
+      };
     }
     const requestedTierLabel = item.selectedTier?.label || item.product?.selectedTier?.label;
     const matchedTier = requestedTierLabel ? serverProduct.tiers?.find((t) => t.label === requestedTierLabel) : void 0;
@@ -3540,8 +3710,20 @@ async function createAndSaveValidatedOrder(body, options = {}) {
   const totalUsdt = isUsdt ? Math.max(0.01, Math.round(baseTotalIdr / currentRate * 100) / 100) : void 0;
   const timestamp = Date.now();
   const requestedOrderNumber = typeof body.orderNumber === "string" && /^AIS-[a-zA-Z0-9-]+$/.test(body.orderNumber) ? body.orderNumber : null;
-  const orderId = requestedOrderId || `ord-${timestamp}-${Math.random().toString(36).substring(2, 6)}`;
-  const orderNumber = requestedOrderNumber && !db.getOrderById(requestedOrderNumber) ? requestedOrderNumber : `AIS-${timestamp.toString().slice(-6)}`;
+  const orderId = requestedOrderId || `ord-${timestamp}-${crypto4.randomBytes(3).toString("hex")}`;
+  let orderNumber = requestedOrderNumber && !db.getOrderById(requestedOrderNumber) ? requestedOrderNumber : `AIS-${timestamp.toString().slice(-6)}`;
+  if (db.getOrderById(orderNumber)) {
+    for (let i = 0; i < 10; i++) {
+      const candidate = `AIS-${timestamp.toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+      if (!db.getOrderById(candidate)) {
+        orderNumber = candidate;
+        break;
+      }
+    }
+    if (db.getOrderById(orderNumber)) {
+      orderNumber = `AIS-${crypto4.randomBytes(4).toString("hex").toUpperCase()}`;
+    }
+  }
   const expiresAt = new Date(timestamp + 15 * 60 * 1e3).toISOString();
   const qrisPayload = isUsdt ? "" : generateDynamicQRIS({
     amount: finalTotalIdr,
@@ -3551,6 +3733,7 @@ async function createAndSaveValidatedOrder(body, options = {}) {
   const newOrder = {
     id: orderId,
     orderNumber,
+    createdAtIso: new Date(timestamp).toISOString(),
     createdAt: (/* @__PURE__ */ new Date()).toLocaleDateString("id-ID", {
       day: "numeric",
       month: "long",
@@ -3740,7 +3923,7 @@ app.post("/api/webhooks/payment", async (req, res) => {
       return res.status(400).json({ success: false, error: "Missing required webhook parameters" });
     }
     if (signature && WEBHOOK_SECRET) {
-      const expectedSignature = crypto3.createHmac("sha256", WEBHOOK_SECRET).update(`${orderId}:${amount}:${transactionId}`).digest("hex");
+      const expectedSignature = crypto4.createHmac("sha256", WEBHOOK_SECRET).update(`${orderId}:${amount}:${transactionId}`).digest("hex");
       if (signature !== expectedSignature) {
         return res.status(401).json({ success: false, error: "Invalid webhook signature" });
       }
@@ -3850,65 +4033,75 @@ app.get("/api/admin/me", requireAdminAuth, (req, res) => {
     }
   });
 });
-app.get("/api/admin/orders", requireAdminAuth, (_req, res) => {
-  const allOrders = db.getOrders();
-  const ordersWithProof = allOrders.filter((o) => Boolean(o.paymentProof));
-  const waitingVerification = ordersWithProof.filter((o) => o.status === "PENDING").length;
-  const approvedPayments = allOrders.filter(
-    (o) => o.status === "PAID" || o.status === "FULFILLED"
-  ).length;
-  const rejectedPayments = allOrders.filter((o) => o.status === "REJECTED").length;
-  return res.json({
-    success: true,
-    orders: allOrders,
-    stats: {
-      waitingVerification,
-      approvedPayments,
-      rejectedPayments
-    },
-    auditLogs: db.getAuditLogs().slice(0, 50)
-  });
-});
-app.post("/api/admin/orders/:id/approve", requireAdminAuth, async (req, res) => {
-  const release = await dbMutex.acquire();
-  try {
-    const { id } = req.params;
-    const order = db.getOrderById(id);
-    if (!order) {
-      return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan." });
+function computeAdminOrderStats(allOrders) {
+  const seenIds = /* @__PURE__ */ new Set();
+  let totalPaidTransactions = 0;
+  let totalPaidRevenueIdr = 0;
+  let pendingTransactions = 0;
+  let failedTransactions = 0;
+  let waitingVerification = 0;
+  for (const o of allOrders) {
+    if (!o?.id || seenIds.has(o.id)) continue;
+    seenIds.add(o.id);
+    if (o.status === "PAID" || o.status === "FULFILLED") {
+      totalPaidTransactions += 1;
+      totalPaidRevenueIdr += Number(o.finalTotalIdr) || 0;
+    } else if (o.status === "FAILED" || o.status === "REJECTED") {
+      failedTransactions += 1;
+    } else if (o.status === "PENDING") {
+      pendingTransactions += 1;
+      if (o.paymentProof) {
+        waitingVerification += 1;
+      }
     }
-    if (!order.paymentProof) {
-      return res.status(400).json({
-        success: false,
+  }
+  return {
+    totalPaidTransactions,
+    totalPaidRevenueIdr,
+    pendingTransactions,
+    failedTransactions,
+    waitingVerification,
+    approvedPayments: totalPaidTransactions,
+    rejectedPayments: failedTransactions
+  };
+}
+function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
+  if (targetStatus === "PAID") {
+    if (options.requireProofForPaid && !order.paymentProof) {
+      return {
+        ok: false,
+        httpStatus: 400,
         error: "Pesanan ini belum memiliki bukti transfer untuk diverifikasi."
-      });
+      };
     }
     if (order.status === "PAID" || order.status === "FULFILLED") {
-      return res.status(409).json({
-        success: false,
+      return {
+        ok: false,
+        httpStatus: 409,
         error: `Pesanan #${order.orderNumber} sudah diverifikasi lunas sebelumnya${order.verifiedByAdminName ? ` oleh ${order.verifiedByAdminName}` : ""}.`
-      });
+      };
     }
-    if (order.status === "REJECTED") {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} berstatus REJECTED. Pelanggan harus mengunggah bukti baru terlebih dahulu.`
-      });
+    if (order.status === "REJECTED" || order.status === "FAILED") {
+      return {
+        ok: false,
+        httpStatus: 409,
+        error: `Pesanan #${order.orderNumber} berstatus ${order.status}. Pelanggan harus mengunggah bukti baru terlebih dahulu.`
+      };
     }
-    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const now2 = (/* @__PURE__ */ new Date()).toISOString();
     order.status = "PAID";
-    order.paidAt = now;
-    order.verifiedByAdminId = req.admin.sub;
-    order.verifiedByAdminName = req.admin.username;
-    order.verifiedAt = now;
+    order.paidAt = now2;
+    order.verifiedByAdminId = admin.sub;
+    order.verifiedByAdminName = admin.username;
+    order.verifiedAt = now2;
     order.rejectionReason = void 0;
     order.adminHistory = [
       ...order.adminHistory || [],
       {
         action: "APPROVE",
-        adminId: req.admin.sub,
-        adminUsername: req.admin.username,
-        timestamp: now
+        adminId: admin.sub,
+        adminUsername: admin.username,
+        timestamp: now2
       }
     ];
     db.saveOrder(order);
@@ -3917,13 +4110,133 @@ app.post("/api/admin/orders/:id/approve", requireAdminAuth, async (req, res) => 
       orderId: order.id,
       orderNumber: order.orderNumber,
       action: "APPROVE",
-      adminId: req.admin.sub,
-      adminUsername: req.admin.username,
-      timestamp: now
+      adminId: admin.sub,
+      adminUsername: admin.username,
+      timestamp: now2
     });
+    return {
+      ok: true,
+      message: `Pembayaran pesanan #${order.orderNumber} berhasil diterima (PAID).`
+    };
+  }
+  if (order.status === "PAID" || order.status === "FULFILLED") {
+    return {
+      ok: false,
+      httpStatus: 409,
+      error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} dan tidak dapat ditolak.`
+    };
+  }
+  if (order.status === "REJECTED" || order.status === "FAILED") {
+    return {
+      ok: false,
+      httpStatus: 409,
+      error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} sebelumnya.`
+    };
+  }
+  const cleanReason = options.reason?.trim() || "Pembayaran ditolak atau tidak valid menurut verifikasi admin.";
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  order.status = targetStatus;
+  order.rejectionReason = cleanReason;
+  order.verifiedByAdminId = admin.sub;
+  order.verifiedByAdminName = admin.username;
+  order.verifiedAt = now;
+  if (order.paymentProof?.validation) {
+    order.paymentProof.validation = {
+      ...order.paymentProof.validation,
+      status: "REJECTED",
+      reason: cleanReason
+    };
+  }
+  order.adminHistory = [
+    ...order.adminHistory || [],
+    {
+      action: targetStatus === "FAILED" ? "STATUS_UPDATE" : "REJECT",
+      adminId: admin.sub,
+      adminUsername: admin.username,
+      reason: cleanReason,
+      timestamp: now
+    }
+  ];
+  db.saveOrder(order);
+  db.addAuditLog({
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    action: targetStatus === "FAILED" ? "STATUS_UPDATE" : "REJECT",
+    adminId: admin.sub,
+    adminUsername: admin.username,
+    reason: cleanReason,
+    timestamp: now
+  });
+  return {
+    ok: true,
+    message: targetStatus === "FAILED" ? `Status pesanan #${order.orderNumber} diubah menjadi FAILED.` : `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`
+  };
+}
+app.get("/api/admin/orders", requireAdminAuth, (_req, res) => {
+  const allOrders = db.getOrders();
+  const stats = computeAdminOrderStats(allOrders);
+  return res.json({
+    success: true,
+    orders: allOrders,
+    stats,
+    auditLogs: db.getAuditLogs().slice(0, 50)
+  });
+});
+app.post("/api/admin/orders/:id/status", requireAdminAuth, async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const { status, reason } = req.body || {};
+    if (status !== "PAID" && status !== "FAILED") {
+      return res.status(400).json({
+        success: false,
+        error: "Status tujuan harus PAID atau FAILED."
+      });
+    }
+    const order = db.getOrderById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan." });
+    }
+    if (status === "FAILED" && (!reason || typeof reason !== "string" || !reason.trim())) {
+      return res.status(400).json({
+        success: false,
+        error: "Alasan penolakan wajib diisi saat mengubah status ke FAILED."
+      });
+    }
+    const result = applyAdminOrderDecision(order, status, req.admin, {
+      reason: typeof reason === "string" ? reason : void 0,
+      requireProofForPaid: false
+    });
+    if ("error" in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
+    }
     return res.json({
       success: true,
-      message: `Pembayaran pesanan #${order.orderNumber} berhasil diterima (PAID).`,
+      message: result.message,
+      order,
+      stats: computeAdminOrderStats(db.getOrders())
+    });
+  } finally {
+    release();
+  }
+});
+app.post("/api/admin/orders/:id/approve", requireAdminAuth, async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const order = db.getOrderById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan." });
+    }
+    const result = applyAdminOrderDecision(order, "PAID", req.admin, {
+      requireProofForPaid: true
+    });
+    if ("error" in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
+    }
+    return res.json({
+      success: true,
+      message: result.message,
       order
     });
   } finally {
@@ -3933,7 +4246,6 @@ app.post("/api/admin/orders/:id/approve", requireAdminAuth, async (req, res) => 
 app.post("/api/admin/orders/:id/reject", requireAdminAuth, async (req, res) => {
   const release = await dbMutex.acquire();
   try {
-    const { id } = req.params;
     const { reason } = req.body || {};
     if (!reason || typeof reason !== "string" || !reason.trim()) {
       return res.status(400).json({
@@ -3941,61 +4253,127 @@ app.post("/api/admin/orders/:id/reject", requireAdminAuth, async (req, res) => {
         error: "Alasan penolakan wajib diisi oleh admin."
       });
     }
-    const order = db.getOrderById(id);
+    const order = db.getOrderById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan." });
     }
-    if (order.status === "PAID" || order.status === "FULFILLED") {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} sudah berstatus ${order.status} dan tidak dapat ditolak.`
-      });
+    const result = applyAdminOrderDecision(order, "REJECTED", req.admin, { reason });
+    if ("error" in result) {
+      return res.status(result.httpStatus).json({ success: false, error: result.error });
     }
-    if (order.status === "REJECTED") {
-      return res.status(409).json({
-        success: false,
-        error: `Pesanan #${order.orderNumber} sudah ditolak sebelumnya.`
-      });
-    }
-    const cleanReason = reason.trim();
-    const now = (/* @__PURE__ */ new Date()).toISOString();
-    order.status = "REJECTED";
-    order.rejectionReason = cleanReason;
-    order.verifiedByAdminId = req.admin.sub;
-    order.verifiedByAdminName = req.admin.username;
-    order.verifiedAt = now;
-    if (order.paymentProof?.validation) {
-      order.paymentProof.validation = {
-        ...order.paymentProof.validation,
-        status: "REJECTED",
-        reason: cleanReason
-      };
-    }
-    order.adminHistory = [
-      ...order.adminHistory || [],
-      {
-        action: "REJECT",
-        adminId: req.admin.sub,
-        adminUsername: req.admin.username,
-        reason: cleanReason,
-        timestamp: now
-      }
-    ];
-    db.saveOrder(order);
-    db.addAuditLog({
-      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      action: "REJECT",
-      adminId: req.admin.sub,
-      adminUsername: req.admin.username,
-      reason: cleanReason,
-      timestamp: now
-    });
     return res.json({
       success: true,
-      message: `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`,
+      message: result.message,
       order
+    });
+  } finally {
+    release();
+  }
+});
+app.get("/api/admin/products", requireAdminAuth, (_req, res) => {
+  const stockByProduct = db.getAvailableStockMap();
+  const catalog = db.getAllEffectiveCatalogProducts().map((prod) => ({
+    ...prod,
+    availableStock: stockByProduct.get(prod.id) || 0
+  }));
+  return res.json({
+    success: true,
+    products: catalog
+  });
+});
+app.put("/api/admin/products/:id", requireAdminAuth, async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const baseProduct = findCatalogProduct(id);
+    if (!baseProduct) {
+      return res.status(404).json({ success: false, error: "Produk tidak ditemukan." });
+    }
+    const {
+      name,
+      description,
+      priceIdr,
+      originalPriceIdr,
+      imageUrl,
+      isBestSeller,
+      bestSellerBadgeText,
+      isFlashSaleBadge,
+      flashSaleBadgeText,
+      isActive
+    } = req.body || {};
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({ success: false, error: "Nama produk wajib diisi." });
+    }
+    if (typeof description !== "string" || !description.trim()) {
+      return res.status(400).json({ success: false, error: "Deskripsi produk wajib diisi." });
+    }
+    const parsedPriceIdr = Number(priceIdr);
+    if (!Number.isFinite(parsedPriceIdr) || parsedPriceIdr < 100) {
+      return res.status(400).json({
+        success: false,
+        error: "Harga jual produk harus berupa angka valid minimal Rp 100."
+      });
+    }
+    let parsedOriginalIdr;
+    if (originalPriceIdr !== void 0 && originalPriceIdr !== null && originalPriceIdr !== "") {
+      const n = Number(originalPriceIdr);
+      if (!Number.isFinite(n) || n < 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Harga normal / harga coret harus berupa angka valid (>= 0)."
+        });
+      }
+      parsedOriginalIdr = Math.round(n);
+    }
+    let validatedImageUrl = void 0;
+    if (typeof imageUrl === "string") {
+      const trimmedImg = imageUrl.trim();
+      if (trimmedImg === "") {
+        validatedImageUrl = "";
+      } else if (trimmedImg.startsWith("/") || trimmedImg.startsWith("https://") || trimmedImg.startsWith("http://") || /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(trimmedImg)) {
+        if (trimmedImg.length > 28e5) {
+          return res.status(400).json({
+            success: false,
+            error: "Ukuran gambar produk terlalu besar (maksimal 2 MB)."
+          });
+        }
+        validatedImageUrl = trimmedImg;
+      } else {
+        return res.status(400).json({
+          success: false,
+          error: "Format gambar harus berupa URL valid (https:// atau /path) atau unggahan gambar PNG/JPG/WEBP."
+        });
+      }
+    }
+    const override = {
+      name: name.trim(),
+      description: description.trim(),
+      tagline: description.trim(),
+      priceIdr: Math.round(parsedPriceIdr),
+      originalPriceIdr: parsedOriginalIdr ?? 0,
+      imageUrl: validatedImageUrl,
+      isBestSeller: typeof isBestSeller === "boolean" ? isBestSeller : void 0,
+      bestSellerBadgeText: typeof bestSellerBadgeText === "string" ? bestSellerBadgeText.trim() : void 0,
+      isFlashSaleBadge: typeof isFlashSaleBadge === "boolean" ? isFlashSaleBadge : void 0,
+      flashSaleBadgeText: typeof flashSaleBadgeText === "string" ? flashSaleBadgeText.trim() : void 0,
+      isActive: typeof isActive === "boolean" ? isActive : true
+    };
+    db.saveProductOverride(id, override);
+    db.addAuditLog({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: id,
+      orderNumber: `PROD:${id}`,
+      action: "PRODUCT_UPDATE",
+      adminId: req.admin.sub,
+      adminUsername: req.admin.username,
+      reason: `Update produk "${override.name}" (Rp ${override.priceIdr?.toLocaleString("id-ID")})`,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    const updatedProduct = db.getEffectiveCatalogProduct(id);
+    return res.json({
+      success: true,
+      message: `Produk "${updatedProduct?.name}" berhasil disimpan.`,
+      product: updatedProduct
     });
   } finally {
     release();

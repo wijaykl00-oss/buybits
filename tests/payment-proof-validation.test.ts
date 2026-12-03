@@ -346,7 +346,7 @@ async function main() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: process.env.ADMIN_USERNAME || 'admin',
-          password: process.env.ADMIN_PASSWORD || 'BuybitsAdmin#2026',
+          password: process.env.ADMIN_PASSWORD || 'admin123',
         }),
       });
       assert.equal(okRes.status, 200);

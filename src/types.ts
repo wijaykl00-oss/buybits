@@ -100,6 +100,33 @@ export interface Product {
   availableStock?: number;
   tiers?: ProductTier[];
   selectedTier?: ProductTier;
+  imageUrl?: string;
+  isBestSeller?: boolean;
+  bestSellerBadgeText?: string;
+  isFlashSaleBadge?: boolean;
+  flashSaleBadgeText?: string;
+  isActive?: boolean;
+  hasCustomName?: boolean;
+  hasCustomDescription?: boolean;
+  catalogGroup?: 'REGULAR' | 'FLASH_SALE' | 'BOTH';
+}
+
+export interface ProductOverride {
+  name?: string;
+  description?: string;
+  tagline?: string;
+  priceIdr?: number;
+  priceUsd?: number;
+  originalPriceIdr?: number;
+  originalPriceUsd?: number;
+  discountPercent?: number;
+  imageUrl?: string;
+  isBestSeller?: boolean;
+  bestSellerBadgeText?: string;
+  isFlashSaleBadge?: boolean;
+  flashSaleBadgeText?: string;
+  isActive?: boolean;
+  updatedAt?: string;
 }
 
 export interface CartItem {
@@ -171,7 +198,7 @@ export interface PaymentProofValidation {
 }
 
 export interface AdminVerificationAction {
-  action: 'APPROVE' | 'REJECT';
+  action: 'APPROVE' | 'REJECT' | 'STATUS_UPDATE';
   adminId: string;
   adminUsername: string;
   reason?: string;
@@ -182,7 +209,7 @@ export interface AdminAuditLog {
   id: string;
   orderId: string;
   orderNumber: string;
-  action: 'APPROVE' | 'REJECT' | 'LOGIN';
+  action: 'APPROVE' | 'REJECT' | 'LOGIN' | 'STATUS_UPDATE' | 'PRODUCT_UPDATE';
   adminId: string;
   adminUsername: string;
   reason?: string;
@@ -218,6 +245,7 @@ export interface Order {
   id: string;
   orderNumber: string;
   createdAt: string;
+  createdAtIso?: string;
   customerName: string;
   customerEmail: string;
   customerWhatsApp?: string;

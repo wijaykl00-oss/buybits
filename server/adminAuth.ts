@@ -21,8 +21,24 @@ export const ADMIN_COOKIE_NAME = 'buybits_admin_token';
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 // Secret key lives strictly in backend memory/env — NEVER exposed to frontend
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+let fallbackSessionSecret: string | null = null;
+
+export function setFallbackSessionSecret(secret: string): void {
+  if (secret && typeof secret === 'string' && secret.trim().length >= 32) {
+    fallbackSessionSecret = secret.trim();
+  }
+}
+
+function getSessionSecret(): string {
+  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (envSecret) {
+    return envSecret;
+  }
+  if (!fallbackSessionSecret) {
+    fallbackSessionSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return fallbackSessionSecret;
+}
 
 export function hashPasswordScrypt(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -59,7 +75,7 @@ export function createAdminSessionToken(admin: {
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
   const signature = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(encodedPayload)
     .digest('base64url');
   return `${encodedPayload}.${signature}`;
@@ -74,7 +90,7 @@ export function verifyAdminSessionToken(token: string | undefined | null): Admin
   if (!encodedPayload || !providedSig) return null;
 
   const expectedSig = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(encodedPayload)
     .digest('base64url');
 

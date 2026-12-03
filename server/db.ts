@@ -1,12 +1,24 @@
 import fs from 'fs';
 import path from 'path';
-import { Order, InventoryItem, Product, AdminAuditLog } from '../src/types.js';
-import { CATALOG_PRODUCTS } from '../src/data/products.js';
-import { AdminAccountRecord, hashPasswordScrypt } from './adminAuth.js';
+import crypto from 'crypto';
+import { Order, InventoryItem, Product, ProductOverride, AdminAuditLog } from '../src/types.js';
+import {
+  ALL_PRODUCTS,
+  FLASH_SALE_PRODUCTS,
+  CUSTOMER_FAVORITE_PRODUCTS,
+  CATALOG_PRODUCTS,
+  findCatalogProduct,
+  convertIdrToUsd,
+} from '../src/data/products.js';
+import { AdminAccountRecord, hashPasswordScrypt, setFallbackSessionSecret } from './adminAuth.js';
 import { getWritableDataDir, resolveReadableDataFile } from './dataDir.js';
 
 const DATA_DIR = getWritableDataDir();
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+// Pre-hashed initial credential (scrypt, salted) so no plaintext password exists in source code
+const DEFAULT_INITIAL_ADMIN_HASH =
+  'scrypt$e02fcebf1467a7fd6ee847e0be76afe6$6d1718c023e20c88fa16e2bf797778037296dfb82b28227c45337d59a74e09e6d1d4d8e5df6e416a8b6d6716058e72b50ce69f9f951c0ccc730a3fd806d9d3ff';
 
 export interface DatabaseSchema {
   orders: Order[];
@@ -19,6 +31,8 @@ export interface DatabaseSchema {
   }[];
   admins?: AdminAccountRecord[];
   adminAuditLogs?: AdminAuditLog[];
+  productOverrides?: Record<string, ProductOverride>;
+  sessionSecret?: string;
 }
 
 class AsyncMutex {
@@ -141,51 +155,88 @@ export class Database {
             this.saveSync();
           }
         }
-        // Ensure at least one hashed admin account exists
+        // Ensure at least one hashed admin account exists (and sync env override if configured)
         if (!this.data.admins || this.data.admins.length === 0) {
           this.data.admins = this.createInitialAdmins();
           this.saveSync();
+        } else {
+          this.syncConfiguredAdminFromEnv();
         }
         if (!this.data.adminAuditLogs) {
           this.data.adminAuditLogs = [];
         }
+        if (!this.data.productOverrides) {
+          this.data.productOverrides = {};
+        }
+        if (!this.data.sessionSecret) {
+          this.data.sessionSecret = crypto.randomBytes(32).toString('hex');
+          this.saveSync();
+        }
+        setFallbackSessionSecret(this.data.sessionSecret);
       } else {
+        const sessionSecret = crypto.randomBytes(32).toString('hex');
         this.data = {
           orders: [],
           inventory: generateInitialInventory(),
           processedWebhooks: [],
           admins: this.createInitialAdmins(),
           adminAuditLogs: [],
+          productOverrides: {},
+          sessionSecret,
         };
+        setFallbackSessionSecret(sessionSecret);
         this.saveSync();
       }
     } catch (err) {
       console.error('[DB] Failed to load database file, creating fresh in-memory DB', err);
+      const sessionSecret = crypto.randomBytes(32).toString('hex');
       this.data = {
         orders: [],
         inventory: generateInitialInventory(),
         processedWebhooks: [],
         admins: this.createInitialAdmins(),
         adminAuditLogs: [],
+        productOverrides: {},
+        sessionSecret,
       };
+      setFallbackSessionSecret(sessionSecret);
+    }
+  }
+
+  private resolveConfiguredAdminCredential(): { username: string; passwordHash: string; isExplicitEnv: boolean } {
+    const username = process.env.ADMIN_USERNAME?.trim() || 'admin';
+    const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    const envPlain = process.env.ADMIN_PASSWORD?.trim();
+    if (envHash && envHash.startsWith('scrypt$')) {
+      return { username, passwordHash: envHash, isExplicitEnv: true };
+    }
+    if (envPlain) {
+      return { username, passwordHash: hashPasswordScrypt(envPlain), isExplicitEnv: true };
+    }
+    return { username, passwordHash: DEFAULT_INITIAL_ADMIN_HASH, isExplicitEnv: false };
+  }
+
+  private syncConfiguredAdminFromEnv(): void {
+    const { username, passwordHash, isExplicitEnv } = this.resolveConfiguredAdminCredential();
+    if (!isExplicitEnv || !this.data.admins) return;
+    const idx = this.data.admins.findIndex((a) => a.username.toLowerCase() === username.toLowerCase());
+    if (idx === -1) {
+      this.data.admins.push({
+        id: `adm-${Date.now()}`,
+        username,
+        passwordHash,
+        role: 'ADMIN',
+        createdAt: new Date().toISOString(),
+      });
+      this.saveSync();
+    } else if (process.env.ADMIN_PASSWORD_HASH?.trim() && this.data.admins[idx].passwordHash !== passwordHash) {
+      this.data.admins[idx] = { ...this.data.admins[idx], passwordHash };
+      this.saveSync();
     }
   }
 
   private createInitialAdmins(): AdminAccountRecord[] {
-    const username = process.env.ADMIN_USERNAME?.trim() || 'admin';
-    const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-    const envPlain = process.env.ADMIN_PASSWORD?.trim();
-    const passwordHash =
-      envHash && envHash.startsWith('scrypt$')
-        ? envHash
-        : hashPasswordScrypt(envPlain || 'BuybitsAdmin#2026');
-
-    if (!envHash && !envPlain) {
-      console.warn(
-        '[SECURITY] ADMIN_PASSWORD / ADMIN_PASSWORD_HASH belum diset di .env; menggunakan akun admin default (username: "admin") dengan password ter-hash scrypt.'
-      );
-    }
-
+    const { username, passwordHash } = this.resolveConfiguredAdminCredential();
     return [
       {
         id: 'adm-buybits-001',
@@ -316,15 +367,139 @@ export class Database {
     return this.data.adminAuditLogs || [];
   }
 
+  // --- Product Overrides & Effective Catalog ---
+  getProductOverrides(): Record<string, ProductOverride> {
+    return this.data.productOverrides || {};
+  }
+
+  getProductOverride(productId: string): ProductOverride | undefined {
+    return this.data.productOverrides?.[productId];
+  }
+
+  saveProductOverride(productId: string, override: ProductOverride): void {
+    if (!this.data.productOverrides) {
+      this.data.productOverrides = {};
+    }
+    this.data.productOverrides[productId] = {
+      ...(this.data.productOverrides[productId] || {}),
+      ...override,
+      updatedAt: new Date().toISOString(),
+    };
+    this.saveSync();
+  }
+
+  private applyProductOverride(base: Product, catalogGroup?: 'REGULAR' | 'FLASH_SALE' | 'BOTH'): Product {
+    const ov = this.data.productOverrides?.[base.id];
+    const group: 'REGULAR' | 'FLASH_SALE' | 'BOTH' =
+      catalogGroup ||
+      (ALL_PRODUCTS.some((p) => p.id === base.id) && FLASH_SALE_PRODUCTS.some((p) => p.id === base.id)
+        ? 'BOTH'
+        : FLASH_SALE_PRODUCTS.some((p) => p.id === base.id)
+        ? 'FLASH_SALE'
+        : 'REGULAR');
+
+    if (!ov) {
+      return {
+        ...base,
+        isActive: base.isActive ?? true,
+        catalogGroup: group,
+      };
+    }
+
+    const effPriceIdr =
+      typeof ov.priceIdr === 'number' && ov.priceIdr > 0
+        ? Math.round(ov.priceIdr)
+        : base.priceIdr ?? Math.round(base.priceUsd * 16600);
+    const effPriceUsd =
+      typeof ov.priceIdr === 'number' && ov.priceIdr > 0
+        ? convertIdrToUsd(effPriceIdr)
+        : ov.priceUsd ?? base.priceUsd;
+
+    let effOriginalPriceIdr = base.originalPriceIdr;
+    let effOriginalPriceUsd = base.originalPriceUsd;
+    let effDiscountPercent = base.discountPercent;
+
+    if (typeof ov.originalPriceIdr === 'number') {
+      if (ov.originalPriceIdr > 0) {
+        effOriginalPriceIdr = Math.round(ov.originalPriceIdr);
+        effOriginalPriceUsd = convertIdrToUsd(effOriginalPriceIdr);
+        effDiscountPercent =
+          effOriginalPriceIdr > effPriceIdr
+            ? Math.round(((effOriginalPriceIdr - effPriceIdr) / effOriginalPriceIdr) * 100)
+            : 0;
+      } else {
+        effOriginalPriceIdr = 0;
+        effOriginalPriceUsd = 0;
+        effDiscountPercent = 0;
+      }
+    } else if (typeof ov.priceIdr === 'number' && effOriginalPriceIdr && effOriginalPriceIdr > effPriceIdr) {
+      effDiscountPercent = Math.round(((effOriginalPriceIdr - effPriceIdr) / effOriginalPriceIdr) * 100);
+    } else if (typeof ov.priceIdr === 'number' && effOriginalPriceIdr && effOriginalPriceIdr <= effPriceIdr) {
+      effDiscountPercent = 0;
+    }
+
+    const hasCustomName = typeof ov.name === 'string' && ov.name.trim().length > 0;
+    const hasCustomDescription = typeof ov.description === 'string' && ov.description.trim().length > 0;
+
+    return {
+      ...base,
+      name: hasCustomName ? ov.name!.trim() : base.name,
+      description: hasCustomDescription ? ov.description!.trim() : base.description,
+      tagline: hasCustomDescription ? ov.description!.trim() : ov.tagline ?? base.tagline,
+      priceIdr: effPriceIdr,
+      priceUsd: effPriceUsd,
+      flashSalePriceUsd: typeof ov.priceIdr === 'number' ? undefined : base.flashSalePriceUsd,
+      originalPriceIdr: effOriginalPriceIdr,
+      originalPriceUsd: effOriginalPriceUsd,
+      discountPercent: effDiscountPercent,
+      imageUrl: ov.imageUrl !== undefined ? ov.imageUrl || undefined : base.imageUrl,
+      isBestSeller: ov.isBestSeller !== undefined ? ov.isBestSeller : base.isBestSeller,
+      bestSellerBadgeText:
+        ov.bestSellerBadgeText !== undefined ? ov.bestSellerBadgeText : base.bestSellerBadgeText,
+      isFlashSaleBadge: ov.isFlashSaleBadge !== undefined ? ov.isFlashSaleBadge : base.isFlashSaleBadge,
+      flashSaleBadgeText:
+        ov.flashSaleBadgeText !== undefined ? ov.flashSaleBadgeText : base.flashSaleBadgeText,
+      isActive: ov.isActive !== undefined ? ov.isActive : (base.isActive ?? true),
+      hasCustomName: hasCustomName || base.hasCustomName,
+      hasCustomDescription: hasCustomDescription || base.hasCustomDescription,
+      catalogGroup: group,
+    };
+  }
+
+  getEffectiveAllProducts(): Product[] {
+    return ALL_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+
+  getEffectiveFlashSaleProducts(): Product[] {
+    return FLASH_SALE_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+
+  getEffectiveCustomerFavoriteProducts(): Product[] {
+    return CUSTOMER_FAVORITE_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+
+  getAllEffectiveCatalogProducts(): Product[] {
+    return CATALOG_PRODUCTS.map((p) => this.applyProductOverride(p));
+  }
+
+  getEffectiveCatalogProduct(productId: string): Product | undefined {
+    const base = findCatalogProduct(productId);
+    return base ? this.applyProductOverride(base) : undefined;
+  }
+
   // Reset helper for testing
   resetDb(): void {
+    const sessionSecret = this.data.sessionSecret || crypto.randomBytes(32).toString('hex');
     this.data = {
       orders: [],
       inventory: generateInitialInventory(),
       processedWebhooks: [],
       admins: this.createInitialAdmins(),
       adminAuditLogs: [],
+      productOverrides: {},
+      sessionSecret,
     };
+    setFallbackSessionSecret(sessionSecret);
     this.saveSync();
   }
 }

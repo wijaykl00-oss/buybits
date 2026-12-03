@@ -292,7 +292,7 @@ export const ProdukAkunView: React.FC<ProdukAkunViewProps> = React.memo(({
                                 onQuickView(product);
                               }}
                             >
-                              <BrandLogo brand={product.brand} size="sm" />
+                              <BrandLogo brand={product.brand} size="sm" imageUrl={product.imageUrl} alt={product.name} />
                             </div>
                             <button
                               type="button"

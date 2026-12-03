@@ -241,6 +241,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <BrandLogo
                     brand={product.brand}
                     size="lg"
+                    imageUrl={product.imageUrl}
+                    alt={localized.name}
                     className="w-28 h-28 xs:w-36 xs:h-36 sm:w-44 sm:h-44 rounded-3xl border-2 border-[#171717] shadow-[6px_6px_0px_#171717] transform hover:scale-105 transition-transform duration-200"
                   />
                 </div>
@@ -252,7 +254,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div>
                 {/* Brand Logo & Product Name */}
                 <div className="flex items-center gap-2.5 mb-2">
-                  <BrandLogo brand={product.brand} size="md" />
+                  <BrandLogo brand={product.brand} size="md" imageUrl={product.imageUrl} alt={localized.name} />
                   <h2 className="text-2xl sm:text-3xl font-black text-[#101321] tracking-tight font-display uppercase">
                     {localized.name}
                   </h2>

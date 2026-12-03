@@ -5,6 +5,8 @@ interface BrandLogoProps {
   brand: BrandType;
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  imageUrl?: string;
+  alt?: string;
 }
 
 function renderImageLogo(
@@ -28,12 +30,24 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   brand,
   className = '',
   size = 'md',
+  imageUrl,
+  alt,
 }) => {
   const sizeClasses = {
     sm: 'w-8 h-8 rounded-lg',
     md: 'w-11 h-11 rounded-xl',
     lg: 'w-14 h-14 rounded-2xl',
   }[size];
+
+  if (imageUrl && imageUrl.trim()) {
+    return renderImageLogo(
+      imageUrl.trim(),
+      alt || `${brand} Logo`,
+      sizeClasses,
+      className,
+      'bg-white border border-neutral-200'
+    );
+  }
 
   switch (brand) {
     case 'claude':

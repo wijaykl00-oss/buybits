@@ -1913,8 +1913,12 @@ export function localizeProduct(product: Product, language: Language): Product {
     }
   }
 
-  const name = direct?.name?.[language] || translateEntry(PRODUCT_NAMES, product.name, language);
-  const description = direct?.description?.[language] || translateEntry(PRODUCT_DESCRIPTIONS, product.description, language);
+  const name = product.hasCustomName
+    ? product.name
+    : direct?.name?.[language] || translateEntry(PRODUCT_NAMES, product.name, language);
+  const description = product.hasCustomDescription
+    ? product.description
+    : direct?.description?.[language] || translateEntry(PRODUCT_DESCRIPTIONS, product.description, language);
   const durationBadge = direct?.durationBadge?.[language] || translateEntry(DURATION_BADGES, product.durationBadge, language);
 
   return {
