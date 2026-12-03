@@ -14,6 +14,7 @@ import {
   Maximize2,
   History,
   ShoppingBag,
+  Trash2,
 } from 'lucide-react';
 import { Order } from '../../types';
 import { formatIdr } from '../../data/products';
@@ -32,6 +33,7 @@ interface AdminTransactionMonitorProps {
   isLoading: boolean;
   onRefresh: () => void;
   onUpdateOrderStatus: (orderId: string, status: 'PAID' | 'FAILED', reason?: string) => Promise<void>;
+  onDeleteOrder: (orderId: string) => Promise<void>;
 }
 
 type StatusFilter = 'ALL' | 'PENDING' | 'PAID' | 'FAILED';
@@ -63,7 +65,6 @@ function parseTransactionDateTime(order: Order): { dateStr: string; timeStr: str
       };
     }
   }
-  // Fallback when only formatted localized string is present in legacy records
   const raw = order.createdAt || '-';
   const parts = raw.split(/\s+pukul\s+/i);
   if (parts.length === 2) {
@@ -84,12 +85,20 @@ function summarizeProducts(order: Order): string {
     .join(', ');
 }
 
+function getCustomerSubmittedCode(order: Order): string | null {
+  const explicitCode = order.customerCode || order.paymentProof?.customerCode;
+  if (explicitCode && explicitCode.trim()) return explicitCode.trim();
+  if (order.uniqueCode && order.uniqueCode > 0) return String(order.uniqueCode);
+  return null;
+}
+
 export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = ({
   orders,
   stats,
   isLoading,
   onRefresh,
   onUpdateOrderStatus,
+  onDeleteOrder,
 }) => {
   const [filterStatus, setFilterStatus] = useState<StatusFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,11 +112,12 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
   const [confirmPaidOrder, setConfirmPaidOrder] = useState<Order | null>(null);
   const [failModalOrder, setFailModalOrder] = useState<Order | null>(null);
   const [failReason, setFailReason] = useState('');
+  const [deleteConfirmOrder, setDeleteConfirmOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Keep open detail modal synced with latest refreshed orders
+  // Keep open detail modal synced with latest refreshed orders (and close if soft-deleted)
   useEffect(() => {
-    setSelectedOrder((prev) => (prev ? orders.find((o) => o.id === prev.id) || prev : null));
+    setSelectedOrder((prev) => (prev ? orders.find((o) => o.id === prev.id) || null : null));
   }, [orders]);
 
   useEffect(() => {
@@ -121,12 +131,14 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
       if (filterStatus !== 'ALL' && normalized !== filterStatus) return false;
       if (!q) return true;
       const productsText = summarizeProducts(order).toLowerCase();
+      const codeText = (getCustomerSubmittedCode(order) || '').toLowerCase();
       return (
         order.orderNumber.toLowerCase().includes(q) ||
         order.id.toLowerCase().includes(q) ||
         (order.customerName || '').toLowerCase().includes(q) ||
         (order.customerEmail || '').toLowerCase().includes(q) ||
-        productsText.includes(q)
+        productsText.includes(q) ||
+        codeText.includes(q)
       );
     });
   }, [orders, filterStatus, deferredSearch]);
@@ -175,12 +187,26 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
 
   const handleConfirmFailed = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!failModalOrder || !failReason.trim()) return;
+    if (!failModalOrder) return;
     setSubmitting(true);
     try {
-      await onUpdateOrderStatus(failModalOrder.id, 'FAILED', failReason.trim());
+      await onUpdateOrderStatus(failModalOrder.id, 'FAILED', failReason.trim() || undefined);
       setFailModalOrder(null);
       setFailReason('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirmOrder) return;
+    setSubmitting(true);
+    try {
+      await onDeleteOrder(deleteConfirmOrder.id);
+      if (selectedOrder?.id === deleteConfirmOrder.id) {
+        setSelectedOrder(null);
+      }
+      setDeleteConfirmOrder(null);
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +221,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
             Monitoring Transaksi
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Pantau aktivitas checkout, periksa bukti transfer, dan verifikasi status pembayaran pelanggan.
+            Pantau aktivitas checkout, periksa Gmail, kode pelanggan, bukti transfer, dan kelola riwayat transaksi.
           </p>
         </div>
         <button
@@ -219,7 +245,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
             </span>
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-3">{stats.totalPaidTransactions}</div>
-          <div className="text-xs text-emerald-600 font-medium mt-1">Status PAID terverifikasi</div>
+          <div className="text-xs text-emerald-600 font-medium mt-1">Riwayat PAID aktif</div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
@@ -232,7 +258,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
           <div className="text-2xl font-bold text-slate-900 mt-3 font-mono">
             {formatIdr(stats.totalPaidRevenueIdr)}
           </div>
-          <div className="text-xs text-slate-500 mt-1">Dihitung unik dari order PAID</div>
+          <div className="text-xs text-slate-500 mt-1">Dari transaksi PAID aktif</div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
@@ -254,7 +280,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
             </span>
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-3">{stats.failedTransactions}</div>
-          <div className="text-xs text-rose-600 font-medium mt-1">Pembayaran ditolak / tidak valid</div>
+          <div className="text-xs text-rose-600 font-medium mt-1">Ditolak / tidak valid</div>
         </div>
       </div>
 
@@ -263,10 +289,10 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
         <div className="flex flex-wrap gap-2">
           {(
             [
-              { key: 'ALL', label: 'Semua' },
-              { key: 'PENDING', label: 'PENDING' },
-              { key: 'PAID', label: 'PAID' },
-              { key: 'FAILED', label: 'FAILED' },
+              { key: 'ALL', label: `Semua (${orders.length})` },
+              { key: 'PENDING', label: `PENDING (${stats.pendingTransactions})` },
+              { key: 'PAID', label: `PAID (${stats.totalPaidTransactions})` },
+              { key: 'FAILED', label: `FAILED (${stats.failedTransactions})` },
             ] as { key: StatusFilter; label: string }[]
           ).map((tab) => (
             <button
@@ -290,7 +316,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari invoice, pelanggan, atau produk..."
+            placeholder="Cari invoice, Gmail, kode, atau produk..."
             className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900/15"
           />
         </div>
@@ -312,9 +338,9 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <th className="py-3.5 px-4">Invoice</th>
-                  <th className="py-3.5 px-4">Pelanggan</th>
+                  <th className="py-3.5 px-4">Pelanggan &amp; Gmail</th>
                   <th className="py-3.5 px-4">Produk</th>
-                  <th className="py-3.5 px-4">Nominal</th>
+                  <th className="py-3.5 px-4">Nominal &amp; Kode</th>
                   <th className="py-3.5 px-4">Tanggal &amp; Waktu</th>
                   <th className="py-3.5 px-4">Bukti Transfer</th>
                   <th className="py-3.5 px-4">Status</th>
@@ -325,6 +351,9 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                 {visibleOrders.map((order) => {
                   const { dateStr, timeStr } = parseTransactionDateTime(order);
                   const productList = summarizeProducts(order);
+                  const normStatus = normalizeDisplayStatus(order.status);
+                  const submittedCode = getCustomerSubmittedCode(order);
+
                   return (
                     <tr
                       key={order.id}
@@ -335,34 +364,47 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                       className="hover:bg-slate-50/80 cursor-pointer transition-colors"
                     >
                       <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">
-                        #{order.orderNumber}
+                        <div>#{order.orderNumber}</div>
+                        <div className="text-[11px] text-slate-400 font-normal">{order.id}</div>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-slate-900">
                           {order.customerName || order.paymentProof?.senderName || 'Pelanggan'}
                         </div>
-                        <div className="text-xs text-slate-500">{order.customerEmail}</div>
+                        <div className="text-xs text-slate-600 font-mono">{order.customerEmail}</div>
                       </td>
-                      <td className="py-3.5 px-4 max-w-[240px]">
+                      <td className="py-3.5 px-4 max-w-[220px]">
                         <div className="text-slate-800 font-medium line-clamp-2" title={productList}>
                           {productList}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">
-                        {order.paymentCurrency === 'USDT' && order.totalUsdt ? (
-                          <div>
-                            <div className="text-emerald-700">{formatUsdt(order.totalUsdt)}</div>
-                            <div className="text-xs text-slate-400 font-normal">
-                              ≈ {formatIdr(order.finalTotalIdr)}
+                      <td className="py-3.5 px-4 font-mono whitespace-nowrap">
+                        <div className="font-semibold text-slate-900">
+                          {order.paymentCurrency === 'USDT' && order.totalUsdt ? (
+                            <div>
+                              <div className="text-emerald-700">{formatUsdt(order.totalUsdt)}</div>
+                              <div className="text-xs text-slate-400 font-normal">
+                                ≈ {formatIdr(order.finalTotalIdr)}
+                              </div>
                             </div>
+                          ) : (
+                            formatIdr(order.finalTotalIdr)
+                          )}
+                        </div>
+                        {submittedCode && (
+                          <div className="text-[11px] text-slate-500 mt-0.5">
+                            Kode: <span className="font-semibold text-slate-700">{submittedCode}</span>
                           </div>
-                        ) : (
-                          formatIdr(order.finalTotalIdr)
                         )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="text-slate-800 font-medium text-xs">{dateStr}</div>
                         <div className="text-slate-500 font-mono text-xs">{timeStr}</div>
+                        {order.verifiedAt && (
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            Verif: {new Date(order.verifiedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3.5 px-4">
                         {order.paymentProof?.imageUrl ? (
@@ -385,18 +427,59 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">{renderStatusPill(order)}</td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedOrder(order);
-                            setZoomScale(1);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Detail</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {normStatus === 'PENDING' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setConfirmPaidOrder(order);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                TERIMA
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFailModalOrder(order);
+                                  setFailReason('');
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                              >
+                                TOLAK
+                              </button>
+                            </>
+                          )}
+                          {(normStatus === 'PAID' || normStatus === 'FAILED') && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteConfirmOrder(order);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold transition-colors cursor-pointer"
+                              title="Hapus riwayat transaksi ini"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>HAPUS</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedOrder(order);
+                              setZoomScale(1);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Detail</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -526,12 +609,30 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Email / Kontak</span>
-                    <span className="text-slate-700 text-xs text-right">
+                    <span className="text-slate-500">Gmail / Email</span>
+                    <span className="font-mono font-semibold text-slate-900 text-xs text-right">
                       {selectedOrder.customerEmail}
-                      {selectedOrder.customerWhatsApp ? ` • ${selectedOrder.customerWhatsApp}` : ''}
                     </span>
                   </div>
+                  {selectedOrder.customerWhatsApp && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">WhatsApp</span>
+                      <span className="font-mono text-slate-700 text-xs">
+                        {selectedOrder.customerWhatsApp}
+                      </span>
+                    </div>
+                  )}
+                  {(getCustomerSubmittedCode(selectedOrder) || selectedOrder.paymentProof?.notes) && (
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-slate-500">Kode / Catatan Pelanggan</span>
+                      <span className="font-mono font-semibold text-slate-900 text-xs text-right">
+                        {getCustomerSubmittedCode(selectedOrder) || '-'}
+                        {selectedOrder.paymentProof?.notes
+                          ? ` • ${selectedOrder.paymentProof.notes}`
+                          : ''}
+                      </span>
+                    </div>
+                  )}
                   {(() => {
                     const { dateStr, timeStr } = parseTransactionDateTime(selectedOrder);
                     return (
@@ -547,10 +648,17 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                       </>
                     );
                   })()}
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Metode Pembayaran</span>
-                    <span className="font-medium text-slate-900">{selectedOrder.paymentMethod}</span>
-                  </div>
+                  {selectedOrder.verifiedAt && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Waktu Keputusan Admin</span>
+                      <span className="font-mono text-xs text-slate-800 text-right">
+                        {new Date(selectedOrder.verifiedAt).toLocaleString('id-ID')}
+                        {selectedOrder.verifiedByAdminName
+                          ? ` (${selectedOrder.verifiedByAdminName})`
+                          : ''}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Purchased Products */}
@@ -605,7 +713,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                 )}
 
                 {/* Decision Buttons (PENDING -> PAID or FAILED) */}
-                {normalizeDisplayStatus(selectedOrder.status) === 'PENDING' && (
+                {normalizeDisplayStatus(selectedOrder.status) === 'PENDING' ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <button
                       type="button"
@@ -613,7 +721,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                       disabled={submitting}
                       className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      Konfirmasi (PAID)
+                      TERIMA (PAID)
                     </button>
                     <button
                       type="button"
@@ -624,7 +732,19 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                       disabled={submitting}
                       className="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      Tolak (FAILED)
+                      TOLAK (FAILED)
+                    </button>
+                  </div>
+                ) : (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteConfirmOrder(selectedOrder)}
+                      disabled={submitting}
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-300 text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>HAPUS RIWAYAT TRANSAKSI INI</span>
                     </button>
                   </div>
                 )}
@@ -660,7 +780,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
       {confirmPaidOrder && (
         <div className="fixed inset-0 z-[60] bg-slate-950/60 flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 shadow-2xl rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Konfirmasi Pembayaran (PAID)</h3>
+            <h3 className="text-lg font-bold text-slate-900">Terima Pembayaran (PAID)</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               Apakah Anda yakin pembayaran sebesar{' '}
               <span className="font-mono font-bold text-slate-900">
@@ -669,7 +789,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                   : formatIdr(confirmPaidOrder.finalTotalIdr)}
               </span>{' '}
               untuk invoice <span className="font-mono font-bold">#{confirmPaidOrder.orderNumber}</span>{' '}
-              sudah valid dan masuk ke rekening? Status akan diubah menjadi <b>PAID</b>.
+              ({confirmPaidOrder.customerEmail}) sudah valid? Transaksi akan masuk ke riwayat <b>PAID</b> dan pelanggan langsung menerima notifikasi.
             </p>
             <div className="flex gap-3 pt-2">
               <button
@@ -686,7 +806,7 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
                 disabled={submitting}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
-                {submitting ? 'Menyimpan...' : 'Ya, Tandai PAID'}
+                {submitting ? 'Menyimpan...' : 'Ya, TERIMA (PAID)'}
               </button>
             </div>
           </div>
@@ -703,12 +823,14 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
             <h3 className="text-lg font-bold text-rose-600">
               Tolak Pembayaran #{failModalOrder.orderNumber}
             </h3>
+            <p className="text-xs text-slate-500">
+              Transaksi akan masuk ke riwayat <b>FAILED</b> dan pelanggan menerima notifikasi penolakan.
+            </p>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Alasan Penolakan (Wajib) *
+                Alasan Penolakan (Opsional)
               </label>
               <textarea
-                required
                 rows={3}
                 value={failReason}
                 onChange={(e) => setFailReason(e.target.value)}
@@ -727,13 +849,50 @@ export const AdminTransactionMonitor: React.FC<AdminTransactionMonitorProps> = (
               </button>
               <button
                 type="submit"
-                disabled={submitting || !failReason.trim()}
+                disabled={submitting}
                 className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
-                {submitting ? 'Menyimpan...' : 'Tandai FAILED'}
+                {submitting ? 'Menyimpan...' : 'Ya, TOLAK (FAILED)'}
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* SOFT DELETE CONFIRM MODAL */}
+      {deleteConfirmOrder && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 shadow-2xl rounded-2xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-rose-600">Hapus Riwayat Transaksi?</h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Anda yakin ingin menghapus riwayat transaksi{' '}
+              <span className="font-mono font-bold text-slate-900">
+                #{deleteConfirmOrder.orderNumber}
+              </span>{' '}
+              ({deleteConfirmOrder.customerEmail}) dari daftar aktif?
+            </p>
+            <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              Transaksi ini diarsipkan secara soft delete (tidak menghapus transaksi pelanggan lain) dan tidak lagi dihitung ke Total Pendapatan.
+            </p>
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmOrder(null)}
+                disabled={submitting}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={submitting}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+              >
+                {submitting ? 'Menghapus...' : 'Ya, HAPUS'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

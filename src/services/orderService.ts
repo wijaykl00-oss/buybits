@@ -3,6 +3,7 @@ import {
   CartItem,
   DigitalCredential,
   PaymentMethodCode,
+  CustomerNotification,
   USDT_BEP20_WALLET_ADDRESS,
   USDT_BEP20_NETWORK,
 } from '../types';
@@ -13,6 +14,7 @@ import { generateDynamicQRIS } from './qrisEngine';
 const STORAGE_KEY_ORDERS = 'buybits_orders_v1';
 const STORAGE_KEY_CHECKOUT_DRAFT = 'buybits_active_checkout_v1';
 const STORAGE_KEY_CHECKOUT_OPEN = 'buybits_checkout_open_v1';
+const STORAGE_KEY_NOTIFICATIONS = 'buybits_customer_notifications_v1';
 
 export interface PendingCheckoutDraft {
   cartSignature: string;
@@ -112,7 +114,7 @@ export function getCheckoutModalOpenFlag(): boolean {
   }
 }
 
-function getStoredOrders(): Order[] {
+export function getStoredOrders(): Order[] {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
@@ -138,6 +140,7 @@ export function createCheckoutOrder(params: {
   items: CartItem[];
   uniqueCode?: number;
   paymentMethodCode?: PaymentMethodCode;
+  customerCode?: string;
 }): { order: Order; qrisPayload: string; finalTotalIdr: number; totalUsdt?: number } {
   const {
     customerName,
@@ -146,6 +149,7 @@ export function createCheckoutOrder(params: {
     items,
     uniqueCode: customUniqueCode,
     paymentMethodCode = 'QRIS',
+    customerCode,
   } = params;
 
   // Calculate prices strictly from catalog with IDR as single source of truth
@@ -204,6 +208,7 @@ export function createCheckoutOrder(params: {
   const newOrder: Order = {
     id: orderId,
     orderNumber,
+    createdAtIso: new Date(timestamp).toISOString(),
     createdAt: new Date().toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'long',
@@ -214,6 +219,7 @@ export function createCheckoutOrder(params: {
     customerName: customerName.trim() || 'Pelanggan Buybits',
     customerEmail: customerEmail.trim().toLowerCase(),
     customerWhatsApp: customerWhatsApp?.trim(),
+    customerCode: customerCode?.trim() || undefined,
     items: validatedItems,
     totalUsd: calculatedTotalUsd,
     totalIdr: baseTotalIdr,
@@ -235,23 +241,41 @@ export function createCheckoutOrder(params: {
   existing.unshift(newOrder);
   saveStoredOrders(existing);
 
-  // Sync to server in background with the same orderId, orderNumber, and paymentMethodCode
-  fetch('/api/orders/checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      orderId: newOrder.id,
-      orderNumber: newOrder.orderNumber,
-      customerName,
-      customerEmail,
-      customerWhatsApp,
-      items: validatedItems,
-      uniqueCode,
-      paymentMethodCode,
-    }),
-  }).catch(() => {});
+  // Sync to server immediately and persist returned customerAccessToken if available
+  void syncOrderToServer(newOrder).catch(() => {});
 
   return { order: newOrder, qrisPayload, finalTotalIdr, totalUsdt };
+}
+
+export async function syncOrderToServer(order: Order): Promise<Order> {
+  try {
+    const res = await fetch('/api/orders/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail,
+        customerWhatsApp: order.customerWhatsApp,
+        customerCode: order.customerCode,
+        items: order.items,
+        uniqueCode: order.uniqueCode,
+        paymentMethodCode: order.paymentMethodCode || 'QRIS',
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data?.success && data?.order) {
+        saveOrderToLocalStore(data.order);
+        return data.order as Order;
+      }
+    }
+  } catch {
+    // Graceful offline fallback; local store keeps order for snapshot sync during proof upload
+  }
+  return order;
 }
 
 export function fulfillOrder(orderId: string): Order | null {
@@ -470,6 +494,7 @@ export async function submitPaymentProof(
     senderBank?: string;
     senderAccount?: string;
     transferAmount?: number;
+    customerCode?: string;
     notes?: string;
   }
 ): Promise<Order> {
@@ -486,6 +511,7 @@ export async function submitPaymentProof(
         customerName: order.customerName,
         customerEmail: order.customerEmail,
         customerWhatsApp: order.customerWhatsApp,
+        customerCode: proof.customerCode || order.customerCode,
         items: order.items,
         uniqueCode: order.uniqueCode,
         paymentMethodCode: order.paymentMethodCode || 'QRIS',
@@ -498,6 +524,7 @@ export async function submitPaymentProof(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         orderId: idToPost,
+        customerCode: proof.customerCode,
         paymentProof: {
           ...proof,
           imageUrl: optimizedImageUrl,
@@ -615,5 +642,114 @@ export function lookupOrders(query?: string, email?: string): Order[] {
 
 export function getAllOrders(): Order[] {
   return getStoredOrders();
+}
+
+export function getStoredOrderAccessTokens(): Array<{ orderId: string; token: string }> {
+  return getStoredOrders()
+    .filter((o) => Boolean(o.id && o.customerAccessToken))
+    .map((o) => ({ orderId: o.id, token: o.customerAccessToken! }));
+}
+
+export function getStoredOrderAccessToken(orderNumberOrId: string): string | undefined {
+  const q = orderNumberOrId.trim().replace(/^#+/, '').toLowerCase();
+  if (!q) return undefined;
+  const matched = getStoredOrders().find(
+    (o) =>
+      o.id.toLowerCase() === q || o.orderNumber.replace(/^#+/, '').toLowerCase() === q
+  );
+  return matched?.customerAccessToken;
+}
+
+export function getCachedCustomerNotifications(): CustomerNotification[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_NOTIFICATIONS);
+    return raw ? (JSON.parse(raw) as CustomerNotification[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCachedCustomerNotifications(list: CustomerNotification[]): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY_NOTIFICATIONS, JSON.stringify(list));
+  } catch {
+    // ignore storage quota
+  }
+}
+
+export async function fetchCustomerNotifications(): Promise<{
+  notifications: CustomerNotification[];
+  unreadCount: number;
+}> {
+  const accessTokens = getStoredOrderAccessTokens();
+  const cached = getCachedCustomerNotifications();
+  if (accessTokens.length === 0) {
+    return {
+      notifications: cached,
+      unreadCount: cached.filter((n) => !n.isRead).length,
+    };
+  }
+
+  try {
+    const res = await fetch('/api/customer/notifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ accessTokens }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.notifications)) {
+        saveCachedCustomerNotifications(data.notifications);
+        return {
+          notifications: data.notifications,
+          unreadCount:
+            typeof data.unreadCount === 'number'
+              ? data.unreadCount
+              : data.notifications.filter((n: CustomerNotification) => !n.isRead).length,
+        };
+      }
+    }
+  } catch {
+    // Fallback to cached notifications if offline
+  }
+
+  return {
+    notifications: cached,
+    unreadCount: cached.filter((n) => !n.isRead).length,
+  };
+}
+
+export async function markCustomerNotificationsRead(notificationIds?: string[]): Promise<number> {
+  const accessTokens = getStoredOrderAccessTokens();
+  const cached = getCachedCustomerNotifications();
+  const idSet = notificationIds && notificationIds.length > 0 ? new Set(notificationIds) : null;
+  const updatedLocal = cached.map((n) =>
+    !idSet || idSet.has(n.id) ? { ...n, isRead: true } : n
+  );
+  saveCachedCustomerNotifications(updatedLocal);
+
+  if (accessTokens.length === 0) {
+    return updatedLocal.filter((n) => !n.isRead).length;
+  }
+
+  try {
+    const res = await fetch('/api/customer/notifications/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessTokens, notificationIds }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data?.unreadCount === 'number') {
+        return data.unreadCount;
+      }
+    }
+  } catch {
+    // ignore offline error
+  }
+  return updatedLocal.filter((n) => !n.isRead).length;
 }
 

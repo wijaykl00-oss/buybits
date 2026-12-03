@@ -12,13 +12,16 @@ import {
   Users,
   Send,
 } from 'lucide-react';
-import { Product, CartItem, User, Order, Review } from './types';
+import { Product, CartItem, User, Order, Review, CustomerNotification } from './types';
 import { ALL_PRODUCTS, FLASH_SALE_PRODUCTS, CUSTOMER_FAVORITE_PRODUCTS, getFlashSaleCycleInfo } from './data/products';
 import { convertUsdToIdr, convertIdrToUsd } from './services/currencyService';
 import {
   clearPendingCheckoutDraft,
   getCheckoutModalOpenFlag,
   setCheckoutModalOpenFlag,
+  fetchCustomerNotifications,
+  getCachedCustomerNotifications,
+  markCustomerNotificationsRead,
 } from './services/orderService';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -125,10 +128,17 @@ function StorefrontApp() {
     }
   });
   const [isOrderLookupOpen, setIsOrderLookupOpen] = useState(false);
+  const [lookupOrderNumber, setLookupOrderNumber] = useState<string | undefined>(undefined);
   const [isUploadProofOpen, setIsUploadProofOpen] = useState(false);
   const [proofTargetOrder, setProofTargetOrder] = useState<Order | null>(null);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
+  const [customerNotifications, setCustomerNotifications] = useState<CustomerNotification[]>(() =>
+    getCachedCustomerNotifications()
+  );
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState<number>(
+    () => getCachedCustomerNotifications().filter((n) => !n.isRead).length
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [currencyMode, setCurrencyMode] = useState<'USD' | 'IDR'>('USD');
   const [cycleInfo] = useState(getFlashSaleCycleInfo());
@@ -159,23 +169,41 @@ function StorefrontApp() {
     }
   }, []);
 
+  const refreshCustomerNotifications = useCallback(async () => {
+    try {
+      const result = await fetchCustomerNotifications();
+      setCustomerNotifications(result.notifications);
+      setUnreadNotificationCount(result.unreadCount);
+    } catch {
+      // Ignore silent background polling errors
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     fetchLiveProducts(controller.signal);
+    refreshCustomerNotifications();
 
     const handleRefreshOnFocus = () => {
       if (document.visibilityState === 'visible') {
         fetchLiveProducts();
+        refreshCustomerNotifications();
       }
     };
+    const notifTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshCustomerNotifications();
+      }
+    }, 12000);
     window.addEventListener('focus', handleRefreshOnFocus);
     document.addEventListener('visibilitychange', handleRefreshOnFocus);
     return () => {
       controller.abort();
+      window.clearInterval(notifTimer);
       window.removeEventListener('focus', handleRefreshOnFocus);
       document.removeEventListener('visibilitychange', handleRefreshOnFocus);
     };
-  }, [fetchLiveProducts]);
+  }, [fetchLiveProducts, refreshCustomerNotifications]);
 
   // Save cart to local storage & clear draft if cart becomes empty
   useEffect(() => {
@@ -376,9 +404,26 @@ function StorefrontApp() {
       clearPendingCheckoutDraft();
       setIsCheckoutOpen(false);
       fetchLiveProducts();
+      refreshCustomerNotifications();
     },
-    [fetchLiveProducts]
+    [fetchLiveProducts, refreshCustomerNotifications]
   );
+
+  const handleOpenNotifications = useCallback(() => {
+    refreshCustomerNotifications();
+  }, [refreshCustomerNotifications]);
+
+  const handleSelectNotification = useCallback(async (notif: CustomerNotification) => {
+    if (!notif.isRead) {
+      setCustomerNotifications((prev) =>
+        prev.map((item) => (item.id === notif.id ? { ...item, isRead: true } : item))
+      );
+      setUnreadNotificationCount((prev) => Math.max(0, prev - 1));
+      await markCustomerNotificationsRead([notif.id]);
+    }
+    setLookupOrderNumber(notif.orderId);
+    setIsOrderLookupOpen(true);
+  }, []);
 
   const totalCartCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -457,8 +502,15 @@ function StorefrontApp() {
           setProofTargetOrder(null);
           setIsUploadProofOpen(true);
         }}
-        onOpenOrderLookup={() => setIsOrderLookupOpen(true)}
+        onOpenOrderLookup={() => {
+          setLookupOrderNumber(undefined);
+          setIsOrderLookupOpen(true);
+        }}
         onOpenAdminDashboard={() => setIsAdminOpen(true)}
+        notifications={customerNotifications}
+        unreadNotificationCount={unreadNotificationCount}
+        onOpenNotifications={handleOpenNotifications}
+        onSelectNotification={handleSelectNotification}
       />
 
       {/* MAIN VIEW CONTENT ACCORDING TO ACTIVE TAB */}
@@ -827,9 +879,14 @@ function StorefrontApp() {
           <OrderLookupModal
             isOpen={isOrderLookupOpen}
             defaultEmail={currentUser?.email}
-            onClose={() => setIsOrderLookupOpen(false)}
+            initialOrderNumber={lookupOrderNumber}
+            onClose={() => {
+              setIsOrderLookupOpen(false);
+              setLookupOrderNumber(undefined);
+            }}
             onOpenUploadProof={(order) => {
               setIsOrderLookupOpen(false);
+              setLookupOrderNumber(undefined);
               setProofTargetOrder(order);
               setIsUploadProofOpen(true);
             }}

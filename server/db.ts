@@ -1,7 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { Order, InventoryItem, Product, ProductOverride, AdminAuditLog } from '../src/types.js';
+import {
+  Order,
+  InventoryItem,
+  Product,
+  ProductOverride,
+  AdminAuditLog,
+  CustomerNotification,
+} from '../src/types.js';
 import {
   ALL_PRODUCTS,
   FLASH_SALE_PRODUCTS,
@@ -11,7 +18,13 @@ import {
   convertIdrToUsd,
 } from '../src/data/products.js';
 import { AdminAccountRecord, hashPasswordScrypt, setFallbackSessionSecret } from './adminAuth.js';
-import { getWritableDataDir, resolveReadableDataFile } from './dataDir.js';
+import { getWritableDataDir, resolveReadableDataFile, SEED_DATA_DIR } from './dataDir.js';
+import {
+  isRemoteKvEnabled,
+  loadRemoteDbState,
+  saveRemoteDbState,
+  StorageMode,
+} from './remoteStore.js';
 
 const DATA_DIR = getWritableDataDir();
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -32,7 +45,9 @@ export interface DatabaseSchema {
   admins?: AdminAccountRecord[];
   adminAuditLogs?: AdminAuditLog[];
   productOverrides?: Record<string, ProductOverride>;
+  notifications?: CustomerNotification[];
   sessionSecret?: string;
+  updatedAt?: string;
 }
 
 class AsyncMutex {
@@ -272,19 +287,149 @@ export class Database {
 
   private saveSync() {
     try {
+      this.data.updatedAt = new Date().toISOString();
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-      // Compact JSON reduces db.json size and synchronous serialization overhead
-      fs.writeFileSync(DB_FILE, JSON.stringify(this.data), 'utf-8');
+      const serialized = JSON.stringify(this.data);
+      const tmpFile = `${DB_FILE}.tmp`;
+      fs.writeFileSync(tmpFile, serialized, 'utf-8');
+      try {
+        fs.renameSync(tmpFile, DB_FILE);
+      } catch {
+        fs.writeFileSync(DB_FILE, serialized, 'utf-8');
+        if (fs.existsSync(tmpFile)) {
+          try {
+            fs.unlinkSync(tmpFile);
+          } catch {
+            // ignore cleanup error
+          }
+        }
+      }
+      this.dirtyForRemote = true;
     } catch (err) {
       console.error('[DB] Failed to save database file', err);
+    }
+  }
+
+  private dirtyForRemote = false;
+
+  getStorageMode(): StorageMode {
+    if (isRemoteKvEnabled()) return 'REMOTE_KV';
+    if (DATA_DIR === SEED_DATA_DIR) return 'LOCAL_DISK';
+    return 'EPHEMERAL_TMP';
+  }
+
+  async ensureReady(): Promise<void> {
+    if (!isRemoteKvEnabled()) {
+      return;
+    }
+    const remoteState = await loadRemoteDbState<DatabaseSchema>();
+    if (remoteState && typeof remoteState === 'object') {
+      this.data = {
+        orders: Array.isArray(remoteState.orders) ? remoteState.orders : [],
+        inventory:
+          Array.isArray(remoteState.inventory) && remoteState.inventory.length > 0
+            ? remoteState.inventory
+            : generateInitialInventory(),
+        processedWebhooks: Array.isArray(remoteState.processedWebhooks)
+          ? remoteState.processedWebhooks
+          : [],
+        admins:
+          Array.isArray(remoteState.admins) && remoteState.admins.length > 0
+            ? remoteState.admins
+            : this.createInitialAdmins(),
+        adminAuditLogs: Array.isArray(remoteState.adminAuditLogs) ? remoteState.adminAuditLogs : [],
+        productOverrides: remoteState.productOverrides || {},
+        notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : [],
+        sessionSecret: remoteState.sessionSecret || this.data.sessionSecret,
+        updatedAt: remoteState.updatedAt,
+      };
+      if (this.data.sessionSecret) {
+        setFallbackSessionSecret(this.data.sessionSecret);
+      }
+      this.syncConfiguredAdminFromEnv();
+      this.dirtyForRemote = false;
+    } else {
+      // Seed remote KV on first connect using current local state
+      await saveRemoteDbState(this.data);
+      this.dirtyForRemote = false;
+    }
+  }
+
+  async flushPersistence(): Promise<void> {
+    if (isRemoteKvEnabled() && this.dirtyForRemote) {
+      await saveRemoteDbState(this.data);
+      this.dirtyForRemote = false;
     }
   }
 
   // --- Orders ---
   getOrders(): Order[] {
     return this.data.orders;
+  }
+
+  getActiveOrders(): Order[] {
+    return this.data.orders.filter((o) => !o.deletedAt);
+  }
+
+  softDeleteOrder(id: string, adminUsername: string): Order | undefined {
+    const order = this.getOrderById(id);
+    if (!order || order.deletedAt) return undefined;
+    order.deletedAt = new Date().toISOString();
+    order.deletedByAdminName = adminUsername;
+    order.adminHistory = [
+      ...(order.adminHistory || []),
+      {
+        action: 'DELETE',
+        adminId: adminUsername,
+        adminUsername,
+        timestamp: order.deletedAt,
+      },
+    ];
+    this.saveSync();
+    return order;
+  }
+
+  // --- Customer Notifications ---
+  addCustomerNotification(notification: CustomerNotification): void {
+    if (!this.data.notifications) {
+      this.data.notifications = [];
+    }
+    this.data.notifications.unshift(notification);
+    if (this.data.notifications.length > 1000) {
+      this.data.notifications = this.data.notifications.slice(0, 1000);
+    }
+    this.saveSync();
+  }
+
+  getCustomerNotificationsForOrderIds(verifiedOrderIds: Set<string>): CustomerNotification[] {
+    if (verifiedOrderIds.size === 0) return [];
+    return (this.data.notifications || []).filter((n) => verifiedOrderIds.has(n.orderId));
+  }
+
+  markCustomerNotificationsRead(
+    verifiedOrderIds: Set<string>,
+    notificationIds?: string[]
+  ): number {
+    if (!this.data.notifications || verifiedOrderIds.size === 0) return 0;
+    const idFilter =
+      Array.isArray(notificationIds) && notificationIds.length > 0
+        ? new Set(notificationIds)
+        : null;
+    let changed = 0;
+    for (const n of this.data.notifications) {
+      if (!verifiedOrderIds.has(n.orderId)) continue;
+      if (idFilter && !idFilter.has(n.id)) continue;
+      if (!n.isRead) {
+        n.isRead = true;
+        changed++;
+      }
+    }
+    if (changed > 0) {
+      this.saveSync();
+    }
+    return changed;
   }
 
   getOrderById(id: string): Order | undefined {
@@ -541,6 +686,7 @@ export class Database {
       admins: this.createInitialAdmins(),
       adminAuditLogs: [],
       productOverrides: {},
+      notifications: [],
       sessionSecret,
     };
     setFallbackSessionSecret(sessionSecret);

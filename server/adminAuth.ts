@@ -176,3 +176,27 @@ export function requireAdminAuth(
   req.admin = payload;
   next();
 }
+
+export function createCustomerOrderAccessToken(orderId: string, customerEmail: string): string {
+  const normalized = `${orderId.trim()}:${customerEmail.trim().toLowerCase()}`;
+  return crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`order-access:${normalized}`)
+    .digest('base64url')
+    .slice(0, 32);
+}
+
+export function verifyCustomerOrderAccessToken(
+  order: { id: string; customerEmail: string; customerAccessToken?: string },
+  providedToken?: string | null
+): boolean {
+  if (!providedToken || typeof providedToken !== 'string') return false;
+  const cleanProvided = providedToken.trim();
+  if (!cleanProvided) return false;
+
+  const expectedToken =
+    order.customerAccessToken || createCustomerOrderAccessToken(order.id, order.customerEmail);
+  const a = Buffer.from(cleanProvided, 'utf-8');
+  const b = Buffer.from(expectedToken, 'utf-8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}

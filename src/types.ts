@@ -198,7 +198,7 @@ export interface PaymentProofValidation {
 }
 
 export interface AdminVerificationAction {
-  action: 'APPROVE' | 'REJECT' | 'STATUS_UPDATE';
+  action: 'APPROVE' | 'REJECT' | 'STATUS_UPDATE' | 'DELETE';
   adminId: string;
   adminUsername: string;
   reason?: string;
@@ -209,11 +209,26 @@ export interface AdminAuditLog {
   id: string;
   orderId: string;
   orderNumber: string;
-  action: 'APPROVE' | 'REJECT' | 'LOGIN' | 'STATUS_UPDATE' | 'PRODUCT_UPDATE';
+  action: 'APPROVE' | 'REJECT' | 'LOGIN' | 'STATUS_UPDATE' | 'PRODUCT_UPDATE' | 'DELETE';
   adminId: string;
   adminUsername: string;
   reason?: string;
   timestamp: string;
+}
+
+export interface CustomerNotification {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  customerEmail: string;
+  status: 'PAID' | 'FAILED';
+  title: string;
+  message: string;
+  rejectionReason?: string;
+  verifiedByAdminName?: string;
+  verifiedAt: string;
+  createdAt: string;
+  isRead: boolean;
 }
 
 export interface PaymentProof {
@@ -222,6 +237,7 @@ export interface PaymentProof {
   senderBank?: string;
   senderAccount?: string;
   transferAmount?: number;
+  customerCode?: string;
   notes?: string;
   uploadedAt: string;
   fileHash?: string;
@@ -274,6 +290,10 @@ export interface Order {
   adminHistory?: AdminVerificationAction[];
   paymentProof?: PaymentProof;
   credentials?: DigitalCredential[];
+  customerCode?: string;
+  customerAccessToken?: string;
+  deletedAt?: string;
+  deletedByAdminName?: string;
 }
 
 export interface InventoryItem {

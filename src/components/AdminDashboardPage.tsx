@@ -46,6 +46,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [stats, setStats] = useState<AdminTransactionStats>(DEFAULT_STATS);
+  const [storageMode, setStorageMode] = useState<'REMOTE_KV' | 'LOCAL_DISK' | 'EPHEMERAL_TMP' | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
   const [adminProducts, setAdminProducts] = useState<Product[]>([]);
@@ -131,10 +132,14 @@ export const AdminDashboardPage: React.FC = () => {
       const data = await requestAdminJson<{
         orders: Order[];
         stats?: Partial<AdminTransactionStats>;
+        storageMode?: 'REMOTE_KV' | 'LOCAL_DISK' | 'EPHEMERAL_TMP';
       }>('/api/admin/orders');
       if (!data) return;
 
       setOrders(Array.isArray(data.orders) ? data.orders : []);
+      if (data.storageMode) {
+        setStorageMode(data.storageMode);
+      }
       if (data.stats) {
         setStats({
           totalPaidTransactions: data.stats.totalPaidTransactions ?? 0,
@@ -256,6 +261,30 @@ export const AdminDashboardPage: React.FC = () => {
       setFeedback({
         type: 'error',
         message: err?.message || 'Gagal memperbarui status transaksi.',
+      });
+      await fetchOrders();
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    setFeedback(null);
+    try {
+      const data = await requestAdminJson<{ message?: string }>(
+        `/api/admin/orders/${encodeURIComponent(orderId)}`,
+        {
+          method: 'DELETE',
+        }
+      );
+      if (!data) return;
+      setFeedback({
+        type: 'success',
+        message: data.message || 'Riwayat transaksi berhasil dihapus.',
+      });
+      await fetchOrders();
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: err?.message || 'Gagal menghapus riwayat transaksi.',
       });
       await fetchOrders();
     }
@@ -503,6 +532,19 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         )}
 
+        {storageMode === 'EPHEMERAL_TMP' && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-medium text-amber-900 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+            <div>
+              <b>Penyimpanan Serverless Sementara (/tmp):</b> Hubungkan{' '}
+              <code className="font-mono bg-amber-100 px-1 rounded">UPSTASH_REDIS_REST_URL</code>{' '}
+              &amp;{' '}
+              <code className="font-mono bg-amber-100 px-1 rounded">UPSTASH_REDIS_REST_TOKEN</code>{' '}
+              (atau Vercel KV) pada Environment Variables Vercel agar transaksi &amp; persetujuan admin tersimpan permanen lintas cold-start.
+            </div>
+          </div>
+        )}
+
         {activeMenu === 'TRANSACTIONS' ? (
           <AdminTransactionMonitor
             orders={orders}
@@ -510,6 +552,7 @@ export const AdminDashboardPage: React.FC = () => {
             isLoading={ordersLoading}
             onRefresh={fetchOrders}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            onDeleteOrder={handleDeleteOrder}
           />
         ) : (
           <AdminProductEditor

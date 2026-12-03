@@ -12,8 +12,11 @@ import {
   Send,
   Check,
   ChevronDown,
+  Bell,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
-import { User } from '../types';
+import { User, CustomerNotification } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Language } from '../i18n/translations';
 
@@ -32,6 +35,10 @@ interface HeaderProps {
   onOpenOrderLookup: () => void;
   onOpenUploadProof: () => void;
   onOpenAdminDashboard: () => void;
+  notifications?: CustomerNotification[];
+  unreadNotificationCount?: number;
+  onOpenNotifications?: () => void;
+  onSelectNotification?: (notif: CustomerNotification) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -49,17 +56,26 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenOrderLookup,
   onOpenUploadProof,
   onOpenAdminDashboard,
+  notifications = [],
+  unreadNotificationCount = 0,
+  onOpenNotifications,
+  onSelectNotification,
 }) => {
   const { language, setLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const langDropdownRef = useRef<HTMLDivElement>(null);
+  const notifDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (langDropdownRef.current && !langDropdownRef.current.contains(event.target as Node)) {
         setLangDropdownOpen(false);
+      }
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) {
+        setNotifDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -247,6 +263,95 @@ export const Header: React.FC<HeaderProps> = ({
                 {cartCount}
               </span>
             </button>
+
+            {/* Customer Order Notification Bell Button */}
+            <div className="relative" ref={notifDropdownRef}>
+              <button
+                type="button"
+                id="header-notif-btn"
+                onClick={() => {
+                  const next = !notifDropdownOpen;
+                  setNotifDropdownOpen(next);
+                  if (next && onOpenNotifications) {
+                    onOpenNotifications();
+                  }
+                }}
+                className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFFDF8] hover:bg-white text-[#171717] flex items-center justify-center border-2 border-[#171717] shadow-[2px_2px_0px_#171717] hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-transform duration-150 cursor-pointer flex-shrink-0"
+                title="Notifikasi Pesanan"
+                aria-label="Notifikasi Pesanan"
+              >
+                <Bell className="w-4 h-4 text-[#171717]" />
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9252A] text-white text-[10px] font-black border border-[#171717] flex items-center justify-center leading-none">
+                    {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                  </span>
+                )}
+              </button>
+
+              {notifDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] bg-[#FFFDF8] rounded-xl shadow-[4px_4px_0px_#171717] border-2 border-[#171717] p-2 z-50 animate-in fade-in duration-100 font-space">
+                  <div className="px-3 py-2 border-b-2 border-[#171717]/15 flex items-center justify-between">
+                    <span className="text-[11px] font-black uppercase text-[#101321]">
+                      Notifikasi Pesanan
+                    </span>
+                    <span className="text-[10px] font-bold text-neutral-500">
+                      {notifications.length} item
+                    </span>
+                  </div>
+
+                  {notifications.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-neutral-500 font-medium">
+                      Belum ada notifikasi verifikasi pembayaran untuk pesanan Anda.
+                    </div>
+                  ) : (
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[#171717]/10 mt-1">
+                      {notifications.map((notif) => (
+                        <button
+                          key={notif.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifDropdownOpen(false);
+                            if (onSelectNotification) {
+                              onSelectNotification(notif);
+                            }
+                          }}
+                          className={`w-full text-left p-2.5 rounded-lg hover:bg-[#F5F0E6] transition-colors flex items-start gap-2.5 cursor-pointer ${
+                            !notif.isRead ? 'bg-amber-50/80' : ''
+                          }`}
+                        >
+                          {notif.status === 'PAID' ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-[#D9252A] shrink-0 mt-0.5" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="text-[10px] font-mono font-black text-[#101321]">
+                                #{notif.orderNumber}
+                              </span>
+                              {!notif.isRead && (
+                                <span className="w-2 h-2 rounded-full bg-[#D9252A] shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-[11px] font-bold text-[#171717] leading-snug mt-0.5">
+                              {notif.message}
+                            </p>
+                            {notif.rejectionReason && (
+                              <p className="text-[10px] text-rose-700 mt-0.5 line-clamp-2">
+                                Alasan: {notif.rejectionReason}
+                              </p>
+                            )}
+                            <span className="text-[9px] text-neutral-500 font-mono block mt-1">
+                              {new Date(notif.verifiedAt || notif.createdAt).toLocaleString('id-ID')}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Telegram Button linking to @buybitsofficial */}
             <a

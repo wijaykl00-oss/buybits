@@ -2019,6 +2019,19 @@ function requireAdminAuth(req, res, next) {
   req.admin = payload;
   next();
 }
+function createCustomerOrderAccessToken(orderId, customerEmail) {
+  const normalized = `${orderId.trim()}:${customerEmail.trim().toLowerCase()}`;
+  return crypto.createHmac("sha256", getSessionSecret()).update(`order-access:${normalized}`).digest("base64url").slice(0, 32);
+}
+function verifyCustomerOrderAccessToken(order, providedToken) {
+  if (!providedToken || typeof providedToken !== "string") return false;
+  const cleanProvided = providedToken.trim();
+  if (!cleanProvided) return false;
+  const expectedToken = order.customerAccessToken || createCustomerOrderAccessToken(order.id, order.customerEmail);
+  const a = Buffer.from(cleanProvided, "utf-8");
+  const b = Buffer.from(expectedToken, "utf-8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 // server/dataDir.ts
 import fs from "fs";
@@ -2078,6 +2091,69 @@ function resolveReadableDataFile(filename) {
     return seedPath;
   }
   return runtimePath;
+}
+
+// server/remoteStore.ts
+var REMOTE_DB_KEY = process.env.BUYBITS_DB_KEY?.trim() || "buybits:db:v1";
+function getRemoteKvConfig() {
+  const url = process.env.KV_REST_API_URL?.trim() || process.env.UPSTASH_REDIS_REST_URL?.trim() || "";
+  const token = process.env.KV_REST_API_TOKEN?.trim() || process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || "";
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ""), token };
+}
+function isRemoteKvEnabled() {
+  return Boolean(getRemoteKvConfig());
+}
+async function loadRemoteDbState() {
+  const cfg = getRemoteKvConfig();
+  if (!cfg) return null;
+  try {
+    const res = await fetch(`${cfg.url}/get/${encodeURIComponent(REMOTE_DB_KEY)}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`
+      },
+      cache: "no-store"
+    });
+    if (!res.ok) {
+      console.error(`[RemoteStore] Failed to load remote DB state (HTTP ${res.status})`);
+      return null;
+    }
+    const body = await res.json();
+    if (body?.result == null) {
+      return null;
+    }
+    if (typeof body.result === "string") {
+      return JSON.parse(body.result);
+    }
+    return body.result;
+  } catch (err) {
+    console.error("[RemoteStore] Network error loading remote DB state:", err);
+    return null;
+  }
+}
+async function saveRemoteDbState(state) {
+  const cfg = getRemoteKvConfig();
+  if (!cfg) return false;
+  try {
+    const serialized = JSON.stringify(state);
+    const cmdRes = await fetch(cfg.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(["SET", REMOTE_DB_KEY, serialized])
+    });
+    if (!cmdRes.ok) {
+      console.error(`[RemoteStore] Failed to save remote DB state (HTTP ${cmdRes.status})`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[RemoteStore] Network error saving remote DB state:", err);
+    return false;
+  }
 }
 
 // server/db.ts
@@ -2152,6 +2228,7 @@ function generateInitialInventory() {
 }
 var Database = class {
   constructor() {
+    this.dirtyForRemote = false;
     this.data = {
       orders: [],
       inventory: [],
@@ -2287,17 +2364,122 @@ var Database = class {
   }
   saveSync() {
     try {
+      this.data.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       if (!fs2.existsSync(DATA_DIR)) {
         fs2.mkdirSync(DATA_DIR, { recursive: true });
       }
-      fs2.writeFileSync(DB_FILE, JSON.stringify(this.data), "utf-8");
+      const serialized = JSON.stringify(this.data);
+      const tmpFile = `${DB_FILE}.tmp`;
+      fs2.writeFileSync(tmpFile, serialized, "utf-8");
+      try {
+        fs2.renameSync(tmpFile, DB_FILE);
+      } catch {
+        fs2.writeFileSync(DB_FILE, serialized, "utf-8");
+        if (fs2.existsSync(tmpFile)) {
+          try {
+            fs2.unlinkSync(tmpFile);
+          } catch {
+          }
+        }
+      }
+      this.dirtyForRemote = true;
     } catch (err) {
       console.error("[DB] Failed to save database file", err);
+    }
+  }
+  getStorageMode() {
+    if (isRemoteKvEnabled()) return "REMOTE_KV";
+    if (DATA_DIR === SEED_DATA_DIR) return "LOCAL_DISK";
+    return "EPHEMERAL_TMP";
+  }
+  async ensureReady() {
+    if (!isRemoteKvEnabled()) {
+      return;
+    }
+    const remoteState = await loadRemoteDbState();
+    if (remoteState && typeof remoteState === "object") {
+      this.data = {
+        orders: Array.isArray(remoteState.orders) ? remoteState.orders : [],
+        inventory: Array.isArray(remoteState.inventory) && remoteState.inventory.length > 0 ? remoteState.inventory : generateInitialInventory(),
+        processedWebhooks: Array.isArray(remoteState.processedWebhooks) ? remoteState.processedWebhooks : [],
+        admins: Array.isArray(remoteState.admins) && remoteState.admins.length > 0 ? remoteState.admins : this.createInitialAdmins(),
+        adminAuditLogs: Array.isArray(remoteState.adminAuditLogs) ? remoteState.adminAuditLogs : [],
+        productOverrides: remoteState.productOverrides || {},
+        notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : [],
+        sessionSecret: remoteState.sessionSecret || this.data.sessionSecret,
+        updatedAt: remoteState.updatedAt
+      };
+      if (this.data.sessionSecret) {
+        setFallbackSessionSecret(this.data.sessionSecret);
+      }
+      this.syncConfiguredAdminFromEnv();
+      this.dirtyForRemote = false;
+    } else {
+      await saveRemoteDbState(this.data);
+      this.dirtyForRemote = false;
+    }
+  }
+  async flushPersistence() {
+    if (isRemoteKvEnabled() && this.dirtyForRemote) {
+      await saveRemoteDbState(this.data);
+      this.dirtyForRemote = false;
     }
   }
   // --- Orders ---
   getOrders() {
     return this.data.orders;
+  }
+  getActiveOrders() {
+    return this.data.orders.filter((o) => !o.deletedAt);
+  }
+  softDeleteOrder(id, adminUsername) {
+    const order = this.getOrderById(id);
+    if (!order || order.deletedAt) return void 0;
+    order.deletedAt = (/* @__PURE__ */ new Date()).toISOString();
+    order.deletedByAdminName = adminUsername;
+    order.adminHistory = [
+      ...order.adminHistory || [],
+      {
+        action: "DELETE",
+        adminId: adminUsername,
+        adminUsername,
+        timestamp: order.deletedAt
+      }
+    ];
+    this.saveSync();
+    return order;
+  }
+  // --- Customer Notifications ---
+  addCustomerNotification(notification) {
+    if (!this.data.notifications) {
+      this.data.notifications = [];
+    }
+    this.data.notifications.unshift(notification);
+    if (this.data.notifications.length > 1e3) {
+      this.data.notifications = this.data.notifications.slice(0, 1e3);
+    }
+    this.saveSync();
+  }
+  getCustomerNotificationsForOrderIds(verifiedOrderIds) {
+    if (verifiedOrderIds.size === 0) return [];
+    return (this.data.notifications || []).filter((n) => verifiedOrderIds.has(n.orderId));
+  }
+  markCustomerNotificationsRead(verifiedOrderIds, notificationIds) {
+    if (!this.data.notifications || verifiedOrderIds.size === 0) return 0;
+    const idFilter = Array.isArray(notificationIds) && notificationIds.length > 0 ? new Set(notificationIds) : null;
+    let changed = 0;
+    for (const n of this.data.notifications) {
+      if (!verifiedOrderIds.has(n.orderId)) continue;
+      if (idFilter && !idFilter.has(n.id)) continue;
+      if (!n.isRead) {
+        n.isRead = true;
+        changed++;
+      }
+    }
+    if (changed > 0) {
+      this.saveSync();
+    }
+    return changed;
   }
   getOrderById(id) {
     const clean = id.trim().replace(/^#+/, "").toLowerCase();
@@ -2499,6 +2681,7 @@ var Database = class {
       admins: this.createInitialAdmins(),
       adminAuditLogs: [],
       productOverrides: {},
+      notifications: [],
       sessionSecret
     };
     setFallbackSessionSecret(sessionSecret);
@@ -3633,6 +3816,14 @@ var antiScraperDefense = (req, res, next) => {
 app.use("/api", antiScraperDefense);
 app.use("/api", apiRateLimiter(120));
 app.use("/api/orders/checkout", apiRateLimiter(20));
+app.use("/api", async (_req, _res, next) => {
+  try {
+    await db.ensureReady();
+  } catch (err) {
+    console.error("[DB ensureReady Error]", err);
+  }
+  next();
+});
 app.get("/api/products", (_req, res) => {
   const cycle = getFlashSaleCycleInfo();
   const stockByProduct = db.getAvailableStockMap();
@@ -3762,6 +3953,9 @@ async function createAndSaveValidatedOrder(body, options = {}) {
     orderId: orderNumber,
     merchantName: "BUYBITS ID OFFICIAL"
   });
+  const cleanEmail = customerEmail.trim().toLowerCase();
+  const customerCode = typeof body.customerCode === "string" && body.customerCode.trim() ? body.customerCode.trim().slice(0, 80) : void 0;
+  const customerAccessToken = createCustomerOrderAccessToken(orderId, cleanEmail);
   const newOrder = {
     id: orderId,
     orderNumber,
@@ -3774,8 +3968,10 @@ async function createAndSaveValidatedOrder(body, options = {}) {
       minute: "2-digit"
     }),
     customerName: (customerName || "Pelanggan Buybits").trim(),
-    customerEmail: customerEmail.trim().toLowerCase(),
+    customerEmail: cleanEmail,
     customerWhatsApp: customerWhatsApp?.trim(),
+    customerCode,
+    customerAccessToken,
     items: validatedCartItems,
     totalUsd: calculatedTotalUsd,
     totalIdr: baseTotalIdr,
@@ -3809,6 +4005,7 @@ app.post("/api/orders/checkout", async (req, res) => {
     if (!outcome.ok) {
       return res.status(outcome.httpStatus).json({ success: false, error: outcome.error });
     }
+    await db.flushPersistence();
     res.status(outcome.httpStatus).json({
       success: true,
       order: outcome.order,
@@ -3822,39 +4019,59 @@ app.post("/api/orders/checkout", async (req, res) => {
     res.status(500).json({ success: false, error: err.message || "Internal server error during checkout" });
   }
 });
-function sanitizeOrderForPublicLookup(order, email) {
+function isOrderAuthorizedForCustomer(order, email, token) {
+  const tokenStr = typeof token === "string" ? token.trim() : "";
+  if (tokenStr && verifyCustomerOrderAccessToken(order, tokenStr)) {
+    return true;
+  }
+  const emailStr = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (emailStr && order.customerEmail.toLowerCase() === emailStr) {
+    return true;
+  }
+  return false;
+}
+function sanitizeOrderForPublicLookup(order) {
   if (order.status === "PENDING" && !order.paymentProof && order.expiresAt) {
     if (/* @__PURE__ */ new Date() > new Date(order.expiresAt)) {
       order.status = "EXPIRED";
       db.saveOrder(order);
     }
   }
-  const isOwner = Boolean(email) && order.customerEmail.toLowerCase() === String(email).trim().toLowerCase();
+  const accessToken = order.customerAccessToken || createCustomerOrderAccessToken(order.id, order.customerEmail);
   return {
     ...order,
-    credentials: isOwner || order.status === "FULFILLED" ? order.credentials : void 0
+    customerAccessToken: accessToken
   };
 }
-app.get("/api/orders", (req, res) => {
-  const { orderNumber, q, id, email } = req.query;
+app.get("/api/orders", async (req, res) => {
+  const { orderNumber, q, id, email, token } = req.query;
+  const headerToken = req.headers["x-order-token"];
+  const effectiveToken = typeof token === "string" ? token : typeof headerToken === "string" ? headerToken : "";
   const rawQuery = typeof orderNumber === "string" ? orderNumber : typeof q === "string" ? q : typeof id === "string" ? id : "";
   const cleanQuery = rawQuery.trim().replace(/^#+/, "");
   const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!cleanQuery && !cleanEmail) {
     return res.status(400).json({
       success: false,
-      error: "Masukkan Nomor Pesanan atau Email untuk melacak pesanan."
+      error: "Masukkan Nomor Pesanan dan Email Anda untuk melacak pesanan."
     });
   }
   let primaryOrder = cleanQuery ? db.getOrderById(cleanQuery) : void 0;
   const emailOrders = cleanEmail ? db.getOrdersByEmail(cleanEmail) : [];
+  if (cleanQuery && primaryOrder && !isOrderAuthorizedForCustomer(primaryOrder, cleanEmail, effectiveToken)) {
+    return res.status(403).json({
+      success: false,
+      code: "ACCESS_TOKEN_OR_EMAIL_REQUIRED",
+      error: "Untuk menjaga privasi data pelanggan, masukkan Email pembeli yang terdaftar atau gunakan browser yang dipakai saat checkout."
+    });
+  }
   const combinedMap = /* @__PURE__ */ new Map();
-  if (primaryOrder) {
-    combinedMap.set(primaryOrder.id, sanitizeOrderForPublicLookup(primaryOrder, cleanEmail));
+  if (primaryOrder && isOrderAuthorizedForCustomer(primaryOrder, cleanEmail, effectiveToken)) {
+    combinedMap.set(primaryOrder.id, sanitizeOrderForPublicLookup(primaryOrder));
   }
   for (const o of emailOrders) {
-    if (!combinedMap.has(o.id)) {
-      combinedMap.set(o.id, sanitizeOrderForPublicLookup(o, cleanEmail));
+    if (!combinedMap.has(o.id) && isOrderAuthorizedForCustomer(o, cleanEmail, effectiveToken)) {
+      combinedMap.set(o.id, sanitizeOrderForPublicLookup(o));
     }
   }
   const orders = Array.from(combinedMap.values());
@@ -3864,23 +4081,73 @@ app.get("/api/orders", (req, res) => {
       error: "Pesanan tidak ditemukan. Periksa kembali Nomor Pesanan atau Email Anda."
     });
   }
+  await db.flushPersistence();
   return res.json({
     success: true,
-    order: primaryOrder ? sanitizeOrderForPublicLookup(primaryOrder, cleanEmail) : orders[0],
+    order: primaryOrder && combinedMap.has(primaryOrder.id) ? combinedMap.get(primaryOrder.id) : orders[0],
     orders
   });
 });
-app.get("/api/orders/:id", (req, res) => {
+app.get("/api/orders/:id", async (req, res) => {
   const { id } = req.params;
-  const { email } = req.query;
+  const { email, token } = req.query;
+  const headerToken = req.headers["x-order-token"];
+  const effectiveToken = typeof token === "string" ? token : typeof headerToken === "string" ? headerToken : "";
   const order = db.getOrderById(id);
   if (!order) {
     return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan" });
   }
-  const sanitizedOrder = sanitizeOrderForPublicLookup(order, email);
+  if (!isOrderAuthorizedForCustomer(order, email, effectiveToken)) {
+    return res.status(403).json({
+      success: false,
+      code: "ACCESS_TOKEN_OR_EMAIL_REQUIRED",
+      error: "Untuk keamanan privasi, sertakan Email pembeli atau token akses pesanan yang valid."
+    });
+  }
+  const sanitizedOrder = sanitizeOrderForPublicLookup(order);
+  await db.flushPersistence();
   res.json({
     success: true,
     order: sanitizedOrder
+  });
+});
+function extractVerifiedCustomerOrderIds(accessTokens) {
+  const verified = /* @__PURE__ */ new Set();
+  if (!Array.isArray(accessTokens)) return verified;
+  for (const item of accessTokens) {
+    if (!item || typeof item !== "object") continue;
+    const orderId = typeof item.orderId === "string" ? item.orderId.trim() : "";
+    const token = typeof item.token === "string" ? item.token.trim() : "";
+    if (!orderId || !token) continue;
+    const order = db.getOrderById(orderId);
+    if (!order) continue;
+    if (verifyCustomerOrderAccessToken(order, token)) {
+      verified.add(order.id);
+    }
+  }
+  return verified;
+}
+app.post("/api/customer/notifications", (req, res) => {
+  const { accessTokens, orders } = req.body || {};
+  const verifiedOrderIds = extractVerifiedCustomerOrderIds(accessTokens ?? orders);
+  const notifications = db.getCustomerNotificationsForOrderIds(verifiedOrderIds);
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  return res.json({
+    success: true,
+    notifications,
+    unreadCount
+  });
+});
+app.post("/api/customer/notifications/read", async (req, res) => {
+  const { accessTokens, orders, notificationIds } = req.body || {};
+  const verifiedOrderIds = extractVerifiedCustomerOrderIds(accessTokens ?? orders);
+  db.markCustomerNotificationsRead(verifiedOrderIds, notificationIds);
+  await db.flushPersistence();
+  const notifications = db.getCustomerNotificationsForOrderIds(verifiedOrderIds);
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  return res.json({
+    success: true,
+    unreadCount
   });
 });
 app.post("/api/orders/:id/payment-proof", async (req, res) => {
@@ -3948,12 +4215,17 @@ app.post("/api/orders/:id/payment-proof", async (req, res) => {
         validation: outcome.validation
       });
     }
+    const submittedCustomerCode = typeof paymentProof.customerCode === "string" && paymentProof.customerCode.trim() ? paymentProof.customerCode.trim().slice(0, 80) : typeof req.body?.customerCode === "string" && req.body.customerCode.trim() ? req.body.customerCode.trim().slice(0, 80) : order.customerCode;
+    if (submittedCustomerCode) {
+      order.customerCode = submittedCustomerCode;
+    }
     order.paymentProof = {
       imageUrl: paymentProof.imageUrl,
       senderName: paymentProof.senderName || outcome.validation?.extractedSender || order.customerName,
       senderBank: outcome.validation?.extractedBank || paymentProof.senderBank || (order.paymentMethodCode === "USDT_BEP20" ? "USDT (BEP20)" : "QRIS / E-Wallet / Bank"),
       senderAccount: paymentProof.senderAccount || "",
       transferAmount: outcome.validation?.extractedAmount ?? paymentProof.transferAmount ?? (order.paymentCurrency === "USDT" ? order.totalUsdt : order.finalTotalIdr),
+      customerCode: submittedCustomerCode,
       notes: paymentProof.notes || "",
       uploadedAt: paymentProof.uploadedAt || (/* @__PURE__ */ new Date()).toISOString(),
       fileHash: outcome.fileHash,
@@ -3964,7 +4236,11 @@ app.post("/api/orders/:id/payment-proof", async (req, res) => {
     };
     order.status = "PENDING";
     order.rejectionReason = void 0;
+    if (!order.customerAccessToken) {
+      order.customerAccessToken = createCustomerOrderAccessToken(order.id, order.customerEmail);
+    }
     db.saveOrder(order);
+    await db.flushPersistence();
     const statusMessage = outcome.validation?.status === "VALID" ? "Bukti pembayaran lolos pemeriksaan awal dan menunggu verifikasi admin." : "Bukti pembayaran diterima dan masuk antrean pemeriksaan manual admin.";
     return res.json({
       success: true,
@@ -4116,7 +4392,7 @@ function computeAdminOrderStats(allOrders) {
   let failedTransactions = 0;
   let waitingVerification = 0;
   for (const o of allOrders) {
-    if (!o?.id || seenIds.has(o.id)) continue;
+    if (!o?.id || o.deletedAt || seenIds.has(o.id)) continue;
     seenIds.add(o.id);
     if (o.status === "PAID" || o.status === "FULFILLED") {
       totalPaidTransactions += 1;
@@ -4141,6 +4417,13 @@ function computeAdminOrderStats(allOrders) {
   };
 }
 function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
+  if (order.deletedAt) {
+    return {
+      ok: false,
+      httpStatus: 404,
+      error: `Pesanan #${order.orderNumber} sudah dihapus dari riwayat aktif.`
+    };
+  }
   if (targetStatus === "PAID") {
     if (options.requireProofForPaid && !order.paymentProof) {
       return {
@@ -4180,6 +4463,19 @@ function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
       }
     ];
     db.saveOrder(order);
+    db.addCustomerNotification({
+      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      customerEmail: order.customerEmail,
+      status: "PAID",
+      title: "Pembayaran Berhasil Diverifikasi!",
+      message: "Pembayaran Berhasil Diverifikasi! Pesanan Anda telah disetujui oleh admin.",
+      verifiedByAdminName: admin.username,
+      verifiedAt: now2,
+      createdAt: now2,
+      isRead: false
+    });
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       orderId: order.id,
@@ -4233,6 +4529,20 @@ function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
     }
   ];
   db.saveOrder(order);
+  db.addCustomerNotification({
+    id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    customerEmail: order.customerEmail,
+    status: "FAILED",
+    title: "Pembayaran Ditolak",
+    message: "Pembayaran Ditolak. Silakan periksa kembali bukti pembayaran Anda.",
+    rejectionReason: cleanReason,
+    verifiedByAdminName: admin.username,
+    verifiedAt: now,
+    createdAt: now,
+    isRead: false
+  });
   db.addAuditLog({
     id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     orderId: order.id,
@@ -4249,12 +4559,13 @@ function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
   };
 }
 app.get("/api/admin/orders", requireAdminAuth, (_req, res) => {
-  const allOrders = db.getOrders();
-  const stats = computeAdminOrderStats(allOrders);
+  const activeOrders = db.getActiveOrders();
+  const stats = computeAdminOrderStats(activeOrders);
   return res.json({
     success: true,
-    orders: allOrders,
+    orders: activeOrders,
     stats,
+    storageMode: db.getStorageMode(),
     auditLogs: db.getAuditLogs().slice(0, 50)
   });
 });
@@ -4270,14 +4581,8 @@ app.post("/api/admin/orders/:id/status", requireAdminAuth, async (req, res) => {
       });
     }
     const order = db.getOrderById(id);
-    if (!order) {
+    if (!order || order.deletedAt) {
       return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan." });
-    }
-    if (status === "FAILED" && (!reason || typeof reason !== "string" || !reason.trim())) {
-      return res.status(400).json({
-        success: false,
-        error: "Alasan penolakan wajib diisi saat mengubah status ke FAILED."
-      });
     }
     const result = applyAdminOrderDecision(order, status, req.admin, {
       reason: typeof reason === "string" ? reason : void 0,
@@ -4286,11 +4591,51 @@ app.post("/api/admin/orders/:id/status", requireAdminAuth, async (req, res) => {
     if ("error" in result) {
       return res.status(result.httpStatus).json({ success: false, error: result.error });
     }
+    await db.flushPersistence();
     return res.json({
       success: true,
       message: result.message,
       order,
-      stats: computeAdminOrderStats(db.getOrders())
+      stats: computeAdminOrderStats(db.getActiveOrders())
+    });
+  } finally {
+    release();
+  }
+});
+app.delete("/api/admin/orders/:id", requireAdminAuth, async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const { id } = req.params;
+    const order = db.getOrderById(id);
+    if (!order || order.deletedAt) {
+      return res.status(404).json({ success: false, error: "Riwayat transaksi tidak ditemukan." });
+    }
+    if (order.status === "PENDING") {
+      return res.status(400).json({
+        success: false,
+        error: "Transaksi berstatus PENDING harus diverifikasi (TERIMA / TOLAK) sebelum dihapus."
+      });
+    }
+    const deleted = db.softDeleteOrder(order.id, req.admin.username);
+    if (!deleted) {
+      return res.status(404).json({ success: false, error: "Gagal menghapus riwayat transaksi." });
+    }
+    db.addAuditLog({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      action: "DELETE",
+      adminId: req.admin.sub,
+      adminUsername: req.admin.username,
+      reason: `Soft delete riwayat transaksi #${order.orderNumber} (${order.status})`,
+      timestamp: deleted.deletedAt || (/* @__PURE__ */ new Date()).toISOString()
+    });
+    await db.flushPersistence();
+    return res.json({
+      success: true,
+      message: `Riwayat transaksi #${order.orderNumber} berhasil dihapus (soft delete).`,
+      deletedOrderId: order.id,
+      stats: computeAdminOrderStats(db.getActiveOrders())
     });
   } finally {
     release();
@@ -4309,6 +4654,7 @@ app.post("/api/admin/orders/:id/approve", requireAdminAuth, async (req, res) => 
     if ("error" in result) {
       return res.status(result.httpStatus).json({ success: false, error: result.error });
     }
+    await db.flushPersistence();
     return res.json({
       success: true,
       message: result.message,
@@ -4336,6 +4682,7 @@ app.post("/api/admin/orders/:id/reject", requireAdminAuth, async (req, res) => {
     if ("error" in result) {
       return res.status(result.httpStatus).json({ success: false, error: result.error });
     }
+    await db.flushPersistence();
     return res.json({
       success: true,
       message: result.message,
@@ -4444,6 +4791,7 @@ app.put("/api/admin/products/:id", requireAdminAuth, async (req, res) => {
       reason: `Update produk "${override.name}" (Rp ${override.priceIdr?.toLocaleString("id-ID")})`,
       timestamp: (/* @__PURE__ */ new Date()).toISOString()
     });
+    await db.flushPersistence();
     const updatedProduct = db.getEffectiveCatalogProduct(id);
     return res.json({
       success: true,

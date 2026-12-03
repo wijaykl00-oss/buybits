@@ -415,9 +415,14 @@ async function main() {
       });
       assert.equal(secondApp.status, 409);
 
-      // Sync check on public lookup endpoint
-      const lookupRes = await fetch(`${baseUrl}/api/orders/${order1.id}`);
+      // Sync check on public lookup endpoint (requires verified email or access token)
+      const unauthLookup = await fetch(`${baseUrl}/api/orders/${order1.id}`);
+      assert.equal(unauthLookup.status, 403);
+      const lookupRes = await fetch(
+        `${baseUrl}/api/orders/${order1.id}?email=${encodeURIComponent(order1.customerEmail)}`
+      );
       const lookupData = await lookupRes.json();
+      assert.equal(lookupRes.status, 200);
       assert.equal(lookupData.order.status, 'PAID');
     });
 

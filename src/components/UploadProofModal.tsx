@@ -24,6 +24,7 @@ import {
   submitPaymentProof,
   validateProofImageFileClient,
   PROOF_FILE_INPUT_ACCEPT,
+  getStoredOrderAccessToken,
 } from '../services/orderService';
 import { ModalPortal } from './ModalPortal';
 import { useLanguage } from '../context/LanguageContext';
@@ -152,8 +153,13 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         return;
       }
 
-      // Try server
-      const res = await fetch(`/api/orders/${encodeURIComponent(orderQuery.trim())}`);
+      // Try server using clean query param (avoids URL hash "#" issues) + stored access token if any
+      const cleanQuery = orderQuery.trim().replace(/^#+/, '');
+      const storedToken = getStoredOrderAccessToken(cleanQuery);
+      const params = new URLSearchParams({ orderNumber: cleanQuery });
+      if (storedToken) params.set('token', storedToken);
+
+      const res = await fetch(`/api/orders?${params.toString()}`, { cache: 'no-store' });
       const data = await res.json();
       if (res.ok && data.success && data.order) {
         setActiveOrder(data.order);
@@ -284,6 +290,8 @@ export const UploadProofModal: React.FC<UploadProofModalProps> = ({
         senderName: activeOrder.customerName || 'Pelanggan',
         senderBank: isUsdtOrder ? 'USDT (BEP20)' : 'QRIS Realtime',
         transferAmount: amountVal,
+        customerCode:
+          notes.trim() || (activeOrder.uniqueCode ? String(activeOrder.uniqueCode) : undefined),
         notes: notes.trim(),
       });
 

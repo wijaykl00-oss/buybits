@@ -177,11 +177,12 @@ async function main() {
       assert.equal(adminData.stats.pendingTransactions, 3);
     });
 
-    await runTest('4. Bukti transfer tersimpan & terlihat di dashboard', async () => {
+    await runTest('4. Bukti transfer & kode referensi tersimpan & terlihat di dashboard', async () => {
       const upRes = await fetch(`${baseUrl}/api/orders/${orderA.id}/payment-proof`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          customerCode: 'KODE-REF-001',
           paymentProof: {
             imageUrl: createValidPngDataUrl(11),
             senderName: 'Pelanggan 1',
@@ -259,15 +260,24 @@ async function main() {
       assert.equal(reloadedB?.status, 'FAILED');
     });
 
-    await runTest('5b. Lacak Pesanan publik dapat melihat status disetujui admin (PAID) maupun ditolak (FAILED) lewat #AIS-... & email', async () => {
-      // Lookup using leading "#" prefix via query param
-      const resA = await fetch(
+    await runTest('5b. Lacak Pesanan publik dilindungi kepemilikan (token/email) & tampilkan status disetujui/ditolak admin', async () => {
+      // Lookup without email or token must be blocked (403) so customers cannot view others' invoices
+      const unauthRes = await fetch(
         `${baseUrl}/api/orders?orderNumber=${encodeURIComponent(`#${orderA.orderNumber}`)}`
+      );
+      assert.equal(unauthRes.status, 403);
+      const unauthData = await unauthRes.json();
+      assert.equal(unauthData.code, 'ACCESS_TOKEN_OR_EMAIL_REQUIRED');
+
+      // Lookup with customerAccessToken succeeds
+      const resA = await fetch(
+        `${baseUrl}/api/orders?orderNumber=${encodeURIComponent(`#${orderA.orderNumber}`)}&token=${encodeURIComponent(orderA.customerAccessToken)}`
       );
       assert.equal(resA.status, 200);
       const dataA = await resA.json();
       assert.equal(dataA.order.status, 'PAID');
       assert.equal(dataA.order.verifiedByAdminName, 'admin');
+      assert.equal(dataA.order.customerCode, 'KODE-REF-001');
 
       const resB = await fetch(
         `${baseUrl}/api/orders?orderNumber=${encodeURIComponent(`#${orderB.orderNumber}`)}&email=${encodeURIComponent(orderB.customerEmail)}`
@@ -381,6 +391,201 @@ async function main() {
       const admProdsData = await admProdsRes.json();
       const admDisabled = admProdsData.products.find((p: any) => p.id === 'chatgpt-plus');
       assert.equal(admDisabled.isActive, false);
+    });
+
+    await runTest('8. Notifikasi pelanggan terisolasi per token invoice, persisten saat refresh, & bisa ditandai sudah dibaca', async () => {
+      // Customer A fetches notifications using only orderA token
+      const notifResA = await fetch(`${baseUrl}/api/customer/notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accessTokens: [{ orderId: orderA.id, token: orderA.customerAccessToken }],
+        }),
+      });
+      assert.equal(notifResA.status, 200);
+      const notifDataA = await notifResA.json();
+      assert.equal(notifDataA.notifications.length, 1);
+      assert.equal(notifDataA.unreadCount, 1);
+      assert.equal(notifDataA.notifications[0].orderId, orderA.id);
+      assert.equal(notifDataA.notifications[0].status, 'PAID');
+
+      // Forged token or wrong orderId+token pair never leaks Customer B's notification
+      const forgedRes = await fetch(`${baseUrl}/api/customer/notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accessTokens: [{ orderId: orderB.id, token: orderA.customerAccessToken }],
+        }),
+      });
+      const forgedData = await forgedRes.json();
+      assert.equal(forgedData.notifications.length, 0);
+
+      // Customer B gets rejection notification only
+      const notifResB = await fetch(`${baseUrl}/api/customer/notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accessTokens: [{ orderId: orderB.id, token: orderB.customerAccessToken }],
+        }),
+      });
+      const notifDataB = await notifResB.json();
+      assert.equal(notifDataB.notifications.length, 1);
+      assert.equal(notifDataB.notifications[0].status, 'FAILED');
+      assert.ok(String(notifDataB.notifications[0].rejectionReason).includes('Bukti buram tidak valid'));
+
+      // Mark Customer A notification as read & verify persistence across fresh Database instance
+      const readRes = await fetch(`${baseUrl}/api/customer/notifications/read`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accessTokens: [{ orderId: orderA.id, token: orderA.customerAccessToken }],
+          notificationIds: [notifDataA.notifications[0].id],
+        }),
+      });
+      assert.equal(readRes.status, 200);
+
+      const reloadedDb = new Database();
+      const reloadedNotifs = reloadedDb.getCustomerNotificationsForOrderIds(new Set([orderA.id]));
+      assert.equal(reloadedNotifs.length, 1);
+      assert.equal(reloadedNotifs[0].isRead, true);
+    });
+
+    await runTest('9. Soft Delete (HAPUS) hapus 1 riwayat PAID/FAILED tanpa sentuh order lain & update Total PAID', async () => {
+      // Cannot delete PENDING orderC
+      const delPending = await fetch(`${baseUrl}/api/admin/orders/${orderC.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(delPending.status, 400);
+
+      // Delete PAID orderA -> removes orderA from active list, drops Total PAID revenue, preserves audit record
+      const delA = await fetch(`${baseUrl}/api/admin/orders/${orderA.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(delA.status, 200);
+      const delAData = await delA.json();
+      assert.equal(delAData.stats.totalPaidTransactions, 0);
+      assert.equal(delAData.stats.totalPaidRevenueIdr, 0);
+      assert.equal(delAData.stats.failedTransactions, 1);
+      assert.equal(delAData.stats.pendingTransactions, 2); // orderC + checkout price-check order
+
+      // Admin active orders exclude orderA, keep orderB & orderC
+      const activeRes = await fetch(`${baseUrl}/api/admin/orders`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      const activeData = await activeRes.json();
+      assert.equal(activeData.orders.some((o: any) => o.id === orderA.id), false);
+      assert.equal(activeData.orders.some((o: any) => o.id === orderB.id), true);
+      assert.equal(activeData.orders.some((o: any) => o.id === orderC.id), true);
+
+      // Soft delete preserved record with deletedAt in persisted DB
+      const checkDb = new Database();
+      const softDeletedA = checkDb.getOrderById(orderA.id);
+      assert.ok(softDeletedA?.deletedAt);
+      assert.equal(softDeletedA?.deletedByAdminName, 'admin');
+
+      // Delete FAILED orderB -> drops failed count to 0, leaves orderC & other orders intact
+      const delB = await fetch(`${baseUrl}/api/admin/orders/${orderB.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(delB.status, 200);
+      const delBData = await delB.json();
+      assert.equal(delBData.stats.failedTransactions, 0);
+      assert.equal(delBData.stats.pendingTransactions, 2);
+    });
+
+    await runTest('10. Remote KV Store persistence menyinkronkan data antar instance terpisah (simulasi Vercel Serverless)', async () => {
+      const kvMemory = new Map<string, string>();
+      const kvServer = http.createServer((req, res) => {
+        if (req.method === 'GET' && req.url?.startsWith('/get/')) {
+          const key = decodeURIComponent(req.url.slice('/get/'.length));
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ result: kvMemory.get(key) ?? null }));
+          return;
+        }
+        if (req.method === 'POST') {
+          let body = '';
+          req.on('data', (chunk) => {
+            body += chunk.toString();
+          });
+          req.on('end', () => {
+            try {
+              const parsed = JSON.parse(body);
+              if (Array.isArray(parsed) && parsed[0] === 'SET') {
+                kvMemory.set(String(parsed[1]), String(parsed[2]));
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ result: 'OK' }));
+                return;
+              }
+            } catch {
+              // ignore
+            }
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Invalid command' }));
+          });
+          return;
+        }
+        res.writeHead(404);
+        res.end();
+      });
+
+      await new Promise<void>((resolve) => kvServer.listen(0, '127.0.0.1', () => resolve()));
+      const kvAddr = kvServer.address() as { port: number };
+      const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
+      const prevToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+      process.env.UPSTASH_REDIS_REST_URL = `http://127.0.0.1:${kvAddr.port}`;
+      process.env.UPSTASH_REDIS_REST_TOKEN = 'test-kv-token';
+
+      try {
+        const db1 = new Database();
+        assert.equal(db1.getStorageMode(), 'REMOTE_KV');
+        await db1.ensureReady();
+        db1.saveOrder({
+          id: 'KV-TEST-001',
+          orderNumber: 'AIS-KV001',
+          customerName: 'Cloud Sync Tester',
+          customerEmail: 'kv@buybits.xyz',
+          items: [
+            {
+              product: { id: 'chatgpt-plus', name: 'ChatGPT Plus', priceIdr: 25000 } as any,
+              quantity: 1,
+              finalPriceUsd: 1.5,
+              isFlashSale: false,
+            },
+          ],
+          totalUsd: 1.5,
+          totalIdr: 25000,
+          exchangeRate: 16500,
+          uniqueCode: 111,
+          finalTotalIdr: 25111,
+          status: 'PAID',
+          paymentMethod: 'QRIS',
+          createdAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3600000).toISOString(),
+          verifiedAt: new Date().toISOString(),
+          verifiedByAdminName: 'admin',
+        });
+        await db1.flushPersistence();
+
+        // Simulate second serverless container with wiped local db.json
+        const dbFilePath = path.join(getWritableDataDir(), 'db.json');
+        if (fs.existsSync(dbFilePath)) {
+          fs.writeFileSync(dbFilePath, JSON.stringify({ orders: [], productOverrides: {}, adminAuditLogs: [], notifications: [] }));
+        }
+        const db2 = new Database();
+        await db2.ensureReady();
+        const hydrated = db2.getOrderById('KV-TEST-001');
+        assert.equal(hydrated?.orderNumber, 'AIS-KV001');
+        assert.equal(hydrated?.status, 'PAID');
+      } finally {
+        if (prevUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+        else process.env.UPSTASH_REDIS_REST_URL = prevUrl;
+        if (prevToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+        else process.env.UPSTASH_REDIS_REST_TOKEN = prevToken;
+        kvServer.close();
+      }
     });
   } finally {
     server.close();

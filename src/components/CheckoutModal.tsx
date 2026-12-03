@@ -32,6 +32,7 @@ import { convertUsdToIdr, convertIdrToUsd, formatIdr, formatUsd, formatPriceByLa
 import { useExchangeRate, convertIdrToUsdt, formatUsdt } from '../services/currencyService';
 import {
   createCheckoutOrder,
+  syncOrderToServer,
   fulfillOrder,
   submitPaymentProof,
   validateProofImageFileClient,
@@ -159,6 +160,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [senderAccountName, setSenderAccountName] = useState('');
   const [senderSource, setSenderSource] = useState('BCA');
   const [customSource, setCustomSource] = useState('');
+  const [customerCodeNote, setCustomerCodeNote] = useState('');
   const [proofError, setProofError] = useState<string | null>(null);
   const [isDraggingProof, setIsDraggingProof] = useState(false);
   const proofFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -327,7 +329,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setTimeout(() => setCopiedField(null), 1800);
   };
 
-  const handleProceedToPayment = (e: React.FormEvent) => {
+  const handleProceedToPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     const effectiveEmail =
       emailMode === 'create_new'
@@ -360,9 +362,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         paymentMethodCode: paymentMethod,
       });
 
-      setActiveOrder(result.order);
-      setQrisPayload(result.qrisPayload);
-      setTimeLeft(getRemainingSecondsFromIso(result.order.expiresAt, 900));
+      // Sync to backend DB right away so order appears permanently in Admin Dashboard & Lacak Pesanan
+      const syncedOrder = await syncOrderToServer(result.order);
+
+      setActiveOrder(syncedOrder);
+      setQrisPayload(syncedOrder.qrisPayload || result.qrisPayload);
+      setTimeLeft(getRemainingSecondsFromIso(syncedOrder.expiresAt, 900));
       setStep('payment');
 
       // Persist immediately so leaving the app/tab on mobile keeps this unpaid order
@@ -374,9 +379,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         emailMode,
         customerWhatsApp,
         paymentMethod,
-        uniqueCode: result.order.uniqueCode,
-        activeOrder: result.order,
-        qrisPayload: result.qrisPayload,
+        uniqueCode: syncedOrder.uniqueCode,
+        activeOrder: syncedOrder,
+        qrisPayload: syncedOrder.qrisPayload || result.qrisPayload,
         updatedAt: Date.now(),
       });
     } catch (err: any) {
@@ -461,12 +466,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     try {
       const isOrderUsdt = activeOrder.paymentMethodCode === 'USDT_BEP20';
+      const submittedCode = customerCodeNote.trim() || (activeOrder.uniqueCode ? String(activeOrder.uniqueCode) : undefined);
       const updatedOrder = await submitPaymentProof(activeOrder.id, {
         imageUrl: proofImage,
         senderName: activeOrder.customerName || 'Pelanggan',
         senderBank: isOrderUsdt ? 'USDT (BEP20)' : 'QRIS Realtime',
         transferAmount: isOrderUsdt ? activeOrder.totalUsdt : activeOrder.finalTotalIdr,
-        notes: isOrderUsdt ? `Checkout USDT (BEP20) via web` : `Checkout QRIS via web`,
+        customerCode: submittedCode,
+        notes: customerCodeNote.trim()
+          ? `Kode pelanggan: ${customerCodeNote.trim()}`
+          : isOrderUsdt
+          ? `Checkout USDT (BEP20) via web`
+          : `Checkout QRIS via web`,
       });
 
       setIsVerifyingPayment(false);
@@ -1495,6 +1506,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span>{proofError}</span>
                 </div>
               )}
+
+              <div>
+                <label className="block text-[10px] font-black text-[#090D16] uppercase mb-1 font-space">
+                  {pick({
+                    id: 'Kode Referensi / Kode Unik Pembayaran (Opsional)',
+                    en: 'Reference / Verification Code (Optional)',
+                    zh: '参考码 / 付款备注（可选）',
+                    ms: 'Kod Rujukan / Pengesahan (Pilihan)',
+                  })}
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={customerCodeNote}
+                  onChange={(e) => setCustomerCodeNote(e.target.value)}
+                  placeholder={pick({
+                    id: 'Contoh: kode unik transfer atau ID transaksi bank',
+                    en: 'Example: bank reference or transfer code',
+                    zh: '例如：银行流水号或转账验证码',
+                    ms: 'Contoh: kod rujukan atau ID transaksi bank',
+                  })}
+                  className="w-full px-3 py-2 text-xs bg-white border-2 border-[#090D16] rounded-lg text-[#090D16] font-bold placeholder-neutral-400 focus:outline-hidden"
+                />
+              </div>
             </div>
 
             {/* Check & Submit Payment Button */}
