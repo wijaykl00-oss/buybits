@@ -826,6 +826,7 @@ function StorefrontApp() {
         <Suspense fallback={null}>
           <OrderLookupModal
             isOpen={isOrderLookupOpen}
+            defaultEmail={currentUser?.email}
             onClose={() => setIsOrderLookupOpen(false)}
             onOpenUploadProof={(order) => {
               setIsOrderLookupOpen(false);

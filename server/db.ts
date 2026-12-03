@@ -288,7 +288,21 @@ export class Database {
   }
 
   getOrderById(id: string): Order | undefined {
-    return this.data.orders.find((o) => o.id === id || o.orderNumber === id);
+    const clean = id.trim().replace(/^#+/, '').toLowerCase();
+    if (!clean) return undefined;
+    return this.data.orders.find(
+      (o) =>
+        o.id.toLowerCase() === clean ||
+        o.orderNumber.replace(/^#+/, '').toLowerCase() === clean
+    );
+  }
+
+  getOrdersByEmail(email: string): Order[] {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return [];
+    return this.data.orders.filter(
+      (o) => (o.customerEmail || '').trim().toLowerCase() === cleanEmail
+    );
   }
 
   findOrderByProofHash(fileHash: string, excludeOrderId?: string): Order | undefined {

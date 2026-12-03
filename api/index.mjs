@@ -2300,7 +2300,18 @@ var Database = class {
     return this.data.orders;
   }
   getOrderById(id) {
-    return this.data.orders.find((o) => o.id === id || o.orderNumber === id);
+    const clean = id.trim().replace(/^#+/, "").toLowerCase();
+    if (!clean) return void 0;
+    return this.data.orders.find(
+      (o) => o.id.toLowerCase() === clean || o.orderNumber.replace(/^#+/, "").toLowerCase() === clean
+    );
+  }
+  getOrdersByEmail(email) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return [];
+    return this.data.orders.filter(
+      (o) => (o.customerEmail || "").trim().toLowerCase() === cleanEmail
+    );
   }
   findOrderByProofHash(fileHash, excludeOrderId) {
     return this.data.orders.find(
@@ -3811,6 +3822,54 @@ app.post("/api/orders/checkout", async (req, res) => {
     res.status(500).json({ success: false, error: err.message || "Internal server error during checkout" });
   }
 });
+function sanitizeOrderForPublicLookup(order, email) {
+  if (order.status === "PENDING" && !order.paymentProof && order.expiresAt) {
+    if (/* @__PURE__ */ new Date() > new Date(order.expiresAt)) {
+      order.status = "EXPIRED";
+      db.saveOrder(order);
+    }
+  }
+  const isOwner = Boolean(email) && order.customerEmail.toLowerCase() === String(email).trim().toLowerCase();
+  return {
+    ...order,
+    credentials: isOwner || order.status === "FULFILLED" ? order.credentials : void 0
+  };
+}
+app.get("/api/orders", (req, res) => {
+  const { orderNumber, q, id, email } = req.query;
+  const rawQuery = typeof orderNumber === "string" ? orderNumber : typeof q === "string" ? q : typeof id === "string" ? id : "";
+  const cleanQuery = rawQuery.trim().replace(/^#+/, "");
+  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!cleanQuery && !cleanEmail) {
+    return res.status(400).json({
+      success: false,
+      error: "Masukkan Nomor Pesanan atau Email untuk melacak pesanan."
+    });
+  }
+  let primaryOrder = cleanQuery ? db.getOrderById(cleanQuery) : void 0;
+  const emailOrders = cleanEmail ? db.getOrdersByEmail(cleanEmail) : [];
+  const combinedMap = /* @__PURE__ */ new Map();
+  if (primaryOrder) {
+    combinedMap.set(primaryOrder.id, sanitizeOrderForPublicLookup(primaryOrder, cleanEmail));
+  }
+  for (const o of emailOrders) {
+    if (!combinedMap.has(o.id)) {
+      combinedMap.set(o.id, sanitizeOrderForPublicLookup(o, cleanEmail));
+    }
+  }
+  const orders = Array.from(combinedMap.values());
+  if (orders.length === 0) {
+    return res.status(404).json({
+      success: false,
+      error: "Pesanan tidak ditemukan. Periksa kembali Nomor Pesanan atau Email Anda."
+    });
+  }
+  return res.json({
+    success: true,
+    order: primaryOrder ? sanitizeOrderForPublicLookup(primaryOrder, cleanEmail) : orders[0],
+    orders
+  });
+});
 app.get("/api/orders/:id", (req, res) => {
   const { id } = req.params;
   const { email } = req.query;
@@ -3818,17 +3877,7 @@ app.get("/api/orders/:id", (req, res) => {
   if (!order) {
     return res.status(404).json({ success: false, error: "Pesanan tidak ditemukan" });
   }
-  if (order.status === "PENDING" && order.expiresAt) {
-    if (/* @__PURE__ */ new Date() > new Date(order.expiresAt)) {
-      order.status = "EXPIRED";
-      db.saveOrder(order);
-    }
-  }
-  const isOwner = email && order.customerEmail.toLowerCase() === String(email).trim().toLowerCase();
-  const sanitizedOrder = {
-    ...order,
-    credentials: isOwner || order.status === "FULFILLED" ? order.credentials : void 0
-  };
+  const sanitizedOrder = sanitizeOrderForPublicLookup(order, email);
   res.json({
     success: true,
     order: sanitizedOrder

@@ -259,6 +259,34 @@ async function main() {
       assert.equal(reloadedB?.status, 'FAILED');
     });
 
+    await runTest('5b. Lacak Pesanan publik dapat melihat status disetujui admin (PAID) maupun ditolak (FAILED) lewat #AIS-... & email', async () => {
+      // Lookup using leading "#" prefix via query param
+      const resA = await fetch(
+        `${baseUrl}/api/orders?orderNumber=${encodeURIComponent(`#${orderA.orderNumber}`)}`
+      );
+      assert.equal(resA.status, 200);
+      const dataA = await resA.json();
+      assert.equal(dataA.order.status, 'PAID');
+      assert.equal(dataA.order.verifiedByAdminName, 'admin');
+
+      const resB = await fetch(
+        `${baseUrl}/api/orders?orderNumber=${encodeURIComponent(`#${orderB.orderNumber}`)}&email=${encodeURIComponent(orderB.customerEmail)}`
+      );
+      assert.equal(resB.status, 200);
+      const dataB = await resB.json();
+      assert.equal(dataB.order.status, 'FAILED');
+      assert.equal(dataB.order.rejectionReason, 'Bukti buram tidak valid');
+
+      // Lookup by email alone returns matching orders for that email
+      const resEmail = await fetch(
+        `${baseUrl}/api/orders?email=${encodeURIComponent(orderA.customerEmail)}`
+      );
+      assert.equal(resEmail.status, 200);
+      const dataEmail = await resEmail.json();
+      assert.ok(Array.isArray(dataEmail.orders) && dataEmail.orders.length >= 1);
+      assert.equal(dataEmail.orders[0].status, 'PAID');
+    });
+
     await runTest('6 & 7. Admin Edit Data Produk tersimpan ke DB & langsung muncul di website (GET /api/products + checkout)', async () => {
       const editRes = await fetch(`${baseUrl}/api/admin/products/chatgpt-plus`, {
         method: 'PUT',

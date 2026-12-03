@@ -579,13 +579,38 @@ export async function submitPaymentProof(
 
 export function lookupOrder(query: string, email?: string): Order | null {
   const orders = getStoredOrders();
-  const q = query.trim().toLowerCase();
-  const order = orders.find(
-    (o) => o.orderNumber.toLowerCase() === q || o.id.toLowerCase() === q
-  );
+  const q = query.trim().replace(/^#+/, '').toLowerCase();
+  const cleanEmail = (email || '').trim().toLowerCase();
 
-  if (!order) return null;
-  return order;
+  if (q) {
+    const order = orders.find(
+      (o) =>
+        o.orderNumber.replace(/^#+/, '').toLowerCase() === q ||
+        o.id.toLowerCase() === q
+    );
+    if (order) return order;
+  }
+
+  if (cleanEmail) {
+    const byEmail = orders.find((o) => (o.customerEmail || '').trim().toLowerCase() === cleanEmail);
+    if (byEmail) return byEmail;
+  }
+
+  return null;
+}
+
+export function lookupOrders(query?: string, email?: string): Order[] {
+  const orders = getStoredOrders();
+  const q = (query || '').trim().replace(/^#+/, '').toLowerCase();
+  const cleanEmail = (email || '').trim().toLowerCase();
+
+  return orders.filter((o) => {
+    const matchOrder =
+      q &&
+      (o.orderNumber.replace(/^#+/, '').toLowerCase() === q || o.id.toLowerCase() === q);
+    const matchEmail = cleanEmail && (o.customerEmail || '').trim().toLowerCase() === cleanEmail;
+    return Boolean(matchOrder || matchEmail);
+  });
 }
 
 export function getAllOrders(): Order[] {
