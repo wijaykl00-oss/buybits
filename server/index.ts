@@ -1179,6 +1179,30 @@ function applyAdminOrderDecision(
   };
 }
 
+// POST /api/analytics/visit (Public, records unique storefront visitors persistently)
+app.post('/api/analytics/visit', apiRateLimiter(60), async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const rawVisitorId =
+      typeof req.body?.visitorId === 'string' && req.body.visitorId.trim().length > 0
+        ? req.body.visitorId.trim()
+        : `anon-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const outcome = db.recordWebsiteVisit(rawVisitorId);
+    await db.flushPersistence();
+
+    return res.json({
+      success: true,
+      visitorCount: outcome.visitorCount,
+      isNewVisitor: outcome.isNewVisitor,
+    });
+  } catch (err: any) {
+    console.error('[Analytics Visit Error]', err);
+    return res.status(500).json({ success: false, error: 'Gagal mencatat kunjungan.' });
+  } finally {
+    release();
+  }
+});
+
 // GET /api/admin/orders (Protected)
 app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
   const activeOrders = db.getActiveOrders();
@@ -1188,6 +1212,7 @@ app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
     success: true,
     orders: activeOrders,
     stats,
+    visitorCount: db.getVisitorCount(),
     storageMode: db.getStorageMode(),
     auditLogs: db.getAuditLogs().slice(0, 50),
   });

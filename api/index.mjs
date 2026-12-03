@@ -2406,6 +2406,12 @@ var Database = class {
         adminAuditLogs: Array.isArray(remoteState.adminAuditLogs) ? remoteState.adminAuditLogs : [],
         productOverrides: remoteState.productOverrides || {},
         notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : [],
+        visitorStats: remoteState.visitorStats && typeof remoteState.visitorStats === "object" ? {
+          totalUniqueUsers: Number(remoteState.visitorStats.totalUniqueUsers) || 0,
+          totalVisits: Number(remoteState.visitorStats.totalVisits) || 0,
+          visitorIds: Array.isArray(remoteState.visitorStats.visitorIds) ? remoteState.visitorStats.visitorIds : [],
+          updatedAt: remoteState.visitorStats.updatedAt
+        } : { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] },
         sessionSecret: remoteState.sessionSecret || this.data.sessionSecret,
         updatedAt: remoteState.updatedAt
       };
@@ -2583,6 +2589,36 @@ var Database = class {
   getAuditLogs() {
     return this.data.adminAuditLogs || [];
   }
+  // --- Website Visitor Analytics ---
+  getVisitorCount() {
+    return this.data.visitorStats?.totalUniqueUsers || 0;
+  }
+  recordWebsiteVisit(visitorId) {
+    const cleanId = visitorId.trim().slice(0, 80);
+    if (!this.data.visitorStats || typeof this.data.visitorStats !== "object") {
+      this.data.visitorStats = { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] };
+    }
+    const stats = this.data.visitorStats;
+    if (!Array.isArray(stats.visitorIds)) {
+      stats.visitorIds = [];
+    }
+    stats.totalVisits = (stats.totalVisits || 0) + 1;
+    let isNewVisitor = false;
+    if (cleanId && !stats.visitorIds.includes(cleanId)) {
+      stats.totalUniqueUsers = (stats.totalUniqueUsers || 0) + 1;
+      stats.visitorIds.push(cleanId);
+      if (stats.visitorIds.length > 5e3) {
+        stats.visitorIds = stats.visitorIds.slice(-5e3);
+      }
+      isNewVisitor = true;
+    }
+    stats.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    this.saveSync();
+    return {
+      visitorCount: stats.totalUniqueUsers || 0,
+      isNewVisitor
+    };
+  }
   // --- Product Overrides & Effective Catalog ---
   getProductOverrides() {
     return this.data.productOverrides || {};
@@ -2682,6 +2718,7 @@ var Database = class {
       adminAuditLogs: [],
       productOverrides: {},
       notifications: [],
+      visitorStats: { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] },
       sessionSecret
     };
     setFallbackSessionSecret(sessionSecret);
@@ -4558,6 +4595,24 @@ function applyAdminOrderDecision(order, targetStatus, admin, options = {}) {
     message: targetStatus === "FAILED" ? `Status pesanan #${order.orderNumber} diubah menjadi FAILED.` : `Pembayaran pesanan #${order.orderNumber} ditolak. Pelanggan dapat mengunggah bukti baru.`
   };
 }
+app.post("/api/analytics/visit", apiRateLimiter(60), async (req, res) => {
+  const release = await dbMutex.acquire();
+  try {
+    const rawVisitorId = typeof req.body?.visitorId === "string" && req.body.visitorId.trim().length > 0 ? req.body.visitorId.trim() : `anon-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const outcome = db.recordWebsiteVisit(rawVisitorId);
+    await db.flushPersistence();
+    return res.json({
+      success: true,
+      visitorCount: outcome.visitorCount,
+      isNewVisitor: outcome.isNewVisitor
+    });
+  } catch (err) {
+    console.error("[Analytics Visit Error]", err);
+    return res.status(500).json({ success: false, error: "Gagal mencatat kunjungan." });
+  } finally {
+    release();
+  }
+});
 app.get("/api/admin/orders", requireAdminAuth, (_req, res) => {
   const activeOrders = db.getActiveOrders();
   const stats = computeAdminOrderStats(activeOrders);
@@ -4565,6 +4620,7 @@ app.get("/api/admin/orders", requireAdminAuth, (_req, res) => {
     success: true,
     orders: activeOrders,
     stats,
+    visitorCount: db.getVisitorCount(),
     storageMode: db.getStorageMode(),
     auditLogs: db.getAuditLogs().slice(0, 50)
   });

@@ -46,6 +46,12 @@ export interface DatabaseSchema {
   adminAuditLogs?: AdminAuditLog[];
   productOverrides?: Record<string, ProductOverride>;
   notifications?: CustomerNotification[];
+  visitorStats?: {
+    totalUniqueUsers: number;
+    totalVisits: number;
+    visitorIds: string[];
+    updatedAt?: string;
+  };
   sessionSecret?: string;
   updatedAt?: string;
 }
@@ -342,6 +348,17 @@ export class Database {
         adminAuditLogs: Array.isArray(remoteState.adminAuditLogs) ? remoteState.adminAuditLogs : [],
         productOverrides: remoteState.productOverrides || {},
         notifications: Array.isArray(remoteState.notifications) ? remoteState.notifications : [],
+        visitorStats:
+          remoteState.visitorStats && typeof remoteState.visitorStats === 'object'
+            ? {
+                totalUniqueUsers: Number(remoteState.visitorStats.totalUniqueUsers) || 0,
+                totalVisits: Number(remoteState.visitorStats.totalVisits) || 0,
+                visitorIds: Array.isArray(remoteState.visitorStats.visitorIds)
+                  ? remoteState.visitorStats.visitorIds
+                  : [],
+                updatedAt: remoteState.visitorStats.updatedAt,
+              }
+            : { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] },
         sessionSecret: remoteState.sessionSecret || this.data.sessionSecret,
         updatedAt: remoteState.updatedAt,
       };
@@ -556,6 +573,39 @@ export class Database {
     return this.data.adminAuditLogs || [];
   }
 
+  // --- Website Visitor Analytics ---
+  getVisitorCount(): number {
+    return this.data.visitorStats?.totalUniqueUsers || 0;
+  }
+
+  recordWebsiteVisit(visitorId: string): { visitorCount: number; isNewVisitor: boolean } {
+    const cleanId = visitorId.trim().slice(0, 80);
+    if (!this.data.visitorStats || typeof this.data.visitorStats !== 'object') {
+      this.data.visitorStats = { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] };
+    }
+    const stats = this.data.visitorStats;
+    if (!Array.isArray(stats.visitorIds)) {
+      stats.visitorIds = [];
+    }
+
+    stats.totalVisits = (stats.totalVisits || 0) + 1;
+    let isNewVisitor = false;
+    if (cleanId && !stats.visitorIds.includes(cleanId)) {
+      stats.totalUniqueUsers = (stats.totalUniqueUsers || 0) + 1;
+      stats.visitorIds.push(cleanId);
+      if (stats.visitorIds.length > 5000) {
+        stats.visitorIds = stats.visitorIds.slice(-5000);
+      }
+      isNewVisitor = true;
+    }
+    stats.updatedAt = new Date().toISOString();
+    this.saveSync();
+    return {
+      visitorCount: stats.totalUniqueUsers || 0,
+      isNewVisitor,
+    };
+  }
+
   // --- Product Overrides & Effective Catalog ---
   getProductOverrides(): Record<string, ProductOverride> {
     return this.data.productOverrides || {};
@@ -687,6 +737,7 @@ export class Database {
       adminAuditLogs: [],
       productOverrides: {},
       notifications: [],
+      visitorStats: { totalUniqueUsers: 0, totalVisits: 0, visitorIds: [] },
       sessionSecret,
     };
     setFallbackSessionSecret(sessionSecret);

@@ -587,6 +587,48 @@ async function main() {
         kvServer.close();
       }
     });
+
+    await runTest('11. Visitor Counter mencatat user unik persisten & tampil di GET /api/admin/orders', async () => {
+      const v1Res = await fetch(`${baseUrl}/api/analytics/visit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: 'user-browser-1' }),
+      });
+      assert.equal(v1Res.status, 200);
+      const v1Data = await v1Res.json();
+      assert.equal(v1Data.visitorCount, 1);
+      assert.equal(v1Data.isNewVisitor, true);
+
+      // Same visitorId should not inflate unique user count
+      const v1DupRes = await fetch(`${baseUrl}/api/analytics/visit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: 'user-browser-1' }),
+      });
+      const v1DupData = await v1DupRes.json();
+      assert.equal(v1DupData.visitorCount, 1);
+      assert.equal(v1DupData.isNewVisitor, false);
+
+      // Different visitorId increments count
+      const v2Res = await fetch(`${baseUrl}/api/analytics/visit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: 'user-browser-2' }),
+      });
+      const v2Data = await v2Res.json();
+      assert.equal(v2Data.visitorCount, 2);
+      assert.equal(v2Data.isNewVisitor, true);
+
+      const adminRes = await fetch(`${baseUrl}/api/admin/orders`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      const adminData = await adminRes.json();
+      assert.equal(adminData.visitorCount, 2);
+
+      // Persists across fresh Database instance
+      const reloadedDb = new Database();
+      assert.equal(reloadedDb.getVisitorCount(), 2);
+    });
   } finally {
     server.close();
     db.resetDb();

@@ -10,6 +10,7 @@ import {
   Menu,
   X,
   AlertTriangle,
+  Users,
 } from 'lucide-react';
 import { Order, Product } from '../types';
 import { AdminTransactionMonitor, AdminTransactionStats } from './admin/AdminTransactionMonitor';
@@ -46,6 +47,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [stats, setStats] = useState<AdminTransactionStats>(DEFAULT_STATS);
+  const [visitorCount, setVisitorCount] = useState<number>(0);
   const [storageMode, setStorageMode] = useState<'REMOTE_KV' | 'LOCAL_DISK' | 'EPHEMERAL_TMP' | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
@@ -74,6 +76,7 @@ export const AdminDashboardPage: React.FC = () => {
     setOrders([]);
     setAdminProducts([]);
     setStats(DEFAULT_STATS);
+    setVisitorCount(0);
   }, []);
 
   const requestAdminJson = useCallback(
@@ -132,11 +135,15 @@ export const AdminDashboardPage: React.FC = () => {
       const data = await requestAdminJson<{
         orders: Order[];
         stats?: Partial<AdminTransactionStats>;
+        visitorCount?: number;
         storageMode?: 'REMOTE_KV' | 'LOCAL_DISK' | 'EPHEMERAL_TMP';
       }>('/api/admin/orders');
       if (!data) return;
 
       setOrders(Array.isArray(data.orders) ? data.orders : []);
+      if (typeof data.visitorCount === 'number') {
+        setVisitorCount(data.visitorCount);
+      }
       if (data.storageMode) {
         setStorageMode(data.storageMode);
       }
@@ -563,6 +570,18 @@ export const AdminDashboardPage: React.FC = () => {
           />
         )}
       </main>
+
+      {/* Bottom-Right Minimal Visitor Counter Badge (User Icon + Count Only) */}
+      <div
+        title="Total pengunjung website"
+        aria-label={`Total pengunjung website: ${visitorCount}`}
+        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur border border-slate-200 shadow-sm px-3.5 py-2 text-slate-800 select-none"
+      >
+        <Users className="w-4 h-4 text-slate-600 shrink-0" />
+        <span className="text-sm font-bold tabular-nums leading-none">
+          {visitorCount.toLocaleString('id-ID')}
+        </span>
+      </div>
     </div>
   );
 };

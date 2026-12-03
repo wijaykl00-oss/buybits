@@ -205,6 +205,37 @@ function StorefrontApp() {
     };
   }, [fetchLiveProducts, refreshCustomerNotifications]);
 
+  // Record unique storefront visitor click persistently for Admin Dashboard counter
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const sessionKey = 'buybits_visit_tracked_v1';
+      if (sessionStorage.getItem(sessionKey) === '1') return;
+      sessionStorage.setItem(sessionKey, '1');
+
+      const visitorKey = 'buybits_visitor_id_v1';
+      let visitorId = localStorage.getItem(visitorKey);
+      if (!visitorId) {
+        visitorId =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `v-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem(visitorKey, visitorId);
+      }
+
+      fetch('/api/analytics/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId }),
+        keepalive: true,
+      }).catch(() => {
+        // Ignore silent tracking failure
+      });
+    } catch {
+      // Ignore storage restricted contexts
+    }
+  }, []);
+
   // Save cart to local storage & clear draft if cart becomes empty
   useEffect(() => {
     localStorage.setItem('aistore_cart', JSON.stringify(cartItems));
