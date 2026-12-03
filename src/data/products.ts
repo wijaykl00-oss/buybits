@@ -1080,7 +1080,7 @@ export const FLASH_SALE_PRODUCTS: Product[] = [
     inFlashSaleBatch: 1,
     brand: "google",
     tagline: "Promos spesial Gemini Ultra — model terunggul Google 6 Bulan.",
-    description: "Model terunggul Google dengan limit tertinggi, Veo, Deep Think dan agentic tools.",
+    description: "unlock model antigravity :\n- carbon\n- neon\n- hydrogen\n- argon\n- claude opus/sonnet 5.5\n- gpt-oss",
     isPrivate: true,
     priceUnit: "/bln",
     badgeStyle: "outline",

@@ -261,7 +261,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
 
                 {/* Short Description */}
-                <p className="text-xs sm:text-sm text-[#171717]/75 leading-relaxed font-medium mb-3">
+                <p className="text-xs sm:text-sm text-[#171717]/75 leading-relaxed font-medium mb-3 whitespace-pre-line">
                   {localized.description}
                 </p>
 
@@ -707,7 +707,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       ms: 'Tentang Produk Ini',
                     })}
                   </h4>
-                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed whitespace-pre-line">
                     {localized.description}
                   </p>
                 </div>

@@ -1548,10 +1548,10 @@ export const PRODUCT_CATALOG_LOCALIZATION: Record<
       "ms": "Gemini Ultra"
     },
     "description": {
-      "id": "Model terunggul Google dengan limit tertinggi, Veo, Deep Think dan agentic tools.",
-      "en": "Google's flagship model with top limits, Veo video generation, Deep Think, and agentic tools.",
-      "zh": "Google 旗舰级模型，拥有最高算力限额，支持 Veo 视频生成、Deep Think 与智能体工具。",
-      "ms": "Model perdana Google dengan had tertinggi, Veo, Deep Think dan alat agentik."
+      "id": "unlock model antigravity :\n- carbon\n- neon\n- hydrogen\n- argon\n- claude opus/sonnet 5.5\n- gpt-oss",
+      "en": "unlock model antigravity :\n- carbon\n- neon\n- hydrogen\n- argon\n- claude opus/sonnet 5.5\n- gpt-oss",
+      "zh": "unlock model antigravity :\n- carbon\n- neon\n- hydrogen\n- argon\n- claude opus/sonnet 5.5\n- gpt-oss",
+      "ms": "unlock model antigravity :\n- carbon\n- neon\n- hydrogen\n- argon\n- claude opus/sonnet 5.5\n- gpt-oss"
     },
     "durationBadge": {
       "id": "6BLN",
