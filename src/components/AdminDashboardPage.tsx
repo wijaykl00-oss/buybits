@@ -6,7 +6,7 @@ import {
   LogOut,
   RefreshCw,
   Lock,
-  User as UserIcon,
+  Mail,
   Menu,
   X,
   AlertTriangle,
@@ -22,6 +22,7 @@ type AdminMenuTab = 'TRANSACTIONS' | 'PRODUCTS';
 interface AdminUser {
   id: string;
   username: string;
+  email?: string;
   role: 'ADMIN';
 }
 
@@ -35,7 +36,7 @@ const DEFAULT_STATS: AdminTransactionStats = {
 export const AdminDashboardPage: React.FC = () => {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -202,7 +203,7 @@ export const AdminDashboardPage: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -328,17 +329,17 @@ export const AdminDashboardPage: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Username
+                Email Admin
               </label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 <input
-                  type="text"
+                  type="email"
                   required
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Masukkan username"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nama@email.com"
                   className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900/15"
                 />
               </div>
@@ -422,7 +423,9 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
             <div className="min-w-0">
               <div className="font-bold text-sm text-slate-900 truncate">Admin Dashboard</div>
-              <div className="text-xs text-slate-500 truncate">@{adminUser.username}</div>
+              <div className="text-xs text-slate-500 truncate">
+                {adminUser.email || `@${adminUser.username}`}
+              </div>
             </div>
           </div>
 

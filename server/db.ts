@@ -203,44 +203,66 @@ export class Database {
     }
   }
 
-  private resolveConfiguredAdminCredential(): { username: string; passwordHash: string; isExplicitEnv: boolean } {
+  private resolveConfiguredAdminCredential(): {
+    username: string;
+    email: string;
+    passwordHash: string;
+    isExplicitEnv: boolean;
+  } {
     const username = process.env.ADMIN_USERNAME?.trim() || 'admin';
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() || 'admin@buybits.xyz';
     const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
     const envPlain = process.env.ADMIN_PASSWORD?.trim();
     if (envHash && envHash.startsWith('scrypt$')) {
-      return { username, passwordHash: envHash, isExplicitEnv: true };
+      return { username, email, passwordHash: envHash, isExplicitEnv: true };
     }
     if (envPlain) {
-      return { username, passwordHash: hashPasswordScrypt(envPlain), isExplicitEnv: true };
+      return { username, email, passwordHash: hashPasswordScrypt(envPlain), isExplicitEnv: true };
     }
-    return { username, passwordHash: DEFAULT_INITIAL_ADMIN_HASH, isExplicitEnv: false };
+    return { username, email, passwordHash: DEFAULT_INITIAL_ADMIN_HASH, isExplicitEnv: false };
   }
 
   private syncConfiguredAdminFromEnv(): void {
-    const { username, passwordHash, isExplicitEnv } = this.resolveConfiguredAdminCredential();
-    if (!isExplicitEnv || !this.data.admins) return;
-    const idx = this.data.admins.findIndex((a) => a.username.toLowerCase() === username.toLowerCase());
+    const { username, email, passwordHash, isExplicitEnv } = this.resolveConfiguredAdminCredential();
+    if (!this.data.admins) return;
+    const idx = this.data.admins.findIndex(
+      (a) =>
+        a.username.toLowerCase() === username.toLowerCase() ||
+        (a.email && a.email.toLowerCase() === email)
+    );
     if (idx === -1) {
       this.data.admins.push({
         id: `adm-${Date.now()}`,
         username,
+        email,
         passwordHash,
         role: 'ADMIN',
         createdAt: new Date().toISOString(),
       });
       this.saveSync();
-    } else if (process.env.ADMIN_PASSWORD_HASH?.trim() && this.data.admins[idx].passwordHash !== passwordHash) {
-      this.data.admins[idx] = { ...this.data.admins[idx], passwordHash };
-      this.saveSync();
+    } else {
+      let changed = false;
+      if (!this.data.admins[idx].email || (process.env.ADMIN_EMAIL?.trim() && this.data.admins[idx].email !== email)) {
+        this.data.admins[idx] = { ...this.data.admins[idx], email };
+        changed = true;
+      }
+      if (isExplicitEnv && process.env.ADMIN_PASSWORD_HASH?.trim() && this.data.admins[idx].passwordHash !== passwordHash) {
+        this.data.admins[idx] = { ...this.data.admins[idx], passwordHash };
+        changed = true;
+      }
+      if (changed) {
+        this.saveSync();
+      }
     }
   }
 
   private createInitialAdmins(): AdminAccountRecord[] {
-    const { username, passwordHash } = this.resolveConfiguredAdminCredential();
+    const { username, email, passwordHash } = this.resolveConfiguredAdminCredential();
     return [
       {
         id: 'adm-buybits-001',
         username,
+        email,
         passwordHash,
         role: 'ADMIN',
         createdAt: new Date().toISOString(),
@@ -347,9 +369,17 @@ export class Database {
   }
 
   // --- Admins & Audit Logs ---
+  getAdminByIdentifier(identifier: string): AdminAccountRecord | undefined {
+    const normalized = identifier.trim().toLowerCase();
+    return (this.data.admins || []).find(
+      (a) =>
+        a.username.toLowerCase() === normalized ||
+        (typeof a.email === 'string' && a.email.toLowerCase() === normalized)
+    );
+  }
+
   getAdminByUsername(username: string): AdminAccountRecord | undefined {
-    const normalized = username.trim().toLowerCase();
-    return (this.data.admins || []).find((a) => a.username.toLowerCase() === normalized);
+    return this.getAdminByIdentifier(username);
   }
 
   addAuditLog(log: AdminAuditLog): void {

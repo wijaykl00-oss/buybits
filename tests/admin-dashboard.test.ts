@@ -101,7 +101,7 @@ async function main() {
       assert.equal(r3.status, 401);
     });
 
-    await runTest('2. Admin Login berhasil dengan admin/admin123 (password ter-hash scrypt di DB, bukan plaintext) & Logout bekerja', async () => {
+    await runTest('2. Admin Login berhasil dengan email admin@buybits.xyz / admin123 (password ter-hash scrypt di DB, bukan plaintext) & Logout bekerja', async () => {
       const dbPath = path.join(getWritableDataDir(), 'db.json');
       const rawDbText = fs.readFileSync(dbPath, 'utf-8');
       assert.equal(rawDbText.includes('admin123'), false, 'Plaintext password must NEVER exist in db.json');
@@ -109,19 +109,20 @@ async function main() {
       const badLogin = await fetch(`${baseUrl}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'wrong-password' }),
+        body: JSON.stringify({ email: 'admin@buybits.xyz', password: 'wrong-password' }),
       });
       assert.equal(badLogin.status, 401);
 
       const okLogin = await fetch(`${baseUrl}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'admin123' }),
+        body: JSON.stringify({ email: 'admin@buybits.xyz', password: 'admin123' }),
       });
       assert.equal(okLogin.status, 200);
       const data = await okLogin.json();
       assert.equal(data.success, true);
       assert.equal(data.admin.username, 'admin');
+      assert.equal(data.admin.email, 'admin@buybits.xyz');
       assert.equal(data.admin.role, 'ADMIN');
       assert.ok(data.token);
       adminToken = data.token;
@@ -132,6 +133,8 @@ async function main() {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       assert.equal(meRes.status, 200);
+      const meData = await meRes.json();
+      assert.equal(meData.admin.email, 'admin@buybits.xyz');
 
       const logoutRes = await fetch(`${baseUrl}/api/admin/logout`, { method: 'POST' });
       assert.equal(logoutRes.status, 200);

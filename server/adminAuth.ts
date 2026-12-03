@@ -4,6 +4,7 @@ import express from 'express';
 export interface AdminAccountRecord {
   id: string;
   username: string;
+  email?: string;
   passwordHash: string; // format: "scrypt$<saltHex>$<derivedHex>"
   role: 'ADMIN';
   createdAt: string;
@@ -12,6 +13,7 @@ export interface AdminAccountRecord {
 export interface AdminTokenPayload {
   sub: string; // adminId
   username: string;
+  email?: string;
   role: 'ADMIN';
   iat: number;
   exp: number;
@@ -63,12 +65,14 @@ export function verifyPasswordScrypt(password: string, storedHash: string): bool
 export function createAdminSessionToken(admin: {
   id: string;
   username: string;
+  email?: string;
   role: 'ADMIN';
 }): string {
   const now = Date.now();
   const payload: AdminTokenPayload = {
     sub: admin.id,
     username: admin.username,
+    email: admin.email,
     role: admin.role,
     iat: now,
     exp: now + TOKEN_TTL_MS,

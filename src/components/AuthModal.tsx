@@ -25,9 +25,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (!isRegister) {
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.admin?.role === 'ADMIN') {
+            if (data.token && typeof sessionStorage !== 'undefined') {
+              sessionStorage.setItem('buybits_admin_session_token', data.token);
+            }
+            setIsLoading(false);
+            onClose();
+            window.location.assign('/admin');
+            return;
+          }
+        }
+      } catch {
+        // Fallback to standard customer login below
+      }
+    }
 
     setTimeout(() => {
       const newUser: User = {

@@ -713,27 +713,38 @@ app.post('/api/webhooks/payment', async (req, res) => {
 // 5. ADMIN AUTH & PROTECTED ADMIN APIS
 // ==========================================
 
-// POST /api/admin/login
+// POST /api/admin/login (accepts admin email or username)
 app.post('/api/admin/login', apiRateLimiter(20), (req, res) => {
-  const { username, password } = req.body || {};
-  if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
+  const { identifier, email, username, password } = req.body || {};
+  const rawIdentifier =
+    typeof identifier === 'string'
+      ? identifier
+      : typeof email === 'string'
+      ? email
+      : typeof username === 'string'
+      ? username
+      : '';
+  const loginIdentifier = rawIdentifier.trim();
+
+  if (!loginIdentifier || !password || typeof password !== 'string') {
     return res.status(400).json({
       success: false,
-      error: 'Username dan password admin wajib diisi.',
+      error: 'Email admin dan password wajib diisi.',
     });
   }
 
-  const adminRecord = db.getAdminByUsername(username);
+  const adminRecord = db.getAdminByIdentifier(loginIdentifier);
   if (!adminRecord || adminRecord.role !== 'ADMIN' || !verifyPasswordScrypt(password, adminRecord.passwordHash)) {
     return res.status(401).json({
       success: false,
-      error: 'Username atau password admin tidak valid.',
+      error: 'Email atau password admin tidak valid.',
     });
   }
 
   const token = createAdminSessionToken({
     id: adminRecord.id,
     username: adminRecord.username,
+    email: adminRecord.email,
     role: 'ADMIN',
   });
 
@@ -761,6 +772,7 @@ app.post('/api/admin/login', apiRateLimiter(20), (req, res) => {
     admin: {
       id: adminRecord.id,
       username: adminRecord.username,
+      email: adminRecord.email,
       role: adminRecord.role,
     },
   });
@@ -779,6 +791,7 @@ app.get('/api/admin/me', requireAdminAuth, (req: AuthenticatedAdminRequest, res)
     admin: {
       id: req.admin!.sub,
       username: req.admin!.username,
+      email: req.admin!.email,
       role: req.admin!.role,
     },
   });
